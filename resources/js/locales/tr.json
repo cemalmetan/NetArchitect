@@ -200,7 +200,10 @@
     "confirmDelete": "\"{{name}}\" lokasyonu silinsin mi? İçindeki kutular tuvalde kalır.",
     "confirmDeleteItems": "\"{{name}}\" lokasyonu ve içindeki {{count}} cihaz kaydı silinsin mi? Switch gibi kutular tuvalde kalır.",
     "summary": "{{count}} cihaz",
-    "pending": "{{count}} atanmamış"
+    "pending": "{{count}} atanmamış",
+    "lock": "Lokasyonu kilitle (taşınamaz, içindekiler dışarı çıkamaz)",
+    "unlock": "Kilidi aç",
+    "locked": "Kilitli"
   },
   "inventory": {
     "title": "Uç cihaz",

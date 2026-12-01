@@ -76,6 +76,11 @@ export type LocationData = {
   name: string
   description: string
   images: string[]
+  /**
+   * Kilitli çerçeve taşınamaz ve elle boyutlandırılamaz; içindeki kutular çerçevenin dışına
+   * sürüklenemez (yine de içeride taşınıp düzenlenebilirler).
+   */
+  locked: boolean
 }
 /** Tuvalde kesikli çerçeve olarak çizilen bölge (Restoran, Yeni Otel…). */
 export type LocationNode = Node<LocationData, 'location'>

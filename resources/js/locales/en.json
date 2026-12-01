@@ -200,7 +200,10 @@
     "confirmDelete": "Delete location \"{{name}}\"? Boxes inside it stay on the canvas.",
     "confirmDeleteItems": "Delete location \"{{name}}\" and its {{count}} device records? Boxes such as switches stay on the canvas.",
     "summary": "{{count}} devices",
-    "pending": "{{count}} unassigned"
+    "pending": "{{count}} unassigned",
+    "lock": "Lock location (cannot be moved; boxes stay inside)",
+    "unlock": "Unlock",
+    "locked": "Locked"
   },
   "inventory": {
     "title": "End device",

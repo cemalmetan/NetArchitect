@@ -180,12 +180,22 @@ export function EditorPage() {
 
   // React Flow ebeveyn düğümlerin çocuklardan önce gelmesini ister: önce çerçeveler.
   // Katman: çerçeveler en altta (0), hatlar 1, kutular 10 (bkz. stores/topology.ts).
+  const lockedIds = useMemo(
+    () => new Set(locations.filter((l) => l.data.locked).map((l) => l.id)),
+    [locations],
+  )
   const canvasNodes = useMemo<CanvasNode[]>(
     () => [
-      ...locations.map((l) => ({ ...l, zIndex: 0 })),
-      ...nodes.map((n) => ({ ...n, zIndex: DEVICE_Z })),
+      ...locations.map((l) => ({ ...l, zIndex: 0, draggable: !l.data.locked })),
+      ...nodes.map((n) => {
+        // Kilitli lokasyondaki kutu çerçevenin içinde kalır ve çerçeveyi büyütemez.
+        const locked = n.parentId && lockedIds.has(n.parentId)
+        return locked
+          ? { ...n, zIndex: DEVICE_Z, extent: 'parent' as const, expandParent: false }
+          : { ...n, zIndex: DEVICE_Z }
+      }),
     ],
-    [locations, nodes],
+    [locations, nodes, lockedIds],
   )
 
   const flow = useRef<ReactFlowInstance<CanvasNode, LinkEdge> | null>(null)

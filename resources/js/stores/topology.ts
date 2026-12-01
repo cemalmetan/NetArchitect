@@ -291,6 +291,7 @@ function normalize(doc: ProjectDoc) {
       name: text(l.data?.name),
       description: text(l.data?.description),
       images: (l.data?.images as string[] | undefined) ?? [],
+      locked: Boolean(l.data?.locked),
     },
   }))
   const locationIds = new Set(locations.map((l) => l.id))
@@ -468,8 +469,11 @@ export const useTopology = create<TopologyState>((set, get) => ({
   onNodesChange: (changes) =>
     set((state) => {
       const all = changes.applyTo([...state.locations, ...state.nodes])
-      const locations = all.filter((n): n is LocationNode => n.type === 'location')
       const nodes = all.filter((n): n is DeviceNode => n.type === 'device')
+      const locations = growToFit(
+        all.filter((n): n is LocationNode => n.type === 'location'),
+        nodes,
+      )
 
       const selectedNode = nodes.find((n) => n.selected)
       const selectedLocation = locations.find((n) => n.selected)
@@ -763,7 +767,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
         ...LOCATION_SIZE,
         deletable: false,
         selected: true,
-        data: { name, description: '', images: [] },
+        data: { name, description: '', images: [], locked: false },
       }
       return {
         locations: [...state.locations.map((l) => ({ ...l, selected: false })), location],
@@ -861,12 +865,11 @@ export const useTopology = create<TopologyState>((set, get) => ({
             locationId,
           ),
         )
-        return {
-          nodes: [
-            ...state.nodes,
-            ...created.map((n) => (vlan === null ? n : { ...n, data: { ...n.data, vlan } })),
-          ],
-        }
+        const nodes = [
+          ...state.nodes,
+          ...created.map((n) => (vlan === null ? n : { ...n, data: { ...n.data, vlan } })),
+        ]
+        return { nodes, locations: growToFit(state.locations, nodes) }
       }
 
       const created: InventoryItem[] = names.map((itemName) => ({
@@ -1009,8 +1012,10 @@ export const useTopology = create<TopologyState>((set, get) => ({
       }
 
       const byItem = new Map(placed.map((p) => [p.itemId, p]))
+      const grown = applyVlans([...state.nodes, ...created], placed)
       return {
-        nodes: applyVlans([...state.nodes, ...created], placed),
+        locations: growToFit(state.locations, grown),
+        nodes: grown,
         items: state.items.map((i) => {
           const target = byItem.get(i.id)
           return target ? { ...i, nodeId: target.nodeId, portId: target.portId } : i
@@ -1172,6 +1177,36 @@ export function nodeRect(
     width,
     height,
   }
+}
+
+/** Ölçüsü henüz bilinmeyen kutu için tahmini boyut. */
+const BOX_ESTIMATE = { width: 220, height: 130 }
+/** Çerçevenin içindeki kutularla kenar arasında bırakılan boşluk. */
+const FRAME_PAD = 24
+
+/**
+ * Lokasyon çerçevelerini, içindeki kutuları kapsayacak kadar büyütür (yalnızca büyütür; çerçevenin
+ * konumu ve kullanıcının verdiği daha büyük boyut korunur). Kilitli çerçevede kutular dışarı
+ * sürüklenemediği için bu yalnızca yeni eklenen ya da büyüyen kutularda devreye girer.
+ * Değişiklik yoksa aynı dizi döner.
+ */
+function growToFit(locations: LocationNode[], nodes: DeviceNode[]): LocationNode[] {
+  let changed = false
+  const next = locations.map((l) => {
+    let right = 0
+    let bottom = 0
+    for (const n of nodes) {
+      if (n.parentId !== l.id) continue
+      right = Math.max(right, n.position.x + (n.measured?.width ?? BOX_ESTIMATE.width) + FRAME_PAD)
+      bottom = Math.max(bottom, n.position.y + (n.measured?.height ?? BOX_ESTIMATE.height) + FRAME_PAD)
+    }
+    const width = l.width ?? l.measured?.width ?? LOCATION_SIZE.width
+    const height = l.height ?? l.measured?.height ?? LOCATION_SIZE.height
+    if (right <= width && bottom <= height) return l
+    changed = true
+    return { ...l, width: Math.max(width, Math.ceil(right)), height: Math.max(height, Math.ceil(bottom)) }
+  })
+  return changed ? next : locations
 }
 
 /** Kutuların tuvaldeki mutlak konumu (lokasyon içindekiler için çerçevenin konumu eklenir). */
