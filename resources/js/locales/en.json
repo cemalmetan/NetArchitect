@@ -235,6 +235,13 @@
     "failed": "Could not upload. JPG, PNG, WebP or GIF; 5 MB at most.",
     "tooLarge": "The file is larger than the server accepts."
   },
+  "node": {
+    "incoming": "Incoming",
+    "outgoing": "Outgoing",
+    "clients": "Client devices",
+    "vlans": "VLANs",
+    "ports": "port"
+  },
   "actions": {
     "logout": "Sign out",
     "theme": "Toggle theme",

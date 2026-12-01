@@ -1,9 +1,9 @@
 import { Handle, Position } from '@xyflow/react'
 import type { NodeProps } from '@xyflow/react'
 import { memo, useMemo } from 'react'
-import { useShallow } from 'zustand/react/shallow'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/utils'
 import { useTopology } from '@/stores/topology'
 import { DEFAULT_VLAN, GROUP_COLORS, describePort } from '@/topology/types'
@@ -26,9 +26,12 @@ const HEADER: Record<DeviceKind, string> = {
   other: '#64748b',
 }
 
-const PORT_SIZE = 14
-/** Bu sayıya kadar portu olan cihazlarda portlar adlarıyla (WAN1, LAN2…) gösterilir. */
+/** Çok portlu cihazlarda port karesinin kenarı; içine port numarası sığacak kadar. */
+const PORT_SIZE = 20
+/** Bu sayıya kadar portu olan cihazlarda portlar tam adlarıyla (WAN1, LAN2…) gösterilir. */
 const LABELED_MAX = 8
+/** Seçici, satır alanlarını tek metinde taşır (yüzeysel karşılaştırma için); ayırıcı karakter. */
+const SEP = '\u0001'
 
 /** Aynı türden ardışık portları tek blok yapar (ör. 24 bakır + 4 SFP). */
 function groupByKind(ports: Port[]): Port[][] {
@@ -39,6 +42,32 @@ function groupByKind(ports: Port[]): Port[][] {
     else groups.push([port])
   }
   return groups
+}
+
+/** Port karesine sığan kısa ad: "12" → "12", "SFP3" → "S3", "WAN1" → "W1". */
+function shortName(name: string): string {
+  if (/^\d+$/.test(name)) return name
+  const match = /^([A-Za-zÇĞİÖŞÜçğıöşü])[^\d]*(\d+)$/.exec(name)
+  return match ? `${match[1].toUpperCase()}${match[2]}` : name.slice(0, 3)
+}
+
+/** Port adlarını kısaltır: 1,2,3,5 → "1–3, 5". Sayı olmayan adlar olduğu gibi yazılır. */
+function portRanges(names: string[]): string {
+  if (!names.every((n) => /^\d+$/.test(n))) return names.join(', ')
+  const numbers = names.map(Number).sort((a, b) => a - b)
+  const parts: string[] = []
+  let start = numbers[0]
+  let previous = numbers[0]
+  for (let i = 1; i <= numbers.length; i++) {
+    const current = numbers[i]
+    if (current === previous + 1) {
+      previous = current
+      continue
+    }
+    parts.push(start === previous ? `${start}` : `${start}–${previous}`)
+    start = previous = current
+  }
+  return parts.join(', ')
 }
 
 function portStyle(
@@ -57,7 +86,7 @@ function portStyle(
     height: labeled ? 26 : PORT_SIZE,
     minWidth: 0,
     minHeight: 0,
-    borderRadius: port.kind === 'rj45' ? 3 : 7,
+    borderRadius: port.kind === 'rj45' ? 3 : labeled ? 7 : PORT_SIZE / 2,
     // WAN portları kalın turuncu çerçeveyle ayrılır.
     borderWidth: port.kind === 'wan' ? 2 : 1,
     borderStyle: 'solid',
@@ -65,33 +94,26 @@ function portStyle(
       port.kind === 'wan' ? '#d97706' : 'color-mix(in oklab, var(--foreground) 35%, transparent)',
     background: 'var(--muted)',
     color: 'var(--foreground)',
-    ...(labeled
-      ? {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-          fontSize: 11,
-          fontWeight: 600,
-          lineHeight: 1,
-          fontFamily: 'var(--font-mono, monospace)',
-          whiteSpace: 'nowrap' as const,
-        }
-      : {}),
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: labeled ? '0 10px' : 0,
+    fontSize: labeled ? 11 : 9,
+    fontWeight: 600,
+    lineHeight: 1,
+    fontFamily: 'var(--font-mono, monospace)',
+    whiteSpace: 'nowrap',
     cursor: 'crosshair',
     outline: selected ? '2px solid var(--ring)' : undefined,
     outlineOffset: 1,
   }
   if (port.mode === 'trunk') {
-    // Trunk / uplink: koyu zemin, içte açık halka (örnek şemadaki gösterim).
+    // Trunk / uplink: koyu zemin, açık yazı.
     return {
       ...base,
       background: 'var(--foreground)',
       color: 'var(--background)',
       borderColor: 'var(--foreground)',
-      // Etiketli gösterimde iç halka yazıyı kapatacağı için yalnızca koyu zemin kullanılır.
-      boxShadow: labeled
-        ? undefined
-        : 'inset 0 0 0 2px var(--foreground), inset 0 0 0 4px var(--background)',
     }
   }
   // Renk önceliği: portun access VLAN'ı, yoksa takılı cihazın grubu.
@@ -110,6 +132,32 @@ function portStyle(
   }
 }
 
+/** Kutunun altındaki başlıklı küçük bölüm. */
+function Box({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="rounded-md border bg-background/60 px-2 py-1.5">
+      <h4 className="mb-1 text-[9px] font-bold tracking-wider text-muted-foreground uppercase">
+        {title}
+      </h4>
+      <div className="space-y-1">{children}</div>
+    </section>
+  )
+}
+
+function VlanChip({ id, vlans }: { id: number; vlans: Map<number, Vlan> }) {
+  const vlan = vlans.get(id)
+  return (
+    <span
+      className="rounded px-1 py-px font-mono text-[10px] font-semibold whitespace-nowrap text-white"
+      style={{ background: vlan?.color ?? 'var(--muted-foreground)' }}
+      title={vlan?.name}
+    >
+      VLAN {id}
+      {vlan?.name && <span className="font-sans font-medium"> {vlan.name}</span>}
+    </span>
+  )
+}
+
 function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
   const { t } = useTranslation()
   const vlanList = useTopology((s) => s.vlans)
@@ -118,16 +166,35 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
   const selectedItemId = useTopology((s) => s.selectedItemId)
   const selectPort = useTopology((s) => s.selectPort)
 
-  // Kablo takılı portlar. Hat, kutunun kenarından başlar (bkz. LinkEdgeView); port ile kenar
-  // arasını kutu kendisi çizer ki çizgi alttaki yazıların üstünden değil arkasından geçsin.
-  const linked = useTopology(
+  // Bu kutuya bağlı hatlar: yön, kendi portu, karşı cihaz ve karşı port. Alanlar tek metinde
+  // taşınır ki yüzeysel karşılaştırma başka kutulardaki değişikliklerde yeniden çizdirmesin.
+  const linkKeys = useTopology(
     useShallow((s) =>
-      s.edges.flatMap((e) => [
-        ...(e.source === id && e.sourceHandle ? [e.sourceHandle] : []),
-        ...(e.target === id && e.targetHandle ? [e.targetHandle] : []),
-      ]),
+      s.edges.flatMap((e) => {
+        const outgoing = e.source === id
+        if (!outgoing && e.target !== id) return []
+        const remote = s.nodes.find((n) => n.id === (outgoing ? e.target : e.source))
+        const remotePortId = outgoing ? e.targetHandle : e.sourceHandle
+        return [
+          [
+            outgoing ? 'out' : 'in',
+            (outgoing ? e.sourceHandle : e.targetHandle) ?? '',
+            remote?.data.name ?? '?',
+            remote?.data.ports.find((p) => p.id === remotePortId)?.name ?? '?',
+          ].join(SEP),
+        ]
+      }),
     ),
   )
+  const links = useMemo(
+    () =>
+      linkKeys.map((key) => {
+        const [direction, portId, remoteName, remotePort] = key.split(SEP)
+        return { direction, portId, remoteName, remotePort }
+      }),
+    [linkKeys],
+  )
+  const linked = useMemo(() => new Set(links.map((l) => l.portId)), [links])
 
   const vlans = useMemo(() => new Map(vlanList.map((v) => [v.id, v])), [vlanList])
   // Bu cihazın portlarına takılı uç cihazlar.
@@ -140,25 +207,55 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
   const labeled = data.ports.length <= LABELED_MAX
   const twoRows = !labeled
 
-  // Rozetler: takılı cihazlar gruba göre ("Kamera ×14"); cihaz kaydı olmayan access portlar VLAN'a göre.
-  // Aynı gruptaki cihazlar farklı VLAN'lardaysa ayrı rozet olur: "Kamera ×10 · VLAN 20".
+  // Client satırları: aynı grup ve VLAN'daki cihazlar tek satır ("Kamera ×10 · VLAN 20 · port 1–10").
   // VLAN'ı verilmemiş cihaz varsayılan VLAN 1'de sayılır.
-  const groupCounts = new Map<string, { group: ItemGroup; vlan: number; count: number }>()
-  const vlanCounts = new Map<number, number>()
+  const clients = new Map<string, { group: ItemGroup; vlan: number; ports: string[] }>()
+  // Cihaz kaydı ve hattı olmayan, yalnızca VLAN verilmiş access portlar.
+  const vlanOnly = new Map<number, string[]>()
   for (const port of data.ports) {
+    const access = port.mode === 'access' && port.vlans.length ? port.vlans[0] : null
     const item = itemByPort.get(port.id)
     if (item) {
-      const vlan =
-        item.vlan ?? (port.mode === 'access' && port.vlans.length ? port.vlans[0] : DEFAULT_VLAN)
+      const vlan = item.vlan ?? access ?? DEFAULT_VLAN
       const key = `${item.group}/${vlan}`
-      const entry = groupCounts.get(key) ?? { group: item.group, vlan, count: 0 }
-      entry.count++
-      groupCounts.set(key, entry)
-    } else if (port.mode === 'access' && port.vlans.length) {
-      vlanCounts.set(port.vlans[0], (vlanCounts.get(port.vlans[0]) ?? 0) + 1)
+      const entry = clients.get(key) ?? { group: item.group, vlan, ports: [] }
+      entry.ports.push(port.name)
+      clients.set(key, entry)
+    } else if (access !== null && !linked.has(port.id)) {
+      vlanOnly.set(access, [...(vlanOnly.get(access) ?? []), port.name])
     }
   }
-  const hasBadges = groupCounts.size > 0 || vlanCounts.size > 0
+
+  const incoming = links.filter((l) => l.direction === 'in')
+  const outgoing = links.filter((l) => l.direction === 'out')
+  const hasFooter =
+    links.length > 0 || clients.size > 0 || vlanOnly.size > 0 || data.note.trim() !== ''
+
+  /** Bir hat satırı: kendi portu, ok, karşı cihaz ve port, taşınan VLAN'lar, hız. */
+  const linkRow = (link: (typeof links)[number], index: number) => {
+    const port = data.ports.find((p) => p.id === link.portId)
+    const carried = port && port.mode !== 'unset' ? [...port.vlans].sort((a, b) => a - b) : []
+    return (
+      <div key={`${link.portId}-${index}`} className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+        <span className="rounded border px-1 font-mono text-[10px] font-bold">{port?.name ?? '?'}</span>
+        <span className="text-muted-foreground">{link.direction === 'in' ? '←' : '→'}</span>
+        <span className="font-mono text-[10px] font-semibold">
+          {link.remoteName} · {link.remotePort}
+        </span>
+        {port?.mode === 'trunk' && (
+          <span className="text-[9px] font-bold tracking-wide text-muted-foreground uppercase">
+            trunk
+          </span>
+        )}
+        {carried.map((vlanId) => (
+          <VlanChip key={vlanId} id={vlanId} vlans={vlans} />
+        ))}
+        {port?.speed && (
+          <span className="font-mono text-[10px] text-muted-foreground">{port.speed}</span>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div
@@ -235,24 +332,22 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                   }}
                 >
                   {/* Porttan kutu kenarına uzanan uç; kutunun taşma kırpması boyunu belirler. */}
-                  {linked.includes(port.id) && (
+                  {linked.has(port.id) && (
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute left-1/2 w-[3px] -translate-x-1/2"
                       style={{
                         [facesUp ? 'bottom' : 'top']: '100%',
-                        height: 400,
+                        height: 600,
                         background: leadColor,
                       }}
                     />
                   )}
                   {/* pointer-events-none: tıklama ve hat çekme tutamacın kendisine gitsin. */}
-                  {labeled && (
-                    <span className="pointer-events-none">
-                      {port.name}
-                      {port.speed && <span className="opacity-70"> {port.speed}</span>}
-                    </span>
-                  )}
+                  <span className="pointer-events-none">
+                    {labeled ? port.name : shortName(port.name)}
+                    {labeled && port.speed && <span className="opacity-70"> {port.speed}</span>}
+                  </span>
                 </Handle>
               )
             })}
@@ -260,45 +355,46 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
         ))}
       </div>
 
-      {(hasBadges || data.note) && (
-        <div className="relative z-10 space-y-1.5 border-t bg-card px-3 py-2.5">
-          {hasBadges && (
-            <div className="flex max-w-96 flex-wrap gap-1.5">
-              {[...groupCounts].map(([key, { group, vlan, count }]) => (
-                // İki parçalı rozet: solda grup ve adet, sağda VLAN (kendi renginde).
-                <span
-                  key={key}
-                  className="flex overflow-hidden rounded text-[11px] font-semibold text-white"
-                  title={vlans.get(vlan)?.name ? `VLAN ${vlan} · ${vlans.get(vlan)?.name}` : `VLAN ${vlan}`}
-                >
-                  <span className="px-1.5 py-0.5" style={{ background: GROUP_COLORS[group] }}>
-                    {t(`group.${group}`)} ×{count}
-                  </span>
+      {hasFooter && (
+        // w-0 + min-w-full: alt bölüm kutuyu genişletmez, portların belirlediği genişliğe sığar.
+        <div className="relative z-10 w-0 min-w-full space-y-1.5 border-t bg-card px-3 py-2.5 text-[11px]">
+          {incoming.length > 0 && <Box title={t('node.incoming')}>{incoming.map(linkRow)}</Box>}
+          {outgoing.length > 0 && <Box title={t('node.outgoing')}>{outgoing.map(linkRow)}</Box>}
+
+          {clients.size > 0 && (
+            <Box title={t('node.clients')}>
+              {[...clients].map(([key, { group, vlan, ports }]) => (
+                <div key={key} className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                   <span
-                    className="px-1.5 py-0.5 font-mono"
-                    style={{ background: vlans.get(vlan)?.color ?? 'var(--muted-foreground)' }}
+                    className="rounded px-1.5 py-px text-[10px] font-semibold whitespace-nowrap text-white"
+                    style={{ background: GROUP_COLORS[group] }}
                   >
-                    VLAN {vlan}
+                    {t(`group.${group}`)} ×{ports.length}
                   </span>
-                </span>
+                  <VlanChip id={vlan} vlans={vlans} />
+                  <span className="font-mono text-[10px] text-muted-foreground">
+                    {t('node.ports')} {portRanges(ports)}
+                  </span>
+                </div>
               ))}
-              {[...vlanCounts].map(([vlanId, count]) => (
-                // Cihaz kaydı olmayan access portlar: VLAN numarası, adı ve port sayısı.
-                <span
-                  key={vlanId}
-                  className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-white"
-                  style={{ background: vlans.get(vlanId)?.color ?? 'var(--muted-foreground)' }}
-                >
-                  <span className="font-mono">VLAN {vlanId}</span>
-                  {vlans.get(vlanId)?.name && <> · {vlans.get(vlanId)?.name}</>} ×{count}
-                </span>
-              ))}
-            </div>
+            </Box>
           )}
-          {data.note && (
-            <p className="max-w-64 text-[11px] whitespace-pre-wrap text-muted-foreground">
-              {data.note}
-            </p>
+
+          {vlanOnly.size > 0 && (
+            <Box title={t('node.vlans')}>
+              {[...vlanOnly].map(([vlanId, ports]) => (
+                <div key={vlanId} className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  <VlanChip id={vlanId} vlans={vlans} />
+                  <span className="font-mono text-[10px] text-muted-foreground">
+                    ×{ports.length} · {t('node.ports')} {portRanges(ports)}
+                  </span>
+                </div>
+              ))}
+            </Box>
+          )}
+
+          {data.note.trim() !== '' && (
+            <p className="whitespace-pre-wrap text-muted-foreground">{data.note}</p>
           )}
         </div>
       )}

@@ -235,6 +235,13 @@
     "failed": "Resim yüklenemedi. JPG, PNG, WebP ya da GIF; en fazla 5 MB.",
     "tooLarge": "Dosya sunucunun kabul ettiğinden büyük."
   },
+  "node": {
+    "incoming": "Gelen",
+    "outgoing": "Giden",
+    "clients": "Client cihazları",
+    "vlans": "VLAN’lar",
+    "ports": "port"
+  },
   "actions": {
     "logout": "Çıkış",
     "theme": "Temayı değiştir",

@@ -255,17 +255,25 @@ function makeDevice(
   }
 }
 
-/** Eski kayıtlarda bulunmayan alanları tamamlar ve var olmayan lokasyona bağlı cihazları serbest bırakır. */
+/** Metin bekleyen alan: sunucudan null ya da başka türde gelirse boş metne çevirir. */
+const text = (value: unknown): string => (typeof value === 'string' ? value : '')
+
+/**
+ * Sunucudan gelen belgeyi kullanılabilir hâle getirir:
+ * - Eski kayıtlarda bulunmayan alanları tamamlar.
+ * - null gelen metin alanlarını boş metne çevirir. (Eski sürüm boş metinleri sunucuda null olarak
+ *   saklıyordu; o kayıtlar hâlâ böyle gelir.)
+ * - Var olmayan lokasyona bağlı cihazları serbest bırakır.
+ */
 function normalize(doc: ProjectDoc) {
   const locations = (doc.locations ?? []).map((l) => ({
     ...l,
     type: 'location' as const,
     deletable: false,
     data: {
-      name: l.data.name,
-      // Eski kayıtlarda bu alanlar olmayabilir.
-      description: (l.data.description as string | undefined) ?? '',
-      images: (l.data.images as string[] | undefined) ?? [],
+      name: text(l.data?.name),
+      description: text(l.data?.description),
+      images: (l.data?.images as string[] | undefined) ?? [],
     },
   }))
   const locationIds = new Set(locations.map((l) => l.id))
@@ -277,11 +285,26 @@ function normalize(doc: ProjectDoc) {
       ...(keep ? { parentId, expandParent: true } : {}),
       data: {
         ...n.data,
+        name: text(n.data.name),
+        vendor: text(n.data.vendor),
+        model: text(n.data.model),
+        ip: text(n.data.ip),
         vlan: (n.data.vlan as number | null | undefined) ?? null,
-        serial: (n.data.serial as string | undefined) ?? '',
-        username: (n.data.username as string | undefined) ?? '',
-        password: (n.data.password as string | undefined) ?? '',
+        serial: text(n.data.serial),
+        username: text(n.data.username),
+        password: text(n.data.password),
+        note: text(n.data.note),
         images: (n.data.images as string[] | undefined) ?? [],
+        ports: (n.data.ports ?? []).map((p) => {
+          const { speed, ...port } = p
+          return {
+            ...port,
+            name: text(p.name),
+            note: text(p.note),
+            vlans: p.vlans ?? [],
+            ...(speed ? { speed } : {}),
+          }
+        }),
       },
     }
   })
@@ -289,26 +312,41 @@ function normalize(doc: ProjectDoc) {
   const items = (doc.items ?? [])
     .filter((i) => locationIds.has(i.locationId))
     .map((i) => {
-      const attached = i.nodeId !== null && nodeIds.has(i.nodeId)
+      const attached = i.nodeId != null && nodeIds.has(i.nodeId)
       return {
         ...i,
-        ip: i.ip ?? '',
+        name: text(i.name),
+        ip: text(i.ip),
         vlan: i.vlan ?? null,
-        serial: i.serial ?? '',
-        description: i.description ?? '',
+        serial: text(i.serial),
+        description: text(i.description),
         images: i.images ?? [],
         nodeId: attached ? i.nodeId : null,
         portId: attached ? i.portId : null,
       }
     })
   return {
-    vlans: doc.vlans ?? [],
+    vlans: (doc.vlans ?? []).map((v) => ({
+      ...v,
+      name: text(v.name),
+      subnet: text(v.subnet),
+      color: text(v.color) || '#64748b',
+    })),
     locations,
     nodes,
-    edges: (doc.edges ?? []).map((e) => ({ ...e, zIndex: EDGE_Z })),
+    edges: (doc.edges ?? []).map((e) => ({
+      ...e,
+      zIndex: EDGE_Z,
+      data: {
+        ...e.data,
+        linkType: e.data?.linkType ?? ('primary' as const),
+        label: text(e.data?.label),
+        points: e.data?.points ?? [],
+      },
+    })),
     items,
-    rules: doc.rules ?? [],
-    tasks: doc.tasks ?? [],
+    rules: (doc.rules ?? []).map((r) => ({ ...r, text: text(r.text) })),
+    tasks: (doc.tasks ?? []).map((t) => ({ ...t, text: text(t.text), done: Boolean(t.done) })),
   }
 }
 

@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,7 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Proje belgesi olduğu gibi saklanmalı: varsayılan ara katmanlar boş metinleri null'a
+        // çevirir ve metinlerin başındaki / sonundaki boşluğu kırpar; bu, belgedeki boş alanları
+        // bozar ve notlardaki satır sonlarını siler.
+        $isProjectDocument = fn (Request $request): bool => $request->is('api/projects', 'api/projects/*');
+        $middleware->convertEmptyStringsToNull(except: [$isProjectDocument]);
+        $middleware->trimStrings(except: [$isProjectDocument]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

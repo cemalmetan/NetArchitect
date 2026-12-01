@@ -65,6 +65,23 @@ class ProjectApiTest extends TestCase
         $this->assertSame('cok-gizli-parola', $project->fresh()->data['nodes'][0]['data']['password']);
     }
 
+    public function test_empty_strings_and_whitespace_in_the_document_are_preserved(): void
+    {
+        $this->actingAs(User::factory()->create(), 'api');
+        $data = self::DATA;
+        $data['nodes'][0]['data']['note'] = '';
+        $data['nodes'][0]['data']['ip'] = '';
+        $data['rules'][0]['text'] = "  girintili satır\n";
+
+        $id = $this->postJson('/api/projects', ['name' => 'Otel', 'data' => $data])->assertCreated()->json('id');
+
+        // Boş metin null'a çevrilmemeli, baştaki / sondaki boşluk kırpılmamalı.
+        $this->getJson("/api/projects/$id")
+            ->assertJsonPath('data.nodes.0.data.note', '')
+            ->assertJsonPath('data.nodes.0.data.ip', '')
+            ->assertJsonPath('data.rules.0.text', "  girintili satır\n");
+    }
+
     public function test_data_must_contain_all_three_lists(): void
     {
         $this->actingAs(User::factory()->create(), 'api');

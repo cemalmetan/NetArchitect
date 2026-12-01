@@ -6,12 +6,12 @@ import {
   useReactFlow,
 } from '@xyflow/react'
 import type { EdgeProps, InternalNode, XYPosition } from '@xyflow/react'
-import { memo } from 'react'
+import { memo, useEffect } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/utils'
 import { useTopology } from '@/stores/topology'
-import { autoRoute, roundedPath, withEnds } from '@/topology/route'
+import { autoRoute, crossesRect, roundedPath, withEnds } from '@/topology/route'
 import type { Rect } from '@/topology/route'
 import { LINK_STYLES, describePort } from '@/topology/types'
 import type { DeviceKind, LinkEdge, Port } from '@/topology/types'
@@ -94,7 +94,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
     (s) => s.nodes.find((n) => n.id === target)?.data.ports.findIndex((p) => p.id === targetHandleId) ?? 0,
   )
 
-  const manual = data?.points ?? []
+  const stored = data?.points ?? []
   const ends =
     sourceRect && targetRect
       ? ([
@@ -102,6 +102,18 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
           { port: { x: targetX, y: targetY }, side: targetPosition, rect: targetRect, lane: Math.max(0, targetLane) },
         ] as const)
       : null
+  // Kural: hat, bağlandığı iki kutunun üstünden geçemez. Kutu taşındıktan sonra elle yerleştirilmiş
+  // köşeler bu kuralı bozuyorsa köşeler bırakılır ve yol otomatik olarak yeniden hesaplanır.
+  const storedFull = ends && stored.length > 0 ? withEnds(ends[0], ends[1], stored) : null
+  const blocked =
+    !!storedFull &&
+    !!ends &&
+    (crossesRect(storedFull, ends[0].rect) || crossesRect(storedFull, ends[1].rect))
+  useEffect(() => {
+    if (blocked) updateEdge(id, { points: [], labelAt: undefined })
+  }, [blocked, id, updateEdge])
+
+  const manual = blocked ? [] : stored
   const auto = ends && manual.length === 0 ? autoRoute(ends[0], ends[1]) : null
 
   // Yol: kullanıcının köşeleri varsa onlar, yoksa otomatik dik açılı yol, o da çözülemezse

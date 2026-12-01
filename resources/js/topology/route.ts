@@ -209,3 +209,47 @@ export function roundedPath(input: XYPosition[], radius = 7): string {
   const last = points[points.length - 1]
   return `${d} L ${last.x} ${last.y}`
 }
+
+/**
+ * Yol, kutunun içinden geçiyor mu? Kenara değmek sayılmaz (hat zaten kenardan başlar);
+ * yalnızca kutunun iç kısmına giren parçalar sayılır.
+ */
+export function crossesRect(points: XYPosition[], rect: Rect, inset = 3): boolean {
+  const left = rect.x + inset
+  const right = rect.x + rect.width - inset
+  const top = rect.y + inset
+  const bottom = rect.y + rect.height - inset
+  if (right <= left || bottom <= top) return false
+
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i]
+    const b = points[i + 1]
+    // Liang–Barsky: parçanın dikdörtgenle kesişen aralığı [t0, t1].
+    let t0 = 0
+    let t1 = 1
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const edges: [number, number][] = [
+      [-dx, a.x - left],
+      [dx, right - a.x],
+      [-dy, a.y - top],
+      [dy, bottom - a.y],
+    ]
+    let inside = true
+    for (const [p, q] of edges) {
+      if (p === 0) {
+        if (q < 0) inside = false
+      } else {
+        const r = q / p
+        if (p < 0) t0 = Math.max(t0, r)
+        else t1 = Math.min(t1, r)
+      }
+      if (!inside || t0 > t1) {
+        inside = false
+        break
+      }
+    }
+    if (inside && t1 - t0 > 0) return true
+  }
+  return false
+}
