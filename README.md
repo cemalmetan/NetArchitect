@@ -9,7 +9,7 @@ firewalls and end devices, connect ports, and see which VLANs travel over each l
 
 > Durum: erken geliştirme. Giriş (JWT + 3 hatalı girişte 3 saat kilit), katalogdan cihaz ekleme,
 > porttan porta hat çekme, VLAN tanımlama ve portlara atama, otomatik kayıt çalışıyor. Lokasyon
-> bölgeleri, dışa aktarma ve çoklu proje henüz yok. Ayrıntılar için [PROJE.md](PROJE.md).
+> bölgeleri, dışa aktarma ve çoklu proje henüz yok.
 
 ## Yapı
 

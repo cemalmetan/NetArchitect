@@ -1,3 +1,5 @@
 # Yerel araçlar (composer.phar vb.)
 /.tools/
 /.claude/
+# Yerel proje notları (giriş bilgileri vb.); depoya gönderilmez
+/PROJE.md
