@@ -40,15 +40,23 @@ export function Catalog({ onAdd }: { onAdd: (model: DeviceModel) => void }) {
               <ul className="space-y-1">
                 {models.map((model) => (
                   <li key={model.id}>
-                    <button
-                      type="button"
+                    {/* <button> değil: Firefox, button öğelerinde sürüklemeyi başlatmaz. */}
+                    <div
+                      role="button"
+                      tabIndex={0}
                       draggable
                       onDragStart={(event) => {
                         event.dataTransfer.setData(MODEL_MIME, String(model.id))
                         event.dataTransfer.effectAllowed = 'copy'
                       }}
                       onClick={() => onAdd(model)}
-                      className="w-full cursor-grab rounded-md border bg-background px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground active:cursor-grabbing"
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault()
+                          onAdd(model)
+                        }
+                      }}
+                      className="w-full cursor-grab select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-md border bg-background px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground active:cursor-grabbing"
                     >
                       <span className="block truncate font-medium">{model.model}</span>
                       <span className="block text-xs text-muted-foreground">
@@ -57,7 +65,7 @@ export function Catalog({ onAdd }: { onAdd: (model: DeviceModel) => void }) {
                           count: model.ports.reduce((sum, g) => sum + g.count, 0),
                         })}
                       </span>
-                    </button>
+                    </div>
                   </li>
                 ))}
               </ul>

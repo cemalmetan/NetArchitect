@@ -216,7 +216,15 @@ export function EditorPage() {
           <Catalog onAdd={addAtCenter} />
         </aside>
 
-        <main ref={canvas} className="relative min-w-0 flex-1">
+        <main
+          ref={canvas}
+          className="relative min-w-0 flex-1"
+          onDragOver={(event) => {
+            event.preventDefault()
+            event.dataTransfer.dropEffect = 'copy'
+          }}
+          onDrop={onDrop}
+        >
           {status === 'error' ? (
             <p role="alert" className="p-6 text-sm text-destructive">
               {t('project.loadError')}
@@ -237,11 +245,6 @@ export function EditorPage() {
                 onInit={(instance) => {
                   flow.current = instance
                 }}
-                onDragOver={(event) => {
-                  event.preventDefault()
-                  event.dataTransfer.dropEffect = 'copy'
-                }}
-                onDrop={onDrop}
                 minZoom={0.2}
                 fitView
                 fitViewOptions={{ maxZoom: 1, padding: 0.2 }}
