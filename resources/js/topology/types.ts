@@ -123,5 +123,8 @@ export function describePort(port: Port | undefined): string {
 }
 
 export function newId(): string {
-  return crypto.randomUUID().slice(0, 8)
+  // crypto.randomUUID yalnızca güvenli bağlamda (https ya da localhost) vardır;
+  // http://net.localhost.com gibi adreslerde tanımsızdır. getRandomValues her yerde çalışır.
+  const bytes = crypto.getRandomValues(new Uint8Array(4))
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 }
