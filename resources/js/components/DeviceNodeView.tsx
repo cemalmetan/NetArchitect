@@ -1,6 +1,7 @@
 import { Handle, Position } from '@xyflow/react'
 import type { NodeProps } from '@xyflow/react'
 import { memo, useMemo } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
@@ -53,7 +54,7 @@ function portStyle(
     inset: 'auto',
     transform: 'none',
     width: labeled ? 'auto' : PORT_SIZE,
-    height: labeled ? 18 : PORT_SIZE,
+    height: labeled ? 26 : PORT_SIZE,
     minWidth: 0,
     minHeight: 0,
     borderRadius: port.kind === 'rj45' ? 3 : 7,
@@ -68,8 +69,8 @@ function portStyle(
       ? {
           display: 'flex',
           alignItems: 'center',
-          padding: '0 5px',
-          fontSize: 9,
+          padding: '0 10px',
+          fontSize: 11,
           fontWeight: 600,
           lineHeight: 1,
           fontFamily: 'var(--font-mono, monospace)',
@@ -117,6 +118,17 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
   const selectedItemId = useTopology((s) => s.selectedItemId)
   const selectPort = useTopology((s) => s.selectPort)
 
+  // Kablo takılı portlar. Hat, kutunun kenarından başlar (bkz. LinkEdgeView); port ile kenar
+  // arasını kutu kendisi çizer ki çizgi alttaki yazıların üstünden değil arkasından geçsin.
+  const linked = useTopology(
+    useShallow((s) =>
+      s.edges.flatMap((e) => [
+        ...(e.source === id && e.sourceHandle ? [e.sourceHandle] : []),
+        ...(e.target === id && e.targetHandle ? [e.targetHandle] : []),
+      ]),
+    ),
+  )
+
   const vlans = useMemo(() => new Map(vlanList.map((v) => [v.id, v])), [vlanList])
   // Bu cihazın portlarına takılı uç cihazlar.
   const itemByPort = useMemo(() => {
@@ -151,20 +163,22 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
   return (
     <div
       className={cn(
-        'min-w-44 overflow-hidden rounded-lg border-2 bg-card text-card-foreground shadow-sm',
+        // w-max: kutu genişliği tuvalin o anki genişliğine göre değil içeriğe göre belirlenir;
+        // aksi hâlde dar ekranda portlar iki satıra kırılır ve uç çizgileri alt satırın üstünden geçer.
+        'w-max min-w-44 overflow-hidden rounded-lg border-2 bg-card text-card-foreground shadow-sm',
         selected && 'ring-2 ring-ring',
       )}
       style={{ borderColor: HEADER[data.kind] }}
     >
       <div
-        className="flex items-baseline justify-between gap-3 px-2.5 py-1 text-white"
+        className="relative z-10 flex items-baseline justify-between gap-3 px-3 py-1.5 text-white"
         style={{ background: HEADER[data.kind] }}
       >
         <span className="font-mono text-sm font-semibold">{data.name}</span>
         <span className="text-[11px] opacity-90">{t(`kind.${data.kind}`)}</span>
       </div>
 
-      <div className="flex items-baseline justify-between gap-3 px-2.5 pt-1.5 text-[11px]">
+      <div className="relative z-10 flex items-baseline justify-between gap-3 bg-card px-3 pt-2 pb-1 text-[11px]">
         <span className="text-muted-foreground">
           {[data.vendor === 'Generic' ? '' : data.vendor, data.model].filter(Boolean).join(' ') ||
             t('catalog.ports', { count: data.ports.length })}
@@ -172,11 +186,11 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
         {data.ip && <span className="font-mono font-medium">{data.ip}</span>}
       </div>
 
-      <div className="nodrag flex flex-wrap items-end gap-2 px-2.5 py-2">
+      <div className="nodrag flex flex-wrap items-end gap-3 px-3 pt-2 pb-4">
         {groupByKind(data.ports).map((group) => (
           <div
             key={group[0].id}
-            className={labeled ? 'flex flex-wrap gap-[3px]' : 'grid gap-[3px]'}
+            className={labeled ? 'flex flex-wrap gap-1.5' : 'grid gap-[3px]'}
             style={
               labeled
                 ? undefined
@@ -192,12 +206,17 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
               const isSelected =
                 (selectedPorts?.portIds.includes(port.id) ?? false) ||
                 (item !== undefined && item.id === selectedItemId)
+              const facesUp = twoRows && index % 2 === 0
+              const leadColor =
+                port.mode === 'access' && port.vlans.length
+                  ? (vlans.get(port.vlans[0])?.color ?? 'var(--foreground)')
+                  : 'var(--foreground)'
               return (
                 <Handle
                   key={port.id}
                   id={port.id}
                   type="source"
-                  position={twoRows && index % 2 === 0 ? Position.Top : Position.Bottom}
+                  position={facesUp ? Position.Top : Position.Bottom}
                   title={[
                     port.name,
                     port.speed,
@@ -215,6 +234,18 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                     selectPort(id, port.id, event.shiftKey || event.ctrlKey || event.metaKey)
                   }}
                 >
+                  {/* Porttan kutu kenarına uzanan uç; kutunun taşma kırpması boyunu belirler. */}
+                  {linked.includes(port.id) && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 w-[3px] -translate-x-1/2"
+                      style={{
+                        [facesUp ? 'bottom' : 'top']: '100%',
+                        height: 400,
+                        background: leadColor,
+                      }}
+                    />
+                  )}
                   {/* pointer-events-none: tıklama ve hat çekme tutamacın kendisine gitsin. */}
                   {labeled && (
                     <span className="pointer-events-none">
@@ -230,21 +261,21 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
       </div>
 
       {(hasBadges || data.note) && (
-        <div className="space-y-1 border-t px-2.5 py-1.5">
+        <div className="relative z-10 space-y-1.5 border-t bg-card px-3 py-2.5">
           {hasBadges && (
-            <div className="flex max-w-72 flex-wrap gap-1">
+            <div className="flex max-w-96 flex-wrap gap-1.5">
               {[...groupCounts].map(([key, { group, vlan, count }]) => (
                 // İki parçalı rozet: solda grup ve adet, sağda VLAN (kendi renginde).
                 <span
                   key={key}
-                  className="flex overflow-hidden rounded text-[10px] font-semibold text-white"
+                  className="flex overflow-hidden rounded text-[11px] font-semibold text-white"
                   title={vlans.get(vlan)?.name ? `VLAN ${vlan} · ${vlans.get(vlan)?.name}` : `VLAN ${vlan}`}
                 >
-                  <span className="px-1.5 py-px" style={{ background: GROUP_COLORS[group] }}>
+                  <span className="px-1.5 py-0.5" style={{ background: GROUP_COLORS[group] }}>
                     {t(`group.${group}`)} ×{count}
                   </span>
                   <span
-                    className="px-1.5 py-px font-mono"
+                    className="px-1.5 py-0.5 font-mono"
                     style={{ background: vlans.get(vlan)?.color ?? 'var(--muted-foreground)' }}
                   >
                     VLAN {vlan}
@@ -252,12 +283,14 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                 </span>
               ))}
               {[...vlanCounts].map(([vlanId, count]) => (
+                // Cihaz kaydı olmayan access portlar: VLAN numarası, adı ve port sayısı.
                 <span
                   key={vlanId}
-                  className="rounded px-1.5 py-px text-[10px] font-semibold text-white"
+                  className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-white"
                   style={{ background: vlans.get(vlanId)?.color ?? 'var(--muted-foreground)' }}
                 >
-                  {vlans.get(vlanId)?.name || vlanId} ×{count}
+                  <span className="font-mono">VLAN {vlanId}</span>
+                  {vlans.get(vlanId)?.name && <> · {vlans.get(vlanId)?.name}</>} ×{count}
                 </span>
               ))}
             </div>
