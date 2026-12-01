@@ -5,7 +5,8 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/utils'
-import { useTopology } from '@/stores/topology'
+import { nodeRect, useTopology } from '@/stores/topology'
+import { chooseSide, rowOffset } from '@/topology/route'
 import { DEFAULT_VLAN, GROUP_COLORS, describePort } from '@/topology/types'
 import type { DeviceKind, DeviceNode, InventoryItem, ItemGroup, Port, Vlan } from '@/topology/types'
 
@@ -166,33 +167,46 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
   const selectedItemId = useTopology((s) => s.selectedItemId)
   const selectPort = useTopology((s) => s.selectPort)
 
-  // Bu kutuya bağlı hatlar: yön, kendi portu, karşı cihaz ve karşı port. Alanlar tek metinde
-  // taşınır ki yüzeysel karşılaştırma başka kutulardaki değişikliklerde yeniden çizdirmesin.
+  // Bu kutuya bağlı hatlar: yön, kendi portu, karşı cihaz ve karşı port, hattın çıktığı kenar.
+  // Alanlar tek metinde taşınır ki yüzeysel karşılaştırma başka kutulardaki değişikliklerde
+  // yeniden çizdirmesin.
   const linkKeys = useTopology(
-    useShallow((s) =>
-      s.edges.flatMap((e) => {
+    useShallow((s) => {
+      const self = nodeRect(s, id)
+      return s.edges.flatMap((e) => {
         const outgoing = e.source === id
         if (!outgoing && e.target !== id) return []
-        const remote = s.nodes.find((n) => n.id === (outgoing ? e.target : e.source))
+        const portId = (outgoing ? e.sourceHandle : e.targetHandle) ?? ''
+        const remoteId = outgoing ? e.target : e.source
+        const remote = s.nodes.find((n) => n.id === remoteId)
         const remotePortId = outgoing ? e.targetHandle : e.sourceHandle
+        const kind = data.ports.find((p) => p.id === portId)?.kind ?? 'rj45'
+        const other = nodeRect(s, remoteId)
         return [
           [
             outgoing ? 'out' : 'in',
-            (outgoing ? e.sourceHandle : e.targetHandle) ?? '',
+            portId,
             remote?.data.name ?? '?',
             remote?.data.ports.find((p) => p.id === remotePortId)?.name ?? '?',
+            self && other ? chooseSide(kind, self, other) : 'bottom',
           ].join(SEP),
         ]
-      }),
-    ),
+      })
+    }),
   )
   const links = useMemo(
     () =>
       linkKeys.map((key) => {
-        const [direction, portId, remoteName, remotePort] = key.split(SEP)
-        return { direction, portId, remoteName, remotePort }
+        const [direction, portId, remoteName, remotePort, side] = key.split(SEP)
+        return { direction, portId, remoteName, remotePort, side }
       }),
     [linkKeys],
+  )
+  // Alttan çıkan hatların portları: bunlar için port ile alt kenar arasını kutu çizer.
+  // Yandan çıkan hatlar kutunun içini kendileri çizer (port sırasının yanındaki boş şeritten).
+  const bottomLinked = useMemo(
+    () => new Set(links.filter((l) => l.side === 'bottom').map((l) => l.portId)),
+    [links],
   )
   const linked = useMemo(() => new Set(links.map((l) => l.portId)), [links])
 
@@ -331,14 +345,19 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                     selectPort(id, port.id, event.shiftKey || event.ctrlKey || event.metaKey)
                   }}
                 >
-                  {/* Porttan kutu kenarına uzanan uç; kutunun taşma kırpması boyunu belirler. */}
-                  {linked.has(port.id) && (
+                  {/*
+                    Alttan çıkan hattın kutu içindeki ucu: porttan aşağı, alt kenara kadar. Kutunun
+                    taşma kırpması boyunu belirler; alttaki bölümler opak olduğu için arkalarından
+                    geçer. Üst sıradaki port için çizgi karenin altından başlar ve alt sıradaki
+                    karenin arkasından geçer; iki sıranın uçları yatayda birbirinden kaydırılır.
+                  */}
+                  {bottomLinked.has(port.id) && (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 w-[3px] -translate-x-1/2"
+                      className="pointer-events-none absolute top-full w-[3px] -translate-x-1/2"
                       style={{
-                        [facesUp ? 'bottom' : 'top']: '100%',
-                        height: 600,
+                        left: `calc(50% + ${rowOffset(facesUp ? Position.Top : Position.Bottom, twoRows)}px)`,
+                        height: 800,
                         background: leadColor,
                       }}
                     />

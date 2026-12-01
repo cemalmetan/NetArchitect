@@ -3,14 +3,27 @@ import { create } from 'zustand'
 /** Açık olan pencere. Cihaz ayrıntıları için hangi cihazın açıldığı da tutulur. */
 export type Dialog = { type: 'vlans' } | { type: 'workflow' } | { type: 'device'; nodeId: string } | null
 
+/** Tuvalin üstünde birkaç saniye görünen bildirim; metin çeviri anahtarı olarak taşınır. */
+export interface Notice {
+  key: string
+  params?: Record<string, string>
+  tone: 'info' | 'error'
+}
+
 interface UiState {
   dialog: Dialog
   open: (dialog: Exclude<Dialog, null>) => void
   close: () => void
+  notice: Notice | null
+  notify: (notice: Notice) => void
+  clearNotice: () => void
 }
 
 export const useUi = create<UiState>((set) => ({
   dialog: null,
   open: (dialog) => set({ dialog }),
   close: () => set({ dialog: null }),
+  notice: null,
+  notify: (notice) => set({ notice }),
+  clearNotice: () => set({ notice: null }),
 }))

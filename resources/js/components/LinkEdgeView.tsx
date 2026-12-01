@@ -1,18 +1,12 @@
-import {
-  BaseEdge,
-  EdgeLabelRenderer,
-  getSmoothStepPath,
-  useInternalNode,
-  useReactFlow,
-} from '@xyflow/react'
-import type { EdgeProps, InternalNode, XYPosition } from '@xyflow/react'
+import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, useReactFlow } from '@xyflow/react'
+import type { EdgeProps, XYPosition } from '@xyflow/react'
 import { memo, useEffect } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/utils'
-import { useTopology } from '@/stores/topology'
-import { autoRoute, crossesRect, roundedPath, withEnds } from '@/topology/route'
-import type { Rect } from '@/topology/route'
+import { nodeRect, useTopology } from '@/stores/topology'
+import { autoRoute, crossesRect, manualRoute, roundedPath } from '@/topology/route'
+import type { End } from '@/topology/route'
 import { LINK_STYLES, describePort } from '@/topology/types'
 import type { DeviceKind, LinkEdge, Port } from '@/topology/types'
 
@@ -20,6 +14,8 @@ import type { DeviceKind, LinkEdge, Port } from '@/topology/types'
 const STRIPE = 12
 /** Köşe sürüklenirken komşu noktayla hizalanma eşiği (dik açı yapmayı kolaylaştırır). */
 const ALIGN = 8
+/** Bu sayıdan fazla portu olan kutular portlarını iki sıralı ızgarada gösterir (bkz. DeviceNodeView). */
+const LABELED_MAX = 8
 
 /** Kendi VLAN'ı hatta yansımayan türler: bunlarda cihaz VLAN'ı yönetim VLAN'ıdır. */
 const NETWORK_KINDS: readonly DeviceKind[] = ['switch', 'router', 'firewall', 'modem', 'wan']
@@ -27,13 +23,6 @@ const NETWORK_KINDS: readonly DeviceKind[] = ['switch', 'router', 'firewall', 'm
 /** Portun taşıdığı VLAN'lar: access ise tek, trunk ise liste. */
 function portVlans(port: Port | undefined): number[] {
   return port && port.mode !== 'unset' ? port.vlans : []
-}
-
-function rectOf(node: InternalNode | undefined): Rect | null {
-  const width = node?.measured.width
-  const height = node?.measured.height
-  if (!node || !width || !height) return null
-  return { ...node.internals.positionAbsolute, width, height }
 }
 
 const middle = (a: XYPosition, b: XYPosition): XYPosition => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
@@ -83,77 +72,11 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   } = props
   const { screenToFlowPosition } = useReactFlow()
   const updateEdge = useTopology((s) => s.updateEdge)
-  const sourceRect = rectOf(useInternalNode(source))
-  const targetRect = rectOf(useInternalNode(target))
 
-  // Portun kutudaki sırası: aynı kutuya giren paralel hatlar birbirinden ayrı şeritte gider.
-  const sourceLane = useTopology(
-    (s) => s.nodes.find((n) => n.id === source)?.data.ports.findIndex((p) => p.id === sourceHandleId) ?? 0,
-  )
-  const targetLane = useTopology(
-    (s) => s.nodes.find((n) => n.id === target)?.data.ports.findIndex((p) => p.id === targetHandleId) ?? 0,
-  )
-
-  const stored = data?.points ?? []
-  const ends =
-    sourceRect && targetRect
-      ? ([
-          { port: { x: sourceX, y: sourceY }, side: sourcePosition, rect: sourceRect, lane: Math.max(0, sourceLane) },
-          { port: { x: targetX, y: targetY }, side: targetPosition, rect: targetRect, lane: Math.max(0, targetLane) },
-        ] as const)
-      : null
-  // Kural: hat, bağlandığı iki kutunun üstünden geçemez. Kutu taşındıktan sonra elle yerleştirilmiş
-  // köşeler bu kuralı bozuyorsa köşeler bırakılır ve yol otomatik olarak yeniden hesaplanır.
-  const storedFull = ends && stored.length > 0 ? withEnds(ends[0], ends[1], stored) : null
-  const blocked =
-    !!storedFull &&
-    !!ends &&
-    (crossesRect(storedFull, ends[0].rect) || crossesRect(storedFull, ends[1].rect))
-  useEffect(() => {
-    if (blocked) updateEdge(id, { points: [], labelAt: undefined })
-  }, [blocked, id, updateEdge])
-
-  const manual = blocked ? [] : stored
-  const auto = ends && manual.length === 0 ? autoRoute(ends[0], ends[1]) : null
-
-  // Yol: kullanıcının köşeleri varsa onlar, yoksa otomatik dik açılı yol, o da çözülemezse
-  // React Flow'un basamaklı çizimi.
-  let path: string
-  let label: XYPosition
-  /** Uçlar dahil tüm noktalar; yedek çizimde boş. */
-  let full: XYPosition[] = []
-  /** Sürüklenebilir köşeler. Otomatik yolda bunlar "hayalet"tir; ilk sürüklemede kalıcı olur. */
-  let bends: XYPosition[]
-  /** Etiketin durduğu parça: full[labelSegment] → full[labelSegment + 1]. */
-  let labelSegment = 0
-  if (ends && manual.length > 0) {
-    full = withEnds(ends[0], ends[1], manual)
-    path = roundedPath(full)
-    const fallback = Math.floor((full.length - 1) / 2)
-    const stored = data?.labelAt
-    labelSegment =
-      stored !== undefined && stored >= 0 && stored < full.length - 1 ? stored : fallback
-    label = middle(full[labelSegment], full[labelSegment + 1])
-    bends = manual
-  } else if (auto) {
-    full = auto.points
-    path = roundedPath(full)
-    label = auto.label
-    labelSegment = nearestSegment(full, label)
-    bends = auto.bends
-  } else {
-    const [fallback, labelX, labelY] = getSmoothStepPath({ ...props, borderRadius: 7 })
-    path = fallback
-    label = { x: labelX, y: labelY }
-    bends = manual
-  }
-  /** Köşe hizalaması için hattın iki ucu. */
-  const anchors: [XYPosition, XYPosition] = full.length
-    ? [full[0], full[full.length - 1]]
-    : [
-        { x: sourceX, y: sourceY },
-        { x: targetX, y: targetY },
-      ]
+  // Kutuların tuvaldeki dikdörtgenleri. Kutu görünümüyle aynı kaynaktan (depo) okunur ki hattın
+  // çıkış kenarı konusunda ikisi her zaman aynı kararı versin.
+  const sourceRect = useTopology(useShallow((s) => nodeRect(s, source)))
+  const targetRect = useTopology(useShallow((s) => nodeRect(s, target)))
 
   // Yalnızca iki uç portu izle; başka düğümlerdeki değişiklikler bu hattı yeniden çizdirmez.
   const from = useTopology((s) =>
@@ -162,6 +85,96 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   const to = useTopology((s) =>
     s.nodes.find((n) => n.id === target)?.data.ports.find((p) => p.id === targetHandleId),
   )
+  // Portun kutudaki sırası (paralel hatları ayırmak için) ve kutunun port sayısı.
+  const sourceShape = useTopology((s) => {
+    const ports = s.nodes.find((n) => n.id === source)?.data.ports ?? []
+    return `${Math.max(0, ports.findIndex((p) => p.id === sourceHandleId))}/${ports.length}`
+  })
+  const targetShape = useTopology((s) => {
+    const ports = s.nodes.find((n) => n.id === target)?.data.ports ?? []
+    return `${Math.max(0, ports.findIndex((p) => p.id === targetHandleId))}/${ports.length}`
+  })
+
+  const stored = data?.points ?? []
+  let ends: [End, End] | null = null
+  if (sourceRect && targetRect && from && to) {
+    const [sourceLane, sourceCount] = sourceShape.split('/').map(Number)
+    const [targetLane, targetCount] = targetShape.split('/').map(Number)
+    ends = [
+      {
+        port: { x: sourceX, y: sourceY },
+        facing: sourcePosition,
+        kind: from.kind,
+        rect: sourceRect,
+        lane: sourceLane,
+        twoRows: sourceCount > LABELED_MAX,
+      },
+      {
+        port: { x: targetX, y: targetY },
+        facing: targetPosition,
+        kind: to.kind,
+        rect: targetRect,
+        lane: targetLane,
+        twoRows: targetCount > LABELED_MAX,
+      },
+    ]
+  }
+
+  // Kural: hat, bağlandığı iki kutunun üstünden geçemez. Kutu taşındıktan sonra elle yerleştirilmiş
+  // köşeler bu kuralı bozuyorsa köşeler bırakılır ve yol otomatik olarak yeniden hesaplanır.
+  const storedRoute = ends && stored.length > 0 ? manualRoute(ends[0], ends[1], stored) : null
+  const blocked =
+    !!storedRoute &&
+    !!ends &&
+    (crossesRect(storedRoute.outer, ends[0].rect) || crossesRect(storedRoute.outer, ends[1].rect))
+  useEffect(() => {
+    if (blocked) updateEdge(id, { points: [], labelAt: undefined })
+  }, [blocked, id, updateEdge])
+
+  const manual = blocked ? [] : stored
+  const custom = manual.length > 0 ? storedRoute : null
+  const auto = ends && !custom ? autoRoute(ends[0], ends[1]) : null
+  const route = custom ?? auto
+
+  // Yol: kullanıcının köşeleri varsa onlar, yoksa otomatik dik açılı yol; kutu ölçüleri henüz
+  // bilinmiyorsa React Flow'un basamaklı çizimi.
+  let path: string
+  let label: XYPosition
+  /** Çizilen tüm noktalar; yedek çizimde boş. */
+  let full: XYPosition[] = []
+  /** Sürüklenebilir köşeler. Otomatik yolda bunlar "hayalet"tir; ilk sürüklemede kalıcı olur. */
+  let bends: XYPosition[] = manual
+  /** `full` içinde köşelerden önceki sabit nokta sayısı: full[lead + i] ↔ bends[i]. */
+  let lead = 1
+  /** Etiketin durduğu parça: full[labelSegment] → full[labelSegment + 1]. */
+  let labelSegment = 0
+  if (route) {
+    full = route.points
+    bends = route.bends
+    lead = route.lead
+    path = roundedPath(full)
+    if (auto) {
+      label = auto.label
+      labelSegment = nearestSegment(full, label)
+    } else {
+      // Elle düzenlenmiş yol: etiket kaydedilen parçada, yoksa ortadaki köşeler arasında durur.
+      const saved = data?.labelAt
+      const fallback = Math.min(full.length - 2, lead + Math.floor((bends.length - 1) / 2))
+      labelSegment = saved !== undefined && saved >= 0 && saved < full.length - 1 ? saved : fallback
+      label = middle(full[labelSegment], full[labelSegment + 1])
+    }
+  } else {
+    const [fallback, labelX, labelY] = getSmoothStepPath({ ...props, borderRadius: 7 })
+    path = fallback
+    label = { x: labelX, y: labelY }
+  }
+  /** Köşe hizalaması için köşelerin iki yanındaki sabit noktalar (kutu kenarları). */
+  const anchors: [XYPosition, XYPosition] = full.length
+    ? [full[lead - 1], full[lead + bends.length]]
+    : [
+        { x: sourceX, y: sourceY },
+        { x: targetX, y: targetY },
+      ]
 
   // Hattın VLAN renkleri. Öncelik: uç portların VLAN'ı; port ayarsızsa, uçtaki client kutusunun
   // (server, santral…) kendi VLAN'ı.
@@ -222,7 +235,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
     if (insert) {
       current.splice(index, 0, screenToFlowPosition({ x: event.clientX, y: event.clientY }))
       // Etiketin parçasından önce nokta eklendiyse parça bir sıra kayar.
-      if (index + 1 <= labelAt) labelAt++
+      if (index + lead <= labelAt) labelAt++
     }
 
     const move = (e: PointerEvent) => {
@@ -252,28 +265,27 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   // hizasına dik yönde kayar: yatay parça yukarı-aşağı, dikey parça sağa-sola.
   const segmentStart = full[labelSegment]
   const segmentEnd = full[labelSegment + 1]
-  const horizontal = !!segmentStart && Math.abs(segmentStart.y - segmentEnd.y) < 0.5
-  const vertical = !!segmentStart && !horizontal && Math.abs(segmentStart.x - segmentEnd.x) < 0.5
-  // Parçanın iki ucu da köşe olmalı; kutu kenarındaki uç yerinden oynatılamaz.
-  const slidable =
-    (horizontal || vertical) && labelSegment >= 1 && labelSegment <= full.length - 3
+  const horizontal = !!segmentStart && !!segmentEnd && Math.abs(segmentStart.y - segmentEnd.y) < 0.5
+  const vertical =
+    !!segmentStart && !!segmentEnd && !horizontal && Math.abs(segmentStart.x - segmentEnd.x) < 0.5
+  // Parçanın iki ucu da sürüklenebilir köşe olmalı; kutu kenarındaki uçlar yerinden oynatılamaz.
+  const firstBend = labelSegment - lead
+  const slidable = (horizontal || vertical) && firstBend >= 0 && firstBend + 1 <= bends.length - 1
 
   /** Etiketten sürükleme: parçayı kaydırır. Hiç kaydırılmadan bırakılırsa hattı seçer. */
   function dragLabel(event: ReactPointerEvent) {
     event.preventDefault()
     event.stopPropagation()
     const current = bends.map((p) => ({ ...p }))
-    const first = labelSegment - 1 // full[k] ↔ bends[k - 1]
-    const second = labelSegment
     let moved = false
 
     const move = (e: PointerEvent) => {
       if (!slidable) return
       const p = screenToFlowPosition({ x: e.clientX, y: e.clientY })
       if (horizontal) {
-        current[first].y = current[second].y = Math.round(p.y)
+        current[firstBend].y = current[firstBend + 1].y = Math.round(p.y)
       } else {
-        current[first].x = current[second].x = Math.round(p.x)
+        current[firstBend].x = current[firstBend + 1].x = Math.round(p.x)
       }
       moved = true
       updateEdge(id, { points: current.map((q) => ({ ...q })), labelAt: labelSegment })
@@ -293,7 +305,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
     updateEdge(id, {
       points: manual.filter((_, i) => i !== index),
       // Silinen köşe etiketin parçasından önceyse parça bir sıra geri gelir.
-      labelAt: Math.max(0, index + 1 <= labelSegment ? labelSegment - 1 : labelSegment),
+      labelAt: Math.max(0, index + lead <= labelSegment ? labelSegment - 1 : labelSegment),
     })
   }
 
@@ -303,7 +315,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   const inserts = chain.slice(0, -1).map((p, i) => ({
     index: i,
     at: middle(p, chain[i + 1]),
-    hidden: full.length > 0 && i === labelSegment,
+    hidden: full.length > 0 && lead - 1 + i === labelSegment,
   }))
 
   const at = (p: XYPosition) => ({

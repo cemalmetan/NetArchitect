@@ -1,6 +1,7 @@
 import type { Connection, OnEdgesChange, OnNodesChange, XYPosition } from '@xyflow/react'
 import { create } from 'zustand'
 import { api } from '@/lib/api'
+import { useUi } from '@/stores/ui'
 import {
   DEFAULT_PORTS,
   GROUP_PREFIX,
@@ -497,36 +498,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
     return get().whyNot(source, sourceHandle, target, targetHandle) === null
   },
 
-  whyNot: (nodeA, portA, nodeB, portB) => {
-    const state = get()
-    if (nodeA === nodeB) return { reason: 'same' }
-    for (const [nodeId, portId] of [
-      [nodeA, portA],
-      [nodeB, portB],
-    ]) {
-      const node = state.nodes.find((n) => n.id === nodeId)
-      const where = {
-        device: node?.data.name ?? '?',
-        port: node?.data.ports.find((p) => p.id === portId)?.name ?? '?',
-      }
-      const item = state.items.find((i) => i.nodeId === nodeId && i.portId === portId)
-      if (item) return { reason: 'item', ...where, by: item.name }
-      const edge = state.edges.find(
-        (e) =>
-          (e.source === nodeId && e.sourceHandle === portId) ||
-          (e.target === nodeId && e.targetHandle === portId),
-      )
-      if (edge) {
-        const otherId = edge.source === nodeId ? edge.target : edge.source
-        return {
-          reason: 'link',
-          ...where,
-          by: state.nodes.find((n) => n.id === otherId)?.data.name ?? '?',
-        }
-      }
-    }
-    return null
-  },
+  whyNot: (nodeA, portA, nodeB, portB) => blockOf(get(), nodeA, portA, nodeB, portB),
 
   connect: (connection) => {
     if (!get().canConnect(connection)) return
@@ -540,7 +512,10 @@ export const useTopology = create<TopologyState>((set, get) => ({
       zIndex: EDGE_Z,
       data: { linkType: 'primary', label: '' },
     }
-    set((state) => ({ edges: [...state.edges, edge] }))
+    set((state) => ({
+      ...takeOver(state, edge.source, edge.sourceHandle, edge.target, edge.targetHandle),
+      edges: [...state.edges, edge],
+    }))
   },
 
   addDevice: (model, position, locationId = null) =>
@@ -664,15 +639,9 @@ export const useTopology = create<TopologyState>((set, get) => ({
         (e.target === nodeId && e.targetHandle === portId)
       const edges = state.edges.filter((e) => !touches(e))
       if (!target) return { edges }
-      // Hedef port başka bir kablo ya da cihaz tarafından kullanılıyorsa bağlanmaz.
-      const busy = usedPorts({ edges, items: state.items })
-      if (
-        target.nodeId === nodeId ||
-        busy.has(portKey(target.nodeId, target.portId)) ||
-        busy.has(portKey(nodeId, portId))
-      ) {
-        return state
-      }
+      // Hedef port başka bir kabloyla doluysa ya da değiştirilemeyen bir kayıt taşıyorsa bağlanmaz.
+      const probe = { ...state, edges }
+      if (blockOf(probe, nodeId, portId, target.nodeId, target.portId)) return state
       const previous = state.edges.find(touches)
       const edge: LinkEdge = {
         id: `e${newId()}`,
@@ -687,7 +656,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
           ? { ...previous.data, points: [] }
           : { linkType: 'primary', label: '' },
       }
-      return { edges: [...edges, edge] }
+      return { ...takeOver(state, nodeId, portId, target.nodeId, target.portId), edges: [...edges, edge] }
     }),
 
   removePorts: (nodeId, portIds) =>
@@ -1022,6 +991,130 @@ export const useTopology = create<TopologyState>((set, get) => ({
       return { tasks }
     }),
 }))
+
+/** Ağ cihazı olmayan, yani bir switch portuna takılan uç cihaz türleri. */
+const NETWORK_KINDS: readonly DeviceData['kind'][] = ['switch', 'router', 'firewall', 'modem', 'wan']
+const isClientKind = (kind: DeviceData['kind']) => !NETWORK_KINDS.includes(kind)
+
+type LinkState = Pick<TopologyState, 'nodes' | 'edges' | 'items'>
+
+/** İki port arasında hat kurulamıyorsa nedeni; kurulabiliyorsa null. */
+function blockOf(
+  state: LinkState,
+  nodeA: string,
+  portA: string,
+  nodeB: string,
+  portB: string,
+): ConnectBlock | null {
+  if (nodeA === nodeB) return { reason: 'same' }
+    for (const [nodeId, portId] of [
+      [nodeA, portA],
+      [nodeB, portB],
+    ]) {
+      const node = state.nodes.find((n) => n.id === nodeId)
+      const where = {
+        device: node?.data.name ?? '?',
+        port: node?.data.ports.find((p) => p.id === portId)?.name ?? '?',
+      }
+      const item = state.items.find((i) => i.nodeId === nodeId && i.portId === portId)
+      // Porttaki client kaydı, karşı uçtaki gerçek client kutusuyla (AP, kamera…) değiştirilebilir;
+      // bu durumda engel sayılmaz. Karşı uç switch gibi bir ağ cihazıysa kayıt korunur.
+      const otherId = nodeId === nodeA ? nodeB : nodeA
+      const other = state.nodes.find((n) => n.id === otherId)
+      if (item && !(other && isClientKind(other.data.kind))) {
+        return { reason: 'item', ...where, by: item.name }
+      }
+      const edge = state.edges.find(
+        (e) =>
+          (e.source === nodeId && e.sourceHandle === portId) ||
+          (e.target === nodeId && e.targetHandle === portId),
+      )
+      if (edge) {
+        const linkedId = edge.source === nodeId ? edge.target : edge.source
+        return {
+          reason: 'link',
+          ...where,
+          by: state.nodes.find((n) => n.id === linkedId)?.data.name ?? '?',
+        }
+      }
+    }
+  return null
+}
+
+/**
+ * Hat kurulurken, portta kayıtlı client cihazını karşı uçtaki gerçek kutuyla değiştirir:
+ * kayıt silinir, kutunun boş alanları (IP, VLAN, seri no, not, resimler) kayıttan doldurulur ve
+ * portun VLAN ayarı olduğu gibi kalır. Örnek: 23. porta "Wifi-03" diye yer ayrılmıştı; gerçek AP
+ * kutusu o porta bağlanınca kayıt AP'ye dönüşür.
+ */
+function takeOver(
+  state: LinkState,
+  nodeA: string,
+  portA: string | null | undefined,
+  nodeB: string,
+  portB: string | null | undefined,
+): Partial<Pick<TopologyState, 'nodes' | 'items'>> {
+  let nodes = state.nodes
+  let items = state.items
+  for (const [nodeId, portId, boxId] of [
+    [nodeA, portA, nodeB],
+    [nodeB, portB, nodeA],
+  ] as const) {
+    const item = items.find((i) => i.nodeId === nodeId && i.portId === portId)
+    const box = nodes.find((n) => n.id === boxId)
+    if (!item || !box || !isClientKind(box.data.kind)) continue
+
+    const holder = nodes.find((n) => n.id === nodeId)
+    items = items.filter((i) => i.id !== item.id)
+    nodes = nodes.map((n) =>
+      n.id === boxId
+        ? {
+            ...n,
+            data: {
+              ...n.data,
+              ip: n.data.ip || item.ip,
+              vlan: n.data.vlan ?? item.vlan,
+              serial: n.data.serial || item.serial,
+              note: n.data.note || item.description,
+              images: n.data.images.length ? n.data.images : item.images,
+            },
+          }
+        : n,
+    )
+    useUi.getState().notify({
+      key: 'link.replaced',
+      tone: 'info',
+      params: {
+        item: item.name,
+        box: box.data.name,
+        device: holder?.data.name ?? '?',
+        port: holder?.data.ports.find((p) => p.id === portId)?.name ?? '?',
+      },
+    })
+  }
+  return nodes === state.nodes && items === state.items ? {} : { nodes, items }
+}
+
+/**
+ * Kutunun tuvaldeki dikdörtgeni; ölçüsü henüz alınmadıysa null. Hattın hangi kenardan çıkacağına
+ * hem hat hem kutu görünümü bununla karar verir.
+ */
+export function nodeRect(
+  state: Pick<TopologyState, 'locations' | 'nodes'>,
+  id: string,
+): { x: number; y: number; width: number; height: number } | null {
+  const node = state.nodes.find((n) => n.id === id)
+  const width = node?.measured?.width
+  const height = node?.measured?.height
+  if (!node || !width || !height) return null
+  const frame = node.parentId ? state.locations.find((l) => l.id === node.parentId) : undefined
+  return {
+    x: node.position.x + (frame?.position.x ?? 0),
+    y: node.position.y + (frame?.position.y ?? 0),
+    width,
+    height,
+  }
+}
 
 /** Kutuların tuvaldeki mutlak konumu (lokasyon içindekiler için çerçevenin konumu eklenir). */
 function absolutePositions(locations: LocationNode[], nodes: DeviceNode[]): Map<string, XYPosition> {

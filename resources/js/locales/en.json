@@ -134,9 +134,10 @@
     "routeHint": "With the link selected, drag a + point on it to add a bend; drag bends to move them, double-click one to remove it.",
     "blocked": {
       "same": "A device cannot be linked to its own port.",
-      "item": "{{device}} · port {{port}} is taken: {{by}} is assigned to it. Pick a free port or unassign that device first.",
+      "item": "{{device}} · port {{port}} is taken: {{by}} is assigned to it. Only a real client box (AP, camera…) can take its place; pick a free port for devices such as switches.",
       "link": "{{device}} · port {{port}} already has a link to {{by}}. A port takes one link; delete that link first."
-    }
+    },
+    "replaced": "The record \"{{item}}\" on {{device}} · port {{port}} was replaced by the box {{box}}. The port keeps its VLAN setting."
   },
   "vlan": {
     "title": "VLANs",

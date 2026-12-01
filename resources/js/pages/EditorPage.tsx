@@ -175,10 +175,10 @@ export function EditorPage() {
   const [rightOpen, setRightOpen] = useState(false)
   const [leftTab, setLeftTab] = useState<'locations' | 'catalog'>('locations')
   // Kurulamayan bağlantının nedeni; birkaç saniye sonra kendiliğinden kaybolur.
-  const [notice, setNotice] = useState<string | null>(null)
+  const notice = useUi((s) => s.notice)
   useEffect(() => {
     if (!notice) return
-    const timer = setTimeout(() => setNotice(null), 7000)
+    const timer = setTimeout(() => useUi.getState().clearNotice(), 8000)
     return () => clearTimeout(timer)
   }, [notice])
 
@@ -189,7 +189,15 @@ export function EditorPage() {
     if (connection.isValid || !from?.id || !to?.id) return
     const block = store.whyNot(from.nodeId, from.id, to.nodeId, to.id)
     if (!block) return
-    setNotice(block.reason === 'same' ? t('link.blocked.same') : t(`link.blocked.${block.reason}`, block))
+    useUi.getState().notify(
+      block.reason === 'same'
+        ? { key: 'link.blocked.same', tone: 'error' }
+        : {
+            key: `link.blocked.${block.reason}`,
+            tone: 'error',
+            params: { device: block.device, port: block.port, by: block.by },
+          },
+    )
   }
 
   useEffect(() => {
@@ -423,9 +431,14 @@ export function EditorPage() {
                 {notice && (
                   <Panel
                     position="top-center"
-                    className="max-w-md rounded-lg border border-destructive bg-card px-3 py-2 text-sm text-destructive shadow-md"
+                    className={cn(
+                      'max-w-md rounded-lg border bg-card px-3 py-2 text-sm shadow-md',
+                      notice.tone === 'error' ? 'border-destructive text-destructive' : 'border-ring',
+                    )}
                   >
-                    <div role="alert">{notice}</div>
+                    <div role={notice.tone === 'error' ? 'alert' : 'status'}>
+                      {t(notice.key, notice.params ?? {})}
+                    </div>
                   </Panel>
                 )}
                 {canvasNodes.length === 0 && (
