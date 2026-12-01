@@ -331,6 +331,7 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">{t('device.portHint')}</p>
+      <DeviceLinks node={node} />
     </Section>
   )
 }
@@ -498,6 +499,45 @@ function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) 
   )
 }
 
+/**
+ * Az portlu kutularda (AP, modem, server…) her portun karşı ucu doğrudan buradan seçilir;
+ * önce porta tıklamak gerekmez. Çok portlu switch'lerde liste uzun olacağı için gösterilmez.
+ */
+function DeviceLinks({ node }: { node: DeviceNode }) {
+  const { t } = useTranslation()
+  const nodes = useTopology((s) => s.nodes)
+  const locations = useTopology((s) => s.locations)
+  const edges = useTopology((s) => s.edges)
+  const items = useTopology((s) => s.items)
+  const connectPorts = useTopology((s) => s.connectPorts)
+
+  if (node.data.ports.length > 8) return null
+  // Üzerinde client cihazı kayıtlı portlar hat için kullanılamaz.
+  const ports = node.data.ports.filter(
+    (p) => !items.some((i) => i.nodeId === node.id && i.portId === p.id),
+  )
+  if (ports.length === 0) return null
+
+  return (
+    <div className="space-y-1.5 rounded-md border p-2">
+      <h3 className="text-xs font-semibold">{t('device.links')}</h3>
+      {ports.map((port) => (
+        <PortLink
+          key={port.id}
+          label={port.name}
+          node={node}
+          portId={port.id}
+          nodes={nodes}
+          locations={locations}
+          edges={edges}
+          items={items}
+          onChange={(target) => connectPorts(node.id, port.id, target)}
+        />
+      ))}
+    </div>
+  )
+}
+
 /** Portun karşı ucu: "nereye gidiyor". Sürükleyerek hat çekmenin liste karşılığı. */
 function PortLink({
   node,
@@ -507,6 +547,7 @@ function PortLink({
   edges,
   items,
   onChange,
+  label,
 }: {
   node: DeviceNode
   portId: string
@@ -515,6 +556,8 @@ function PortLink({
   edges: LinkEdge[]
   items: InventoryItem[]
   onChange: (target: { nodeId: string; portId: string } | null) => void
+  /** Verilirse alan başlığı olarak bu yazılır (ör. port adı); yoksa "Nereye gidiyor". */
+  label?: string
 }) {
   const { t } = useTranslation()
   const key = (nodeId: string, id: string | null | undefined) => nodeId + '/' + (id ?? '')
@@ -550,7 +593,7 @@ function PortLink({
     .filter((x) => x.ports.length > 0)
 
   return (
-    <Field label={t('port.goesTo')}>
+    <Field label={label ?? t('port.goesTo')}>
       <select
         className={fieldClass}
         value={current}

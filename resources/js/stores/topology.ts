@@ -37,6 +37,12 @@ interface ProjectResponse {
   data: ProjectDoc
 }
 
+/** Bir bağlantının neden kurulamadığı. */
+export type ConnectBlock =
+  | { reason: 'same' }
+  /** Portta bir client cihazı kayıtlı (item) ya da başka bir hat takılı (link). */
+  | { reason: 'item' | 'link'; device: string; port: string; by: string }
+
 interface PortSelection {
   nodeId: string
   portIds: string[]
@@ -68,6 +74,8 @@ interface TopologyState {
   onNodesChange: OnNodesChange<CanvasNode>
   onEdgesChange: OnEdgesChange<LinkEdge>
   canConnect: (connection: Connection | LinkEdge) => boolean
+  /** Bağlantı kurulamıyorsa nedenini döndürür (kullanıcıya göstermek için); kurulabiliyorsa null. */
+  whyNot: (nodeA: string, portA: string, nodeB: string, portB: string) => ConnectBlock | null
   connect: (connection: Connection) => void
   addDevice: (model: DeviceModel, position: XYPosition, locationId?: string | null) => void
   updateDevice: (nodeId: string, patch: Partial<DeviceData>) => void
@@ -485,9 +493,39 @@ export const useTopology = create<TopologyState>((set, get) => ({
 
   // Fiziksel kural: bir porta tek kablo ya da tek cihaz takılır ve cihaz kendine bağlanmaz.
   canConnect: ({ source, target, sourceHandle, targetHandle }) => {
-    if (source === target || !sourceHandle || !targetHandle) return false
-    const used = usedPorts(get())
-    return !used.has(portKey(source, sourceHandle)) && !used.has(portKey(target, targetHandle))
+    if (!sourceHandle || !targetHandle) return false
+    return get().whyNot(source, sourceHandle, target, targetHandle) === null
+  },
+
+  whyNot: (nodeA, portA, nodeB, portB) => {
+    const state = get()
+    if (nodeA === nodeB) return { reason: 'same' }
+    for (const [nodeId, portId] of [
+      [nodeA, portA],
+      [nodeB, portB],
+    ]) {
+      const node = state.nodes.find((n) => n.id === nodeId)
+      const where = {
+        device: node?.data.name ?? '?',
+        port: node?.data.ports.find((p) => p.id === portId)?.name ?? '?',
+      }
+      const item = state.items.find((i) => i.nodeId === nodeId && i.portId === portId)
+      if (item) return { reason: 'item', ...where, by: item.name }
+      const edge = state.edges.find(
+        (e) =>
+          (e.source === nodeId && e.sourceHandle === portId) ||
+          (e.target === nodeId && e.targetHandle === portId),
+      )
+      if (edge) {
+        const otherId = edge.source === nodeId ? edge.target : edge.source
+        return {
+          reason: 'link',
+          ...where,
+          by: state.nodes.find((n) => n.id === otherId)?.data.name ?? '?',
+        }
+      }
+    }
+    return null
   },
 
   connect: (connection) => {

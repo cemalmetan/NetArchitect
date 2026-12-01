@@ -1,5 +1,5 @@
 import { Background, ConnectionMode, Controls, Panel, ReactFlow } from '@xyflow/react'
-import type { ReactFlowInstance, XYPosition } from '@xyflow/react'
+import type { FinalConnectionState, ReactFlowInstance, XYPosition } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { ListChecks, LogOut, Network, PanelLeft, PanelRight, Pencil, Tags } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -174,6 +174,23 @@ export function EditorPage() {
   const [leftOpen, setLeftOpen] = useState(false)
   const [rightOpen, setRightOpen] = useState(false)
   const [leftTab, setLeftTab] = useState<'locations' | 'catalog'>('locations')
+  // Kurulamayan bağlantının nedeni; birkaç saniye sonra kendiliğinden kaybolur.
+  const [notice, setNotice] = useState<string | null>(null)
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(null), 7000)
+    return () => clearTimeout(timer)
+  }, [notice])
+
+  // Bir porta bırakılan ama kurulamayan bağlantı: sessizce yok saymak yerine nedenini söyle.
+  function onConnectEnd(_event: unknown, connection: FinalConnectionState) {
+    const from = connection.fromHandle
+    const to = connection.toHandle
+    if (connection.isValid || !from?.id || !to?.id) return
+    const block = store.whyNot(from.nodeId, from.id, to.nodeId, to.id)
+    if (!block) return
+    setNotice(block.reason === 'same' ? t('link.blocked.same') : t(`link.blocked.${block.reason}`, block))
+  }
 
   useEffect(() => {
     void useTopology.getState().load(t('project.defaultName'))
@@ -388,6 +405,7 @@ export function EditorPage() {
                 onEdgesChange={store.onEdgesChange}
                 onConnect={store.connect}
                 isValidConnection={store.canConnect}
+                onConnectEnd={onConnectEnd}
                 onNodeDragStop={onNodeDragStop}
                 connectionMode={ConnectionMode.Loose}
                 connectOnClick={false}
@@ -402,6 +420,14 @@ export function EditorPage() {
                 <Controls />
                 <Legend />
                 <RulesBox />
+                {notice && (
+                  <Panel
+                    position="top-center"
+                    className="max-w-md rounded-lg border border-destructive bg-card px-3 py-2 text-sm text-destructive shadow-md"
+                  >
+                    <div role="alert">{notice}</div>
+                  </Panel>
+                )}
                 {canvasNodes.length === 0 && (
                   <Panel position="top-center" className="text-sm text-muted-foreground">
                     {t('project.empty')}

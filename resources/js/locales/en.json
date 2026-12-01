@@ -97,7 +97,8 @@
     "credentialsHint": "A note for the management login of the device. Stored encrypted in the database; anyone who can open the project can see it.",
     "details": "Details",
     "detailsHint": "Vendor, serial no., username / password, note and images.",
-    "credentials": "Management login"
+    "credentials": "Management login",
+    "links": "Links: which port goes where"
   },
   "port": {
     "title": "Port",
@@ -130,7 +131,12 @@
     "delete": "Delete link",
     "legend": "Links",
     "reset": "Reset route",
-    "routeHint": "With the link selected, drag a + point on it to add a bend; drag bends to move them, double-click one to remove it."
+    "routeHint": "With the link selected, drag a + point on it to add a bend; drag bends to move them, double-click one to remove it.",
+    "blocked": {
+      "same": "A device cannot be linked to its own port.",
+      "item": "{{device}} · port {{port}} is taken: {{by}} is assigned to it. Pick a free port or unassign that device first.",
+      "link": "{{device}} · port {{port}} already has a link to {{by}}. A port takes one link; delete that link first."
+    }
   },
   "vlan": {
     "title": "VLANs",

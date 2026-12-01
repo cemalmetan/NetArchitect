@@ -97,7 +97,8 @@
     "credentialsHint": "Cihazın yönetim girişi için not. Veritabanında şifreli saklanır; projeyi açabilen herkes görebilir.",
     "details": "Ayrıntılar",
     "detailsHint": "Marka, seri no, kullanıcı adı / şifre, not ve resimler.",
-    "credentials": "Yönetim girişi"
+    "credentials": "Yönetim girişi",
+    "links": "Bağlantılar: hangi port nereye gidiyor"
   },
   "port": {
     "title": "Port",
@@ -130,7 +131,12 @@
     "delete": "Hattı sil",
     "legend": "Hatlar",
     "reset": "Yolu sıfırla",
-    "routeHint": "Hat seçiliyken üzerindeki + noktasını sürükleyerek kırılma noktası ekleyin; noktaları sürükleyip taşıyın, çift tıklayınca silinir."
+    "routeHint": "Hat seçiliyken üzerindeki + noktasını sürükleyerek kırılma noktası ekleyin; noktaları sürükleyip taşıyın, çift tıklayınca silinir.",
+    "blocked": {
+      "same": "Bir cihaz kendi portuna bağlanamaz.",
+      "item": "{{device}} · {{port}} portu dolu: {{by}} bu porta kayıtlı. Boş bir port seçin ya da önce o cihazın portunu boşaltın.",
+      "link": "{{device}} · {{port}} portunda zaten {{by}} ile bir hat var. Bir porta tek hat bağlanır; önce o hattı silin."
+    }
   },
   "vlan": {
     "title": "VLAN'lar",
