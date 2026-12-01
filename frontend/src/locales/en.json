@@ -1,0 +1,37 @@
+{
+  "app": { "name": "NetArchitect", "tagline": "Network topology design tool" },
+  "login": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "invalid": "Incorrect email or password.",
+    "remaining": "Attempts remaining: {{count}}",
+    "locked": "Account locked. You can try again at {{time}}",
+    "network": "Could not reach the server."
+  },
+  "menu": {
+    "title": "Devices",
+    "firewall": "Firewall",
+    "router": "Router",
+    "switch": "Switch",
+    "ap": "Wi-Fi access point",
+    "camera": "Camera",
+    "phone": "IP phone",
+    "vlans": "VLANs",
+    "soon": "Coming soon"
+  },
+  "panel": {
+    "title": "Properties",
+    "empty": "Select an item on the canvas to see its properties.",
+    "workflow": "Workflow",
+    "name": "Name"
+  },
+  "actions": {
+    "logout": "Sign out",
+    "theme": "Toggle theme",
+    "language": "Change language",
+    "toggleMenu": "Toggle menu",
+    "togglePanel": "Toggle properties panel"
+  }
+}

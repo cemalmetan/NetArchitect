@@ -1,0 +1,37 @@
+{
+  "app": { "name": "NetArchitect", "tagline": "Ağ topolojisi tasarım aracı" },
+  "login": {
+    "title": "Giriş yap",
+    "email": "E-posta",
+    "password": "Parola",
+    "submit": "Giriş yap",
+    "invalid": "E-posta veya parola hatalı.",
+    "remaining": "Kalan deneme hakkı: {{count}}",
+    "locked": "Hesap kilitlendi. Tekrar deneyebileceğiniz saat: {{time}}",
+    "network": "Sunucuya ulaşılamadı."
+  },
+  "menu": {
+    "title": "Cihazlar",
+    "firewall": "Firewall",
+    "router": "Router",
+    "switch": "Switch",
+    "ap": "Wi-Fi erişim noktası",
+    "camera": "Kamera",
+    "phone": "IP telefon",
+    "vlans": "VLAN'lar",
+    "soon": "Yakında"
+  },
+  "panel": {
+    "title": "Özellikler",
+    "empty": "Özelliklerini görmek için tuvalden bir öğe seçin.",
+    "workflow": "İş akışı",
+    "name": "Ad"
+  },
+  "actions": {
+    "logout": "Çıkış",
+    "theme": "Temayı değiştir",
+    "language": "Dili değiştir",
+    "toggleMenu": "Menüyü aç/kapat",
+    "togglePanel": "Özellik panelini aç/kapat"
+  }
+}

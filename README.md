@@ -1,0 +1,53 @@
+# NetArchitect
+
+Ağ topolojisini sürükle-bırak ile tasarlamak için açık kaynak web uygulaması: switch, router,
+firewall ve uç cihazları ekleyin, portları birbirine bağlayın, hangi hattan hangi VLAN'ın
+geçtiğini görün.
+
+*Open-source web app for designing network topologies with drag and drop: add switches, routers,
+firewalls and end devices, connect ports, and see which VLANs travel over each link.*
+
+> Durum: kurulum iskeleti. Giriş (JWT + 3 hatalı girişte 3 saat kilit), tema, dil ve boş tuval
+> çalışıyor; cihaz kataloğu, port/VLAN düzenleme ve dışa aktarma henüz yok. Ayrıntılar için
+> [PROJE.md](PROJE.md).
+
+## Yapı
+
+| Klasör | İçerik |
+|---|---|
+| `backend/` | Laravel 12 JSON API, JWT (`php-open-source-saver/jwt-auth`), MySQL |
+| `frontend/` | React + TypeScript + Vite, React Flow, Tailwind + shadcn/ui, Zustand, react-i18next |
+
+## Gereksinimler
+
+- PHP 8.2+ ve Composer
+- Node.js 20+
+- MySQL 8 (InnoDB)
+
+## Kurulum
+
+```bash
+# Backend
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan jwt:secret
+# .env içinde DB_* değerlerini ayarlayın, "netarchitect" veritabanını oluşturun
+php artisan migrate --seed
+php artisan serve            # http://localhost:8000
+
+# Frontend (ayrı terminal)
+cd frontend
+npm install
+npm run dev                  # http://localhost:5173  (/api istekleri 8000'e yönlenir)
+```
+
+`migrate --seed` yalnızca geliştirme içindir; `test@example.com` / `password` kullanıcısını ekler.
+
+## Testler
+
+```bash
+cd backend && php artisan test
+cd frontend && npm run build && npm run lint
+```
