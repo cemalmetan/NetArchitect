@@ -215,12 +215,9 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
       }),
     [linkKeys],
   )
-  // Alttan çıkan hatların portları: bunlar için port ile alt kenar arasını kutu çizer.
-  // Yandan çıkan hatlar kutunun içini kendileri çizer (port sırasının yanındaki boş şeritten).
-  const bottomLinked = useMemo(
-    () => new Set(links.filter((l) => l.side === 'bottom').map((l) => l.portId)),
-    [links],
-  )
+  // Hatların çıktığı kenar, porta göre. Kutu opak ve hatların üstünde olduğu için porttan kutu
+  // kenarına kadar olan ucu kutu kendisi çizer (bkz. topology/route.ts, exitOf).
+  const exitSide = useMemo(() => new Map(links.map((l) => [l.portId, l.side])), [links])
   const linked = useMemo(() => new Set(links.map((l) => l.portId)), [links])
 
   const vlans = useMemo(() => new Map(vlanList.map((v) => [v.id, v])), [vlanList])
@@ -305,7 +302,7 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
       className={cn(
         // w-max: kutu genişliği tuvalin o anki genişliğine göre değil içeriğe göre belirlenir;
         // aksi hâlde dar ekranda portlar iki satıra kırılır ve uç çizgileri alt satırın üstünden geçer.
-        'w-max min-w-44 overflow-hidden rounded-lg border-2 bg-card text-card-foreground shadow-sm',
+        'w-max min-w-44 overflow-hidden rounded-lg border-2 bg-white text-card-foreground shadow-sm dark:bg-black',
         selected && 'ring-2 ring-ring',
       )}
       style={{ borderColor: HEADER[data.kind] }}
@@ -318,7 +315,7 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
         <span className="text-[11px] opacity-90">{t(`kind.${data.kind}`)}</span>
       </div>
 
-      <div className="relative z-10 flex items-baseline justify-between gap-3 bg-card px-3 pt-2 pb-1 text-[11px]">
+      <div className="relative z-10 flex items-baseline justify-between gap-3 bg-white px-3 pt-2 pb-1 text-[11px] dark:bg-black">
         <span className="text-muted-foreground">
           {[data.vendor === 'Generic' ? '' : data.vendor, data.model].filter(Boolean).join(' ') ||
             t('catalog.ports', { count: data.ports.length })}
@@ -347,6 +344,10 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                 (selectedPorts?.portIds.includes(port.id) ?? false) ||
                 (item !== undefined && item.id === selectedItemId)
               const facesUp = twoRows && index % 2 === 0
+              const side = exitSide.get(port.id)
+              // Yandan çıkışta hattın yürüdüğü şerit: route.ts içindeki hesapla aynı (port sırası).
+              const lane = data.ports.indexOf(port)
+              const gutter = facesUp ? 3 + (lane % 2) * 3 : 5 + (lane % 3) * 4
               const leadColor =
                 port.mode === 'access' && port.vlans.length
                   ? (vlans.get(port.vlans[0])?.color ?? 'var(--foreground)')
@@ -380,7 +381,7 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                     geçer. Üst sıradaki port için çizgi karenin altından başlar ve alt sıradaki
                     karenin arkasından geçer; iki sıranın uçları yatayda birbirinden kaydırılır.
                   */}
-                  {bottomLinked.has(port.id) && (
+                  {side === 'bottom' && (
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute top-full w-[3px] -translate-x-1/2"
@@ -390,6 +391,33 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                         background: leadColor,
                       }}
                     />
+                  )}
+                  {/*
+                    Yandan çıkan hattın kutu içindeki ucu: porttan sıranın yanındaki boş şeride, oradan
+                    sola ya da sağa kutu kenarına. Uzunluğu kutunun taşma kırpması belirler.
+                  */}
+                  {(side === 'left' || side === 'right') && (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-1/2 w-[3px] -translate-x-1/2"
+                        style={{
+                          [facesUp ? 'bottom' : 'top']: '100%',
+                          height: gutter + 1.5,
+                          background: leadColor,
+                        }}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute h-[3px]"
+                        style={{
+                          [facesUp ? 'bottom' : 'top']: `calc(100% + ${gutter - 1.5}px)`,
+                          [side === 'left' ? 'right' : 'left']: 'calc(50% - 1.5px)',
+                          width: 3000,
+                          background: leadColor,
+                        }}
+                      />
+                    </>
                   )}
                   {/* pointer-events-none: tıklama ve hat çekme tutamacın kendisine gitsin. */}
                   <span className="pointer-events-none">
@@ -405,7 +433,7 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
 
       {hasFooter && (
         // w-0 + min-w-full: alt bölüm kutuyu genişletmez, portların belirlediği genişliğe sığar.
-        <div className="relative z-10 w-0 min-w-full space-y-1.5 border-t bg-card px-3 py-2.5 text-[11px]">
+        <div className="relative z-10 w-0 min-w-full space-y-1.5 border-t bg-white px-3 py-2.5 text-[11px] dark:bg-black">
           {incoming.length > 0 && <Box title={t('node.incoming')}>{incoming.map(linkRow)}</Box>}
           {outgoing.length > 0 && <Box title={t('node.outgoing')}>{outgoing.map(linkRow)}</Box>}
 

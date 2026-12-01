@@ -187,10 +187,13 @@ const NAME_PREFIX: Record<DeviceData['kind'], string> = {
 const PROJECT_KEY = 'na.project'
 
 /**
- * Hatlar kutuların üstünde çizilir; aksi hâlde üst sıradaki portlardan çıkan ya da başka bir
- * kutunun arkasından geçen hat görünmez. Seçili düğümler +1000 yükseldiği için daha büyük.
+ * Katman sırası (tuval "manual" z modunda): lokasyon çerçeveleri 0, hatlar 1, kutular 10.
+ * Kutular opaktır; bir kutunun üstünden geçen başka bir hat kutunun arkasında kalır. Bir portun
+ * kutu içindeki ucunu (porttan kenara kadar) kutunun kendisi çizer. Hat etiketleri ve yol
+ * tutamaçları CSS ile hepsinin üstündedir (index.css).
  */
-const EDGE_Z = 2000
+const EDGE_Z = 1
+export const DEVICE_Z = 10
 
 const LOCATION_SIZE = { width: 480, height: 320 }
 const SLOT = { x: 24, top: 48, height: 110, gap: 18 }

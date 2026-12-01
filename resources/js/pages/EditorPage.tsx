@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/stores/auth'
-import { useTopology } from '@/stores/topology'
+import { DEVICE_Z, useTopology } from '@/stores/topology'
 import { useUi } from '@/stores/ui'
 import { LINK_STYLES, LINK_TYPES } from '@/topology/types'
 import type { CanvasNode, DeviceModel, DeviceNode, LinkEdge, LocationNode } from '@/topology/types'
@@ -167,7 +167,14 @@ export function EditorPage() {
   const store = useTopology.getState()
 
   // React Flow ebeveyn düğümlerin çocuklardan önce gelmesini ister: önce çerçeveler.
-  const canvasNodes = useMemo<CanvasNode[]>(() => [...locations, ...nodes], [locations, nodes])
+  // Katman: çerçeveler en altta (0), hatlar 1, kutular 10 (bkz. stores/topology.ts).
+  const canvasNodes = useMemo<CanvasNode[]>(
+    () => [
+      ...locations.map((l) => ({ ...l, zIndex: 0 })),
+      ...nodes.map((n) => ({ ...n, zIndex: DEVICE_Z })),
+    ],
+    [locations, nodes],
+  )
 
   const flow = useRef<ReactFlowInstance<CanvasNode, LinkEdge> | null>(null)
   const canvas = useRef<HTMLElement>(null)
@@ -416,6 +423,9 @@ export function EditorPage() {
                 onConnectEnd={onConnectEnd}
                 onNodeDragStop={onNodeDragStop}
                 connectionMode={ConnectionMode.Loose}
+                // Katman sırası yalnızca zIndex değerlerinden gelsin; seçilen kutu ya da çerçeve
+                // içindeki kutu hatları kendiliğinden yükseltmesin.
+                zIndexMode="manual"
                 connectOnClick={false}
                 onInit={(instance) => {
                   flow.current = instance
