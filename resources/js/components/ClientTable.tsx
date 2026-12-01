@@ -1,5 +1,5 @@
-import { Eye, EyeOff, FileText, ListOrdered, Wand2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { Download, Eye, EyeOff, FileDown, FileText, ListOrdered, Upload, Wand2 } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '@/components/Modal'
@@ -7,7 +7,10 @@ import { SecretInput } from '@/components/SecretInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
-import { useTopology } from '@/stores/topology'
+import { usedPorts, useTopology } from '@/stores/topology'
+import { CSV_COLUMNS, exportRows, planImport } from '@/topology/clientCsv'
+import type { ImportPlan } from '@/topology/clientCsv'
+import { download, parseCsv, toCsv } from '@/topology/csv'
 import { useUi } from '@/stores/ui'
 import { compareIp, inSubnet, ipSequence, parseIpv4 } from '@/topology/ip'
 import { CLIENT_GROUPS, GROUP_COLORS } from '@/topology/types'
@@ -81,6 +84,11 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
   const [bulkValue, setBulkValue] = useState('')
   const [startIp, setStartIp] = useState('')
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
+  const [withPasswords, setWithPasswords] = useState(false)
+  const [plan, setPlan] = useState<ImportPlan | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const projectName = useTopology((s) => s.projectName)
+
 
   const locationName = useMemo(
     () => new Map(locations.map((l) => [l.id, l.data.name])),
@@ -133,6 +141,52 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
     }
     return [...list].sort(compare[sort])
   }, [items, location, group, query, sort, portOf, locationName])
+
+  /** Görünen satırları (süzgeç ve sıralamayla) Excel'in açabileceği CSV olarak indirir. */
+  function exportCsv() {
+    const { header, rows: lines } = exportRows(t, rows, locations, nodes, withPasswords)
+    const date = new Date().toISOString().slice(0, 10)
+    const safe = (projectName || 'proje').replace(/[^\p{L}\p{N}_-]+/gu, '-')
+    download(`${safe}-client-${date}.csv`, toCsv(header, lines))
+  }
+
+  /** Yalnızca başlık satırı ve bir örnek satır içeren boş şablon. */
+  function downloadTemplate() {
+    const header = CSV_COLUMNS.map((c) => t(`csv.col.${c}`))
+    const example = CSV_COLUMNS.map((c) => t(`csv.example.${c}`))
+    download(`client-sablon.csv`, toCsv(header, [example]))
+  }
+
+  async function readFile(file: File | undefined) {
+    if (!file) return
+    const text = await file.text()
+    const state = useTopology.getState()
+    setPlan(
+      planImport(
+        t,
+        parseCsv(text),
+        { ...state, usedPorts: usedPorts(state) },
+        location || (locations.length === 1 ? locations[0].id : null),
+      ),
+    )
+    setMessage(null)
+    if (fileInput.current) fileInput.current.value = ''
+  }
+
+  function applyImport() {
+    if (!plan) return
+    const store = useTopology.getState()
+    store.addItems(plan.creates)
+    store.updateItems(plan.updates.map(({ id, patch }) => ({ id, patch })))
+    for (const update of plan.updates) {
+      if (update.port) store.assignItem(update.id, update.port.nodeId, update.port.portId)
+    }
+    setMessage({
+      text: t('csv.applied', { created: plan.creates.length, updated: plan.updates.length }),
+      error: false,
+    })
+    setPlan(null)
+  }
 
   // Seçim yalnızca görünen satırlar için geçerli; süzgeç değişince görünmeyenler sayılmaz.
   const visibleSelected = rows.filter((r) => selected.has(r.id))
@@ -258,6 +312,95 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
             {t('clients.count', { shown: rows.length, total: items.length })}
           </span>
         </div>
+
+        {/* Excel / CSV */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Button variant="outline" size="sm" onClick={exportCsv} disabled={rows.length === 0}>
+            <Download />
+            {t('csv.export', { count: rows.length })}
+          </Button>
+          <label className="flex items-center gap-1.5 text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={withPasswords}
+              onChange={(e) => setWithPasswords(e.target.checked)}
+            />
+            {t('csv.withPasswords')}
+          </label>
+          <span className="text-muted-foreground">·</span>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".csv,text/csv,text/plain"
+            hidden
+            onChange={(e) => void readFile(e.target.files?.[0])}
+          />
+          <Button variant="outline" size="sm" onClick={() => fileInput.current?.click()}>
+            <Upload />
+            {t('csv.import')}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={downloadTemplate}>
+            <FileDown />
+            {t('csv.template')}
+          </Button>
+        </div>
+
+        {/* İçe aktarma önizlemesi: onaylanmadan hiçbir şey değişmez. */}
+        {plan && (
+          <div className="space-y-2 rounded-md border border-ring bg-muted/30 p-3 text-sm">
+            <p className="font-medium">
+              {t('csv.preview', { created: plan.creates.length, updated: plan.updates.length })}
+            </p>
+            {plan.columns.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {t('csv.columns')}: {plan.columns.map((c) => t(`csv.col.${c}`)).join(', ')}
+              </p>
+            )}
+            {plan.ignored.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {t('csv.ignored')}: {plan.ignored.join(', ')}
+              </p>
+            )}
+            {plan.creates.length > 0 && (
+              <p className="text-xs">
+                <span className="font-medium">{t('csv.newRows')}:</span>{' '}
+                {plan.creates.slice(0, 12).map((c) => c.name).join(', ')}
+                {plan.creates.length > 12 && ' …'}
+              </p>
+            )}
+            {plan.updates.length > 0 && (
+              <p className="text-xs">
+                <span className="font-medium">{t('csv.updatedRows')}:</span>{' '}
+                {plan.updates.slice(0, 12).map((u) => u.name).join(', ')}
+                {plan.updates.length > 12 && ' …'}
+              </p>
+            )}
+            {plan.problems.length > 0 && (
+              <div className="space-y-0.5 text-xs text-destructive">
+                <p className="font-medium">{t('csv.problems', { count: plan.problems.length })}</p>
+                <ul className="max-h-32 list-disc overflow-y-auto pl-5">
+                  {plan.problems.slice(0, 50).map((p, i) => (
+                    <li key={i}>
+                      {t('csv.line', { line: p.line })}: {p.message}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                onClick={applyImport}
+                disabled={plan.creates.length + plan.updates.length === 0}
+              >
+                {t('csv.apply')}
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setPlan(null)}>
+                {t('actions.cancel')}
+              </Button>
+            </div>
+          </div>
+        )}
 
         {/* Toplu işlemler */}
         <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 p-2 text-xs">

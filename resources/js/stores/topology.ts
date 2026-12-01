@@ -131,6 +131,8 @@ interface TopologyState {
   /** Açık projeyi siler; başka proje varsa onu açar, yoksa boş bir tane oluşturur. */
   deleteProject: (fallbackName: string) => Promise<void>
   updateItem: (id: string, patch: Partial<Omit<InventoryItem, 'id'>>) => void
+  /** Hazır kayıtları ekler (içe aktarma). Porta bağlı gelenler, port boşsa bağlanır. */
+  addItems: (items: InventoryItem[]) => void
   /** Birden çok kaydı tek adımda günceller (tablodaki toplu doldurma). */
   updateItems: (changes: { id: string; patch: Partial<Omit<InventoryItem, 'id'>> }[]) => void
   removeItem: (id: string) => void
@@ -205,7 +207,7 @@ function portKey(nodeId: string, portId: string | null | undefined) {
 }
 
 /** Kablo ya da uç cihaz takılı portlar. */
-function usedPorts(state: Pick<TopologyState, 'edges' | 'items'>): Set<string> {
+export function usedPorts(state: Pick<TopologyState, 'edges' | 'items'>): Set<string> {
   const used = new Set<string>()
   for (const edge of state.edges) {
     used.add(portKey(edge.source, edge.sourceHandle))
@@ -883,6 +885,24 @@ export const useTopology = create<TopologyState>((set, get) => ({
     }),
 
   updateItem: (id, patch) => get().updateItems([{ id, patch }]),
+
+  addItems: (created) =>
+    set((state) => {
+      // Porta bağlı gelen kayıtlar: port boşsa bağlanır (VLAN'ı varsa port o VLAN'da access olur),
+      // doluysa kayıt atanmamış olarak eklenir.
+      const used = usedPorts(state)
+      const items = created.map((item) => {
+        if (!item.nodeId || !item.portId) return { ...item, nodeId: null, portId: null }
+        const key = portKey(item.nodeId, item.portId)
+        if (used.has(key)) return { ...item, nodeId: null, portId: null }
+        used.add(key)
+        return item
+      })
+      const attached = items
+        .filter((i) => i.nodeId && i.portId)
+        .map((i) => ({ nodeId: i.nodeId as string, portId: i.portId as string, vlan: i.vlan }))
+      return { items: [...state.items, ...items], nodes: applyVlans(state.nodes, attached) }
+    }),
 
   updateItems: (changes) =>
     set((state) => {
