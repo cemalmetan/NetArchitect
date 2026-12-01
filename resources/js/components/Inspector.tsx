@@ -1,19 +1,18 @@
-import { Eye, EyeOff, Plus, Trash2, X } from 'lucide-react'
+import { FileText, ListChecks, Plus, Tags, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import type { CSSProperties, FormEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ImageList } from '@/components/ImageList'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Workflow } from '@/components/Workflow'
 import { cn } from '@/lib/utils'
 import { useTopology } from '@/stores/topology'
+import { useUi } from '@/stores/ui'
 import {
   CLIENT_GROUPS,
   GROUP_COLORS,
   LINK_TYPES,
   PORT_SPEEDS,
-  VLAN_COLORS,
 } from '@/topology/types'
 import type {
   DeviceNode,
@@ -228,7 +227,10 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
   const locations = useTopology((s) => s.locations)
   const { updateDevice, removeSelected, reparent, addPort } = useTopology.getState()
   const { data } = node
-  const [showPassword, setShowPassword] = useState(false)
+  // Ayrıntılar penceresinde doldurulmuş alan sayısı; düğmenin yanında gösterilir.
+  const detailCount =
+    [data.vendor, data.serial, data.username, data.password, data.note].filter(Boolean).length +
+    data.images.length
   const [sfpSpeed, setSfpSpeed] = useState<PortSpeed>('10G')
 
   return (
@@ -250,17 +252,9 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
           ))}
         </select>
       </Field>
-      <div className="grid grid-cols-2 gap-1.5">
-        <Field label={t('device.vendor')}>
-          <Input
-            value={data.vendor}
-            onChange={(e) => updateDevice(node.id, { vendor: e.target.value })}
-          />
-        </Field>
-        <Field label={t('device.model')}>
-          <Input value={data.model} onChange={(e) => updateDevice(node.id, { model: e.target.value })} />
-        </Field>
-      </div>
+      <Field label={t('device.model')}>
+        <Input value={data.model} onChange={(e) => updateDevice(node.id, { model: e.target.value })} />
+      </Field>
       <Field label={t('device.ip')}>
         <Input
           value={data.ip}
@@ -272,57 +266,17 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
       <Field label={t('device.vlan')}>
         <VlanSelect value={data.vlan} onChange={(vlan) => updateDevice(node.id, { vlan })} />
       </Field>
-      <Field label={t('device.serial')}>
-        <Input
-          value={data.serial}
-          className="font-mono"
-          onChange={(e) => updateDevice(node.id, { serial: e.target.value })}
-        />
-      </Field>
-      <div className="space-y-1.5 rounded-md border p-2">
-        <Field label={t('device.username')}>
-          <Input
-            value={data.username}
-            autoComplete="off"
-            className="font-mono"
-            onChange={(e) => updateDevice(node.id, { username: e.target.value })}
-          />
-        </Field>
-        <Field label={t('device.password')}>
-          <div className="flex gap-1">
-            <Input
-              // type="text" + CSS maskesi: tarayıcının parola kaydetme önerisini tetiklemez.
-              type="text"
-              value={data.password}
-              autoComplete="off"
-              spellCheck={false}
-              className="font-mono"
-              style={showPassword ? undefined : ({ WebkitTextSecurity: 'disc' } as CSSProperties)}
-              onChange={(e) => updateDevice(node.id, { password: e.target.value })}
-            />
-            <Button
-              variant="outline"
-              size="icon-sm"
-              aria-label={t(showPassword ? 'device.hidePassword' : 'device.showPassword')}
-              title={t(showPassword ? 'device.hidePassword' : 'device.showPassword')}
-              onClick={() => setShowPassword((v) => !v)}
-            >
-              {showPassword ? <EyeOff /> : <Eye />}
-            </Button>
-          </div>
-        </Field>
-        <p className="text-[11px] text-muted-foreground">{t('device.credentialsHint')}</p>
-      </div>
-      <Field label={t('device.note')}>
-        <textarea
-          rows={3}
-          value={data.note}
-          placeholder={t('device.notePlaceholder')}
-          className={fieldClass}
-          onChange={(e) => updateDevice(node.id, { note: e.target.value })}
-        />
-      </Field>
-      <ImageList images={data.images} onChange={(images) => updateDevice(node.id, { images })} />
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-full"
+        onClick={() => useUi.getState().open({ type: 'device', nodeId: node.id })}
+      >
+        <FileText />
+        {t('device.details')}
+        {detailCount > 0 && <span className="font-mono text-muted-foreground">({detailCount})</span>}
+      </Button>
+      <p className="text-[11px] text-muted-foreground">{t('device.detailsHint')}</p>
       <div className="space-y-1 text-xs text-muted-foreground">
         <span>
           {t('device.ports', {
@@ -481,7 +435,15 @@ function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) 
       </div>
 
       {first.mode !== 'unset' && vlans.length === 0 && (
-        <p className="text-xs text-destructive">{t('port.needVlan')}</p>
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full"
+          onClick={() => useUi.getState().open({ type: 'vlans' })}
+        >
+          <Tags />
+          {t('port.needVlan')}
+        </Button>
       )}
 
       {first.mode === 'access' && vlans.length > 0 && (
@@ -652,96 +614,32 @@ function LinkEditor({ edge }: { edge: LinkEdge }) {
   )
 }
 
-function VlanManager() {
+/** Proje geneli pencerelere kısayollar: VLAN listesi ve iş akışı. */
+function PanelShortcuts() {
   const { t } = useTranslation()
-  const vlans = useTopology((s) => s.vlans)
-  const { saveVlan, removeVlan } = useTopology.getState()
-  const [id, setId] = useState('')
-  const [name, setName] = useState('')
-  const [subnet, setSubnet] = useState('')
-  const [color, setColor] = useState<string | null>(null)
-
-  // Renk seçilmediyse sıradaki palet rengini öner.
-  const shownColor = color ?? VLAN_COLORS[vlans.length % VLAN_COLORS.length]
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    const number = Number(id)
-    if (!Number.isInteger(number) || number < 1 || number > 4094) return
-    saveVlan({ id: number, name: name.trim(), subnet: subnet.trim(), color: shownColor })
-    setId('')
-    setName('')
-    setSubnet('')
-    setColor(null)
-  }
+  const vlanCount = useTopology((s) => s.vlans.length)
+  const taskCount = useTopology((s) => s.tasks.length)
+  const doneCount = useTopology((s) => s.tasks.filter((x) => x.done).length)
+  const ruleCount = useTopology((s) => s.rules.length)
+  const open = useUi((s) => s.open)
 
   return (
-    <Section title={t('vlan.title')}>
-      {vlans.length === 0 && <p className="text-sm text-muted-foreground">{t('vlan.none')}</p>}
-      <ul className="space-y-1">
-        {vlans.map((v) => (
-          <li key={v.id} className="flex items-center gap-2 text-sm">
-            <span className="size-3 shrink-0 rounded-sm" style={{ background: v.color }} />
-            <span className="font-mono font-semibold">{v.id}</span>
-            <span className="min-w-0 flex-1 truncate">
-              {v.name}
-              {v.subnet && <span className="text-muted-foreground"> · {v.subnet}</span>}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={t('vlan.delete', { id: v.id })}
-              title={t('vlan.delete', { id: v.id })}
-              onClick={() => removeVlan(v.id)}
-            >
-              <X />
-            </Button>
-          </li>
-        ))}
-      </ul>
-
-      <form onSubmit={submit} className="space-y-1.5 rounded-md border p-2">
-        <div className="flex gap-1.5">
-          <Input
-            type="number"
-            min={1}
-            max={4094}
-            required
-            value={id}
-            onChange={(e) => setId(e.target.value)}
-            placeholder={t('vlan.id')}
-            aria-label={t('vlan.id')}
-            className="w-20 font-mono"
-          />
-          <Input
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t('vlan.name')}
-            aria-label={t('vlan.name')}
-          />
-        </div>
-        <Input
-          value={subnet}
-          onChange={(e) => setSubnet(e.target.value)}
-          placeholder={t('vlan.subnet')}
-          aria-label={t('vlan.subnet')}
-          className="font-mono"
-        />
-        <div className="flex items-center gap-1.5">
-          <input
-            type="color"
-            value={shownColor}
-            onChange={(e) => setColor(e.target.value)}
-            aria-label={t('vlan.color')}
-            className="h-8 w-10 shrink-0 cursor-pointer rounded border bg-background"
-          />
-          <Button type="submit" size="sm" className="flex-1">
-            {t('vlan.add')}
-          </Button>
-        </div>
-      </form>
-    </Section>
+    <div className="grid grid-cols-2 gap-1.5 border-t pt-3">
+      <Button variant="outline" size="sm" onClick={() => open({ type: 'vlans' })}>
+        <Tags />
+        {t('vlan.title')}
+        <span className="font-mono text-muted-foreground">{vlanCount}</span>
+      </Button>
+      <Button variant="outline" size="sm" onClick={() => open({ type: 'workflow' })}>
+        <ListChecks />
+        {t('workflow.title')}
+        {taskCount + ruleCount > 0 && (
+          <span className="font-mono text-muted-foreground">
+            {taskCount > 0 ? doneCount + '/' + taskCount : ruleCount}
+          </span>
+        )}
+      </Button>
+    </div>
   )
 }
 
@@ -773,8 +671,7 @@ export function Inspector({ className }: { className?: string }) {
           <p className="text-sm text-muted-foreground">{t('panel.empty')}</p>
         </Section>
       )}
-      <VlanManager />
-      <Workflow />
+      <PanelShortcuts />
     </div>
   )
 }

@@ -94,7 +94,10 @@
     "password": "Password",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "credentialsHint": "A note for the management login of the device. Stored encrypted in the database; anyone who can open the project can see it."
+    "credentialsHint": "A note for the management login of the device. Stored encrypted in the database; anyone who can open the project can see it.",
+    "details": "Details",
+    "detailsHint": "Vendor, serial no., username / password, note and images.",
+    "credentials": "Management login"
   },
   "port": {
     "title": "Port",
@@ -107,7 +110,7 @@
     "vlan": "VLAN",
     "vlans": "Carried VLANs",
     "note": "Note",
-    "needVlan": "Define a VLAN below first.",
+    "needVlan": "Define a VLAN first",
     "delete_other": "Delete {{count}} ports",
     "deleteHint": "Ports with a cable or device attached are not deleted.",
     "delete_one": "Delete port",
@@ -135,7 +138,11 @@
     "color": "Color",
     "add": "Add VLAN",
     "delete": "Delete VLAN {{id}}",
-    "none": "No VLANs yet."
+    "none": "No VLANs yet.",
+    "edit": "Edit VLAN list",
+    "exists": "VLAN {{id}} already exists.",
+    "usage": "{{ports}} ports · {{devices}} devices",
+    "confirmDelete": "VLAN {{id}} is used on {{ports}} ports and {{devices}} devices. Deleting it removes those assignments. Delete it?"
   },
   "workflow": {
     "title": "Workflow",
@@ -230,6 +237,7 @@
     "language": "Change language",
     "toggleMenu": "Toggle catalog",
     "togglePanel": "Toggle properties panel",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "close": "Close"
   }
 }

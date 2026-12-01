@@ -1,23 +1,28 @@
 import { Background, ConnectionMode, Controls, Panel, ReactFlow } from '@xyflow/react'
 import type { ReactFlowInstance, XYPosition } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { LogOut, Network, PanelLeft, PanelRight } from 'lucide-react'
+import { ListChecks, LogOut, Network, PanelLeft, PanelRight, Pencil, Tags } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Catalog, MODEL_MIME } from '@/components/Catalog'
+import { DeviceDialog } from '@/components/DeviceDialog'
 import { DeviceNodeView } from '@/components/DeviceNodeView'
 import { Inspector } from '@/components/Inspector'
 import { LinkEdgeView } from '@/components/LinkEdgeView'
 import { LocationNodeView } from '@/components/LocationNodeView'
 import { Locations } from '@/components/Locations'
+import { Modal } from '@/components/Modal'
 import { ProjectBar } from '@/components/ProjectBar'
 import { TopBarActions } from '@/components/TopBarActions'
+import { VlanDialog } from '@/components/VlanDialog'
+import { Rules, Tasks } from '@/components/Workflow'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/stores/auth'
 import { useTopology } from '@/stores/topology'
+import { useUi } from '@/stores/ui'
 import { LINK_STYLES, LINK_TYPES } from '@/topology/types'
 import type { CanvasNode, DeviceModel, DeviceNode, LinkEdge, LocationNode } from '@/topology/types'
 
@@ -56,9 +61,23 @@ function Legend() {
       position="top-right"
       className="hidden max-w-56 space-y-2 rounded-lg border bg-card/95 p-2.5 text-xs shadow-sm sm:block"
     >
+      <div className="space-y-1">
+        <div className="flex items-center justify-between gap-2 font-semibold">
+          {t('vlan.title')}
+          <button
+            type="button"
+            onClick={() => useUi.getState().open({ type: 'vlans' })}
+            aria-label={t('vlan.edit')}
+            title={t('vlan.edit')}
+            className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          >
+            <Pencil className="size-3" />
+          </button>
+        </div>
+        {vlans.length === 0 && <div className="text-muted-foreground">{t('vlan.none')}</div>}
+      </div>
       {vlans.length > 0 && (
         <div className="space-y-1">
-          <div className="font-semibold">{t('vlan.title')}</div>
           {vlans.map((v) => (
             <div key={v.id} className="flex items-center gap-1.5">
               <span className="size-3 shrink-0 rounded-sm" style={{ background: v.color }} />
@@ -89,6 +108,27 @@ function Legend() {
       </div>
     </Panel>
   )
+}
+
+/** Açık olan pencere (VLAN listesi, iş akışı ya da cihaz ayrıntıları). */
+function Dialogs() {
+  const { t } = useTranslation()
+  const dialog = useUi((s) => s.dialog)
+  const close = useUi((s) => s.close)
+
+  if (dialog?.type === 'vlans') return <VlanDialog onClose={close} />
+  if (dialog?.type === 'device') return <DeviceDialog nodeId={dialog.nodeId} onClose={close} />
+  if (dialog?.type === 'workflow') {
+    return (
+      <Modal title={t('workflow.title')} onClose={close} className="max-w-3xl">
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Tasks />
+          <Rules />
+        </div>
+      </Modal>
+    )
+  }
+  return null
 }
 
 /** Örnek şemadaki "Uyulması gereken kurallar" kutusu; kural yoksa çizilmez. */
@@ -241,6 +281,26 @@ export function EditorPage() {
           {status === 'ready' && t(`save.${saveState}`)}
         </span>
         <span className="ml-auto hidden text-sm text-muted-foreground lg:inline">{user?.name}</span>
+        <Button
+          variant="ghost"
+          size="sm"
+          title={t('vlan.title')}
+          aria-label={t('vlan.title')}
+          onClick={() => useUi.getState().open({ type: 'vlans' })}
+        >
+          <Tags />
+          <span className="hidden xl:inline">{t('vlan.title')}</span>
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          title={t('workflow.title')}
+          aria-label={t('workflow.title')}
+          onClick={() => useUi.getState().open({ type: 'workflow' })}
+        >
+          <ListChecks />
+          <span className="hidden xl:inline">{t('workflow.title')}</span>
+        </Button>
         <TopBarActions />
         <Button
           variant="ghost"
@@ -355,6 +415,7 @@ export function EditorPage() {
           <Inspector />
         </aside>
       </div>
+      <Dialogs />
     </div>
   )
 }

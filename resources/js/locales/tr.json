@@ -94,7 +94,10 @@
     "password": "Şifre",
     "showPassword": "Şifreyi göster",
     "hidePassword": "Şifreyi gizle",
-    "credentialsHint": "Cihazın yönetim girişi için not. Veritabanında şifreli saklanır; projeyi açabilen herkes görebilir."
+    "credentialsHint": "Cihazın yönetim girişi için not. Veritabanında şifreli saklanır; projeyi açabilen herkes görebilir.",
+    "details": "Ayrıntılar",
+    "detailsHint": "Marka, seri no, kullanıcı adı / şifre, not ve resimler.",
+    "credentials": "Yönetim girişi"
   },
   "port": {
     "title": "Port",
@@ -107,7 +110,7 @@
     "vlan": "VLAN",
     "vlans": "Taşınan VLAN'lar",
     "note": "Not",
-    "needVlan": "Önce aşağıdan bir VLAN tanımlayın.",
+    "needVlan": "Önce VLAN tanımlayın",
     "delete_other": "{{count}} portu sil",
     "deleteHint": "Kablo ya da cihaz takılı portlar silinmez.",
     "delete_one": "Portu sil",
@@ -135,7 +138,11 @@
     "color": "Renk",
     "add": "VLAN ekle",
     "delete": "{{id}} numaralı VLAN'ı sil",
-    "none": "Henüz VLAN yok."
+    "none": "Henüz VLAN yok.",
+    "edit": "VLAN listesini düzenle",
+    "exists": "{{id}} numaralı VLAN zaten var.",
+    "usage": "{{ports}} port · {{devices}} cihaz",
+    "confirmDelete": "{{id}} numaralı VLAN {{ports}} portta ve {{devices}} cihazda kullanılıyor. Silinirse bu atamalar kaldırılır. Silinsin mi?"
   },
   "workflow": {
     "title": "İş akışı",
@@ -230,6 +237,7 @@
     "language": "Dili değiştir",
     "toggleMenu": "Kataloğu aç/kapat",
     "togglePanel": "Özellik panelini aç/kapat",
-    "cancel": "Vazgeç"
+    "cancel": "Vazgeç",
+    "close": "Kapat"
   }
 }

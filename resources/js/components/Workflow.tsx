@@ -36,7 +36,7 @@ function AddForm({ placeholder, onAdd }: { placeholder: string; onAdd: (text: st
   )
 }
 
-function Rules() {
+export function Rules() {
   const { t } = useTranslation()
   const rules = useTopology((s) => s.rules)
   const { addRule, updateRule, removeRule } = useTopology.getState()
@@ -76,7 +76,7 @@ function Rules() {
   )
 }
 
-function Tasks() {
+export function Tasks() {
   const { t } = useTranslation()
   const tasks = useTopology((s) => s.tasks)
   const { addTask, updateTask, removeTask, moveTask } = useTopology.getState()
@@ -145,20 +145,5 @@ function Tasks() {
       </ol>
       <AddForm placeholder={t('workflow.addTask')} onAdd={addTask} />
     </div>
-  )
-}
-
-/** Sağ paneldeki iş akışı: kalıcı kurallar ve sıralı, işaretlenebilir geçiş adımları. */
-export function Workflow() {
-  const { t } = useTranslation()
-
-  return (
-    <section className="space-y-3">
-      <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        {t('workflow.title')}
-      </h2>
-      <Tasks />
-      <Rules />
-    </section>
   )
 }
