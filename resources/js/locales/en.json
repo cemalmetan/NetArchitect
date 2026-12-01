@@ -247,7 +247,9 @@
     "outgoing": "Outgoing",
     "clients": "Client devices",
     "vlans": "VLANs",
-    "ports": "port"
+    "ports": "port",
+    "vlanNetworks": "VLANs and IP networks",
+    "noSubnet": "no IP network set"
   },
   "actions": {
     "logout": "Sign out",

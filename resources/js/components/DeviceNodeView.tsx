@@ -145,16 +145,29 @@ function Box({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function VlanChip({ id, vlans }: { id: number; vlans: Map<number, Vlan> }) {
+/** VLAN'ların ağ adresini (subnet) kutunun altında gösteren cihaz türleri: ağ geçidi olanlar. */
+const GATEWAY_KINDS: readonly DeviceKind[] = ['router', 'firewall']
+
+function VlanChip({
+  id,
+  vlans,
+  showSubnet = false,
+}: {
+  id: number
+  vlans: Map<number, Vlan>
+  /** Router / firewall kutularında VLAN'ın IP ağı da çipin içinde yazar. */
+  showSubnet?: boolean
+}) {
   const vlan = vlans.get(id)
   return (
     <span
       className="rounded px-1 py-px font-mono text-[10px] font-semibold whitespace-nowrap text-white"
       style={{ background: vlan?.color ?? 'var(--muted-foreground)' }}
-      title={vlan?.name}
+      title={[vlan?.name, vlan?.subnet].filter(Boolean).join(' · ')}
     >
       VLAN {id}
       {vlan?.name && <span className="font-sans font-medium"> {vlan.name}</span>}
+      {showSubnet && vlan?.subnet && <span className="opacity-85"> · {vlan.subnet}</span>}
     </span>
   )
 }
@@ -240,10 +253,26 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
     }
   }
 
+  // Router / firewall: VLAN'ların ağ geçidi bu cihazdır. Herhangi bir portunda (access ya da trunk)
+  // geçen her VLAN, IP ağıyla ve hangi portlardan geçtiğiyle ayrı listelenir.
+  const gateway = GATEWAY_KINDS.includes(data.kind)
+  const routed = new Map<number, string[]>()
+  if (gateway) {
+    for (const port of data.ports) {
+      if (port.mode === 'unset') continue
+      for (const vlanId of port.vlans) routed.set(vlanId, [...(routed.get(vlanId) ?? []), port.name])
+    }
+  }
+  const routedList = [...routed].sort(([a], [b]) => a - b)
+
   const incoming = links.filter((l) => l.direction === 'in')
   const outgoing = links.filter((l) => l.direction === 'out')
   const hasFooter =
-    links.length > 0 || clients.size > 0 || vlanOnly.size > 0 || data.note.trim() !== ''
+    links.length > 0 ||
+    clients.size > 0 ||
+    vlanOnly.size > 0 ||
+    routed.size > 0 ||
+    data.note.trim() !== ''
 
   /** Bir hat satırı: kendi portu, ok, karşı cihaz ve port, taşınan VLAN'lar, hız. */
   const linkRow = (link: (typeof links)[number], index: number) => {
@@ -262,7 +291,7 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
           </span>
         )}
         {carried.map((vlanId) => (
-          <VlanChip key={vlanId} id={vlanId} vlans={vlans} />
+          <VlanChip key={vlanId} id={vlanId} vlans={vlans} showSubnet={gateway} />
         ))}
         {port?.speed && (
           <span className="font-mono text-[10px] text-muted-foreground">{port.speed}</span>
@@ -399,7 +428,33 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
             </Box>
           )}
 
-          {vlanOnly.size > 0 && (
+          {/* Router / firewall: VLAN, IP ağı ve geçtiği portlar. Diğer kutularda yalnızca VLAN'lı boş portlar. */}
+          {gateway && routedList.length > 0 && (
+            <Box title={t('node.vlanNetworks')}>
+              {routedList.map(([vlanId, ports]) => {
+                const vlan = vlans.get(vlanId)
+                return (
+                  <div key={vlanId} className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    <VlanChip id={vlanId} vlans={vlans} />
+                    {vlan?.subnet ? (
+                      <span className="rounded border px-1 font-mono text-[10px] font-semibold">
+                        {vlan.subnet}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-muted-foreground italic">
+                        {t('node.noSubnet')}
+                      </span>
+                    )}
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      {portRanges(ports)}
+                    </span>
+                  </div>
+                )
+              })}
+            </Box>
+          )}
+
+          {!gateway && vlanOnly.size > 0 && (
             <Box title={t('node.vlans')}>
               {[...vlanOnly].map(([vlanId, ports]) => (
                 <div key={vlanId} className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">

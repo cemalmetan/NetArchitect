@@ -247,7 +247,9 @@
     "outgoing": "Giden",
     "clients": "Client cihazları",
     "vlans": "VLAN’lar",
-    "ports": "port"
+    "ports": "port",
+    "vlanNetworks": "VLAN’lar ve IP ağları",
+    "noSubnet": "IP ağı girilmemiş"
   },
   "actions": {
     "logout": "Çıkış",
