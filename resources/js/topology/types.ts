@@ -8,9 +8,15 @@ export const DEVICE_KINDS = [
   'firewall',
   'router',
   'switch',
+  'server',
+  'pbx',
+  'nvr',
   'ap',
   'camera',
   'phone',
+  'pc',
+  'iot',
+  'other',
 ] as const
 export type DeviceKind = (typeof DEVICE_KINDS)[number]
 
@@ -66,10 +72,16 @@ export type CanvasNode = DeviceNode | LocationNode
 
 // ---- Envanter: lokasyondaki uç cihazlar -------------------------------------
 
-/** Lokasyona eklenebilen cihaz grupları. `modem` ve `wan` tuvalde kutu olur, diğerleri porta atanır. */
+/**
+ * Lokasyona eklenebilen cihaz grupları. Modem, fiber WAN, firewall ve switch her zaman tuvalde
+ * portlu kutu olur. Diğerleri isteğe bağlı: portlu kutu olarak ya da bir switch portuna atanan
+ * liste kaydı olarak eklenir.
+ */
 export const ITEM_GROUPS = [
   'modem',
   'wan',
+  'firewall',
+  'switch',
   'nvr',
   'pbx',
   'server',
@@ -82,10 +94,49 @@ export const ITEM_GROUPS = [
 ] as const
 export type ItemGroup = (typeof ITEM_GROUPS)[number]
 
-/** Tuvalde kutu olarak oluşturulan gruplar; switch'ten önce gelirler, porta atanmazlar. */
-export const NODE_GROUPS = ['modem', 'wan'] as const satisfies readonly ItemGroup[]
+/** Her zaman tuvalde portlu kutu olarak oluşturulan gruplar. */
+export const NODE_GROUPS = ['modem', 'wan', 'firewall', 'switch'] as const satisfies readonly ItemGroup[]
 export function isNodeGroup(group: ItemGroup): group is (typeof NODE_GROUPS)[number] {
   return (NODE_GROUPS as readonly ItemGroup[]).includes(group)
+}
+
+/** Grubun tuvaldeki kutu türü. */
+export function groupKind(group: ItemGroup): DeviceKind {
+  return group === 'wifi' ? 'ap' : group
+}
+
+/** Kutu olarak eklerken önerilen LAN / WAN port sayıları. */
+export const DEFAULT_PORTS: Record<ItemGroup, { lan: number; wan: number }> = {
+  modem: { lan: 4, wan: 1 },
+  wan: { lan: 0, wan: 1 },
+  firewall: { lan: 4, wan: 2 },
+  switch: { lan: 24, wan: 0 },
+  nvr: { lan: 1, wan: 0 },
+  pbx: { lan: 1, wan: 0 },
+  server: { lan: 2, wan: 0 },
+  camera: { lan: 1, wan: 0 },
+  pc: { lan: 1, wan: 0 },
+  phone: { lan: 1, wan: 0 },
+  iot: { lan: 1, wan: 0 },
+  wifi: { lan: 1, wan: 0 },
+  other: { lan: 1, wan: 0 },
+}
+
+/** Kutu için port listesi: önce WAN'lar, sonra LAN'lar. Switch'te LAN portları yalnızca numaradır. */
+export function buildPorts(kind: DeviceKind, lan: number, wan: number): Port[] {
+  const make = (id: string, name: string, portKind: PortKind): Port => ({
+    id,
+    name,
+    kind: portKind,
+    mode: 'unset',
+    vlans: [],
+    note: '',
+  })
+  const lanPrefix = kind === 'switch' ? '' : 'LAN'
+  return [
+    ...Array.from({ length: wan }, (_, i) => make(`w${i}`, `WAN${i + 1}`, 'wan')),
+    ...Array.from({ length: lan }, (_, i) => make(`p${i}`, `${lanPrefix}${i + 1}`, 'rj45')),
+  ]
 }
 
 export interface InventoryItem {
@@ -107,6 +158,8 @@ export interface InventoryItem {
 export const GROUP_COLORS: Record<ItemGroup, string> = {
   modem: '#9a3412',
   wan: '#b45309',
+  firewall: '#b91c1c',
+  switch: '#1e3a8a',
   nvr: '#be123c',
   pbx: '#7e22ce',
   server: '#334155',
@@ -122,6 +175,8 @@ export const GROUP_COLORS: Record<ItemGroup, string> = {
 export const GROUP_PREFIX: Record<ItemGroup, string> = {
   modem: 'MDM',
   wan: 'WAN',
+  firewall: 'FW',
+  switch: 'SW',
   nvr: 'NVR',
   pbx: 'SNT',
   server: 'SRV',

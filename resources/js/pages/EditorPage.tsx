@@ -11,6 +11,7 @@ import { Inspector } from '@/components/Inspector'
 import { LinkEdgeView } from '@/components/LinkEdgeView'
 import { LocationNodeView } from '@/components/LocationNodeView'
 import { Locations } from '@/components/Locations'
+import { ProjectBar } from '@/components/ProjectBar'
 import { TopBarActions } from '@/components/TopBarActions'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
@@ -118,7 +119,8 @@ export function EditorPage() {
 
   const status = useTopology((s) => s.status)
   const saveState = useTopology((s) => s.saveState)
-  const projectName = useTopology((s) => s.projectName)
+  // Proje değişince tuval sıfırdan kurulur; görünüm yeni projeye sığdırılır.
+  const projectId = useTopology((s) => s.projectId)
   const locations = useTopology((s) => s.locations)
   const nodes = useTopology((s) => s.nodes)
   const edges = useTopology((s) => s.edges)
@@ -228,12 +230,7 @@ export function EditorPage() {
         </Button>
         <Network className="size-5 shrink-0" />
         <span className="hidden font-semibold sm:inline">{t('app.name')}</span>
-        <input
-          value={projectName}
-          onChange={(e) => store.setProjectName(e.target.value)}
-          aria-label={t('project.name')}
-          className="ml-2 w-28 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm hover:border-border focus-visible:border-border focus-visible:outline-none sm:max-w-64"
-        />
+        <ProjectBar />
         <span
           role="status"
           className={cn(
@@ -315,6 +312,7 @@ export function EditorPage() {
           ) : (
             status === 'ready' && (
               <ReactFlow
+                key={projectId}
                 nodes={canvasNodes}
                 edges={edges}
                 nodeTypes={nodeTypes}

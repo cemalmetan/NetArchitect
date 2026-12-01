@@ -14,12 +14,20 @@ const HEADER: Record<DeviceKind, string> = {
   firewall: '#b91c1c',
   router: '#b45309',
   switch: '#1e3a8a',
+  server: '#334155',
+  pbx: '#7e22ce',
+  nvr: '#be123c',
   ap: '#0f766e',
   camera: '#c2410c',
   phone: '#6d28d9',
+  pc: '#2563eb',
+  iot: '#0d9488',
+  other: '#64748b',
 }
 
 const PORT_SIZE = 14
+/** Bu sayıya kadar portu olan cihazlarda portlar adlarıyla (WAN1, LAN2…) gösterilir. */
+const LABELED_MAX = 8
 
 /** Aynı türden ardışık portları tek blok yapar (ör. 24 bakır + 4 SFP). */
 function groupByKind(ports: Port[]): Port[][] {
@@ -37,21 +45,37 @@ function portStyle(
   vlans: Map<number, Vlan>,
   item: InventoryItem | undefined,
   selected: boolean,
+  labeled: boolean,
 ): CSSProperties {
   const base: CSSProperties = {
     // React Flow tutamacı varsayılan olarak mutlak konumlu küçük bir noktadır; ızgara hücresine çeviriyoruz.
     position: 'relative',
     inset: 'auto',
     transform: 'none',
-    width: PORT_SIZE,
-    height: PORT_SIZE,
+    width: labeled ? 'auto' : PORT_SIZE,
+    height: labeled ? 18 : PORT_SIZE,
     minWidth: 0,
     minHeight: 0,
     borderRadius: port.kind === 'rj45' ? 3 : 7,
-    borderWidth: 1,
+    // WAN portları kalın turuncu çerçeveyle ayrılır.
+    borderWidth: port.kind === 'wan' ? 2 : 1,
     borderStyle: 'solid',
-    borderColor: 'color-mix(in oklab, var(--foreground) 35%, transparent)',
+    borderColor:
+      port.kind === 'wan' ? '#d97706' : 'color-mix(in oklab, var(--foreground) 35%, transparent)',
     background: 'var(--muted)',
+    color: 'var(--foreground)',
+    ...(labeled
+      ? {
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 5px',
+          fontSize: 9,
+          fontWeight: 600,
+          lineHeight: 1,
+          fontFamily: 'var(--font-mono, monospace)',
+          whiteSpace: 'nowrap' as const,
+        }
+      : {}),
     cursor: 'crosshair',
     outline: selected ? '2px solid var(--ring)' : undefined,
     outlineOffset: 1,
@@ -61,8 +85,12 @@ function portStyle(
     return {
       ...base,
       background: 'var(--foreground)',
+      color: 'var(--background)',
       borderColor: 'var(--foreground)',
-      boxShadow: 'inset 0 0 0 2px var(--foreground), inset 0 0 0 4px var(--background)',
+      // Etiketli gösterimde iç halka yazıyı kapatacağı için yalnızca koyu zemin kullanılır.
+      boxShadow: labeled
+        ? undefined
+        : 'inset 0 0 0 2px var(--foreground), inset 0 0 0 4px var(--background)',
     }
   }
   // Renk önceliği: portun access VLAN'ı, yoksa takılı cihazın grubu.
@@ -72,7 +100,13 @@ function portStyle(
       : item
         ? GROUP_COLORS[item.group]
         : null
-  return color ? { ...base, background: color, borderColor: color } : base
+  if (!color) return base
+  return {
+    ...base,
+    background: color,
+    color: '#fff',
+    borderColor: port.kind === 'wan' ? '#d97706' : color,
+  }
 }
 
 function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
@@ -91,7 +125,8 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
     return map
   }, [allItems, id])
 
-  const twoRows = data.ports.length > 8
+  const labeled = data.ports.length <= LABELED_MAX
+  const twoRows = !labeled
 
   // Rozetler: takılı cihazlar gruba göre ("Kamera ×14"); cihaz kaydı olmayan access portlar VLAN'a göre.
   const groupCounts = new Map<ItemGroup, number>()
@@ -123,7 +158,8 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
 
       <div className="flex items-baseline justify-between gap-3 px-2.5 pt-1.5 text-[11px]">
         <span className="text-muted-foreground">
-          {data.vendor === 'Generic' || !data.vendor ? data.model : `${data.vendor} ${data.model}`}
+          {[data.vendor === 'Generic' ? '' : data.vendor, data.model].filter(Boolean).join(' ') ||
+            t('catalog.ports', { count: data.ports.length })}
         </span>
         {data.ip && <span className="font-mono font-medium">{data.ip}</span>}
       </div>
@@ -132,12 +168,16 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
         {groupByKind(data.ports).map((group) => (
           <div
             key={group[0].id}
-            className="grid gap-[3px]"
-            style={{
-              gridTemplateRows: `repeat(${twoRows ? 2 : 1}, ${PORT_SIZE}px)`,
-              gridAutoFlow: 'column',
-              gridAutoColumns: PORT_SIZE,
-            }}
+            className={labeled ? 'flex flex-wrap gap-[3px]' : 'grid gap-[3px]'}
+            style={
+              labeled
+                ? undefined
+                : {
+                    gridTemplateRows: `repeat(2, ${PORT_SIZE}px)`,
+                    gridAutoFlow: 'column',
+                    gridAutoColumns: PORT_SIZE,
+                  }
+            }
           >
             {group.map((port, index) => {
               const item = itemByPort.get(port.id)
@@ -154,12 +194,15 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                     .filter(Boolean)
                     .join(' · ')}
                   aria-label={item ? `${port.name} · ${item.name}` : port.name}
-                  style={portStyle(port, vlans, item, isSelected)}
+                  style={portStyle(port, vlans, item, isSelected, labeled)}
                   onClick={(event) => {
                     event.stopPropagation()
                     selectPort(id, port.id, event.shiftKey || event.ctrlKey || event.metaKey)
                   }}
-                />
+                >
+                  {/* pointer-events-none: tıklama ve hat çekme tutamacın kendisine gitsin. */}
+                  {labeled && <span className="pointer-events-none">{port.name}</span>}
+                </Handle>
               )
             })}
           </div>

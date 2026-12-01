@@ -1,0 +1,74 @@
+import { FolderPlus, Trash2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import { useTopology } from '@/stores/topology'
+
+/** Üst çubuk: proje seçme, yeniden adlandırma, yeni proje ve silme. */
+export function ProjectBar() {
+  const { t } = useTranslation()
+  const projects = useTopology((s) => s.projects)
+  const projectId = useTopology((s) => s.projectId)
+  const projectName = useTopology((s) => s.projectName)
+  const busy = useTopology((s) => s.status !== 'ready')
+  const { openProject, createProject, deleteProject, setProjectName } = useTopology.getState()
+
+  function create() {
+    const name = window.prompt(t('project.newPrompt'), t('project.newDefault'))?.trim()
+    if (name) void createProject(name)
+  }
+
+  function remove() {
+    if (window.confirm(t('project.confirmDelete', { name: projectName }))) {
+      void deleteProject(t('project.defaultName'))
+    }
+  }
+
+  return (
+    <div className="ml-2 flex min-w-0 flex-1 items-center gap-1">
+      {projects.length > 1 && (
+        <select
+          value={projectId ?? ''}
+          disabled={busy}
+          onChange={(e) => void openProject(Number(e.target.value))}
+          aria-label={t('project.switch')}
+          title={t('project.switch')}
+          className="h-8 max-w-40 min-w-0 rounded-md border bg-background px-1.5 text-sm"
+        >
+          {projects.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name || `#${p.id}`}
+            </option>
+          ))}
+        </select>
+      )}
+      <input
+        value={projectName}
+        disabled={busy}
+        onChange={(e) => setProjectName(e.target.value)}
+        aria-label={t('project.name')}
+        title={t('project.name')}
+        className="w-24 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm hover:border-border focus-visible:border-border focus-visible:outline-none sm:max-w-56"
+      />
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        disabled={busy}
+        aria-label={t('project.new')}
+        title={t('project.new')}
+        onClick={create}
+      >
+        <FolderPlus />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        disabled={busy}
+        aria-label={t('project.delete')}
+        title={t('project.delete')}
+        onClick={remove}
+      >
+        <Trash2 />
+      </Button>
+    </div>
+  )
+}

@@ -17,7 +17,13 @@
     "defaultName": "First project",
     "name": "Project name",
     "loadError": "Could not load the project. Check that the server is running and reload the page.",
-    "empty": "Add a location on the left, or drag a device from the catalog onto the canvas, to get started."
+    "empty": "Add a location on the left, or drag a device from the catalog onto the canvas, to get started.",
+    "switch": "Switch project",
+    "new": "New project",
+    "newPrompt": "Name of the new project:",
+    "newDefault": "New project",
+    "delete": "Delete project",
+    "confirmDelete": "Delete project \"{{name}}\" with all its locations, devices and links? This cannot be undone."
   },
   "save": {
     "saved": "Saved",
@@ -33,7 +39,13 @@
     "ap": "Wi-Fi AP",
     "camera": "Camera",
     "phone": "IP phone",
-    "wan": "Fiber WAN"
+    "wan": "Fiber WAN",
+    "server": "Server",
+    "pbx": "IP PBX",
+    "nvr": "NVR",
+    "pc": "PC",
+    "iot": "IoT device",
+    "other": "Other"
   },
   "catalog": {
     "title": "Device catalog",
@@ -58,7 +70,10 @@
     "vendor": "Vendor",
     "model": "Model",
     "serial": "Serial no.",
-    "vlan": "VLAN"
+    "vlan": "VLAN",
+    "ports": "Ports: {{lan}} LAN, {{wan}} WAN",
+    "addLan": "LAN port",
+    "addWan": "WAN port"
   },
   "port": {
     "title": "Port",
@@ -71,7 +86,10 @@
     "vlan": "VLAN",
     "vlans": "Carried VLANs",
     "note": "Note",
-    "needVlan": "Define a VLAN below first."
+    "needVlan": "Define a VLAN below first.",
+    "delete_other": "Delete {{count}} ports",
+    "deleteHint": "Ports with a cable or device attached are not deleted.",
+    "delete_one": "Delete port"
   },
   "link": {
     "title": "Link",
@@ -125,7 +143,9 @@
     "phone": "IP phone",
     "iot": "IoT device",
     "wifi": "WiFi",
-    "other": "Other"
+    "other": "Other",
+    "switch": "Switch",
+    "firewall": "Firewall / Router"
   },
   "location": {
     "title": "Location",
@@ -149,8 +169,8 @@
     "count": "Quantity",
     "add": "Add device",
     "empty": "No devices in this location yet.",
-    "hintItem": "Adding several numbers the name (KAM-01, KAM-02…). Each device is assigned to a switch port.",
-    "hintNode": "Modem and Fiber WAN are added as boxes on the canvas; you draw their links yourself.",
+    "hintItem": "Added to the list and assigned to a switch port. Adding several numbers the name (KAM-01, KAM-02…).",
+    "hintNode": "Added as a box with ports on the canvas; draw a link port to port to show which port it leaves from.",
     "auto": "Assign {{count}} devices to ports",
     "autoPlan": "Switches to add: {{sizes}} ports (the last port is reserved for uplink).",
     "autoFits": "Free ports on existing switches are enough; no switch will be added.",
@@ -159,7 +179,10 @@
     "description": "Where it is",
     "descriptionPlaceholder": "E.g. car park entrance, pole 3",
     "delete": "Delete device",
-    "ip": "IP address"
+    "ip": "IP address",
+    "asBox": "Add as a box with ports",
+    "lanPorts": "LAN ports",
+    "wanPorts": "WAN ports"
   },
   "images": {
     "title": "Images",

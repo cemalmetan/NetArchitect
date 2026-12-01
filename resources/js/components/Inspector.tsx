@@ -1,4 +1,4 @@
-import { Trash2, X } from 'lucide-react'
+import { Plus, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -219,7 +219,7 @@ function ItemEditor({ item }: { item: InventoryItem }) {
 function DeviceEditor({ node }: { node: DeviceNode }) {
   const { t } = useTranslation()
   const locations = useTopology((s) => s.locations)
-  const { updateDevice, removeSelected, reparent } = useTopology.getState()
+  const { updateDevice, removeSelected, reparent, addPort } = useTopology.getState()
   const { data } = node
 
   return (
@@ -280,6 +280,24 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
         />
       </Field>
       <ImageList images={data.images} onChange={(images) => updateDevice(node.id, { images })} />
+      <div className="space-y-1 text-xs text-muted-foreground">
+        <span>
+          {t('device.ports', {
+            lan: data.ports.filter((p) => p.kind !== 'wan').length,
+            wan: data.ports.filter((p) => p.kind === 'wan').length,
+          })}
+        </span>
+        <div className="grid grid-cols-2 gap-1.5">
+          <Button variant="outline" size="sm" onClick={() => addPort(node.id, 'rj45')}>
+            <Plus />
+            {t('device.addLan')}
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => addPort(node.id, 'wan')}>
+            <Plus />
+            {t('device.addWan')}
+          </Button>
+        </div>
+      </div>
       <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
@@ -310,7 +328,7 @@ function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) 
       ? s.items.find((i) => i.nodeId === node.id && i.portId === portIds[0])
       : undefined,
   )
-  const { updatePorts, selectItem } = useTopology.getState()
+  const { updatePorts, selectItem, removePorts } = useTopology.getState()
 
   const ports = node.data.ports.filter((p) => portIds.includes(p.id))
   if (ports.length === 0) return null
@@ -412,6 +430,16 @@ function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) 
           <Input value={first.note} onChange={(e) => patch({ note: e.target.value })} />
         </Field>
       )}
+
+      <Button
+        variant="outline"
+        size="sm"
+        title={t('port.deleteHint')}
+        onClick={() => removePorts(node.id, portIds)}
+      >
+        <Trash2 />
+        {t('port.delete', { count: ports.length })}
+      </Button>
     </Section>
   )
 }

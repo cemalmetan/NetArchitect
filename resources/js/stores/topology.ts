@@ -1,7 +1,16 @@
 import type { Connection, OnEdgesChange, OnNodesChange, XYPosition } from '@xyflow/react'
 import { create } from 'zustand'
 import { api } from '@/lib/api'
-import { GROUP_PREFIX, expandPorts, isNodeGroup, newId, planSwitches } from '@/topology/types'
+import {
+  DEFAULT_PORTS,
+  GROUP_PREFIX,
+  buildPorts,
+  expandPorts,
+  groupKind,
+  isNodeGroup,
+  newId,
+  planSwitches,
+} from '@/topology/types'
 import type {
   CanvasNode,
   DeviceData,
@@ -14,7 +23,6 @@ import type {
   LocationData,
   LocationNode,
   Port,
-  PortGroup,
   ProjectDoc,
   Rule,
   Task,
@@ -74,7 +82,28 @@ interface TopologyState {
   updateLocation: (id: string, patch: Partial<LocationData>) => void
   removeLocation: (id: string) => void
   setActiveLocation: (id: string | null) => void
-  addInventory: (locationId: string, group: ItemGroup, name: string, count: number) => void
+  /**
+   * Lokasyona cihaz ekler. `ports` verilirse tuvalde o kadar LAN/WAN portlu kutu olur;
+   * verilmezse (ve grup her zaman kutu değilse) switch portuna atanacak liste kaydı olur.
+   */
+  addInventory: (
+    locationId: string,
+    group: ItemGroup,
+    name: string,
+    count: number,
+    ports?: { lan: number; wan: number } | null,
+  ) => void
+  /** Cihaza sonradan LAN ya da WAN portu ekler. */
+  addPort: (nodeId: string, kind: 'rj45' | 'wan') => void
+  /** Kablo ya da cihaz takılı olmayan portları siler; takılı olanlar yerinde kalır. */
+  removePorts: (nodeId: string, portIds: string[]) => void
+
+  /** Kullanıcının projeleri (üst çubuktaki seçici). */
+  projects: { id: number; name: string }[]
+  openProject: (id: number) => Promise<void>
+  createProject: (name: string) => Promise<void>
+  /** Açık projeyi siler; başka proje varsa onu açar, yoksa boş bir tane oluşturur. */
+  deleteProject: (fallbackName: string) => Promise<void>
   updateItem: (id: string, patch: Partial<Omit<InventoryItem, 'id'>>) => void
   removeItem: (id: string) => void
   selectItem: (id: string | null) => void
@@ -98,6 +127,7 @@ const EMPTY = {
   saveState: 'saved' as const,
   projectId: null,
   projectName: '',
+  projects: [],
   vlans: [],
   locations: [],
   nodes: [],
@@ -117,16 +147,18 @@ const NAME_PREFIX: Record<DeviceData['kind'], string> = {
   firewall: 'FW',
   router: 'RT',
   switch: 'SW',
+  server: 'SRV',
+  pbx: 'SNT',
+  nvr: 'NVR',
   ap: 'AP',
   camera: 'CAM',
   phone: 'TEL',
+  pc: 'PC',
+  iot: 'IOT',
+  other: 'CHZ',
 }
 
-/** Lokasyona eklenen modem ve fiber-WAN için kutu şablonları. */
-const NODE_GROUP_MODELS: Record<'modem' | 'wan', { model: string; ports: PortGroup[] }> = {
-  modem: { model: 'Modem', ports: [{ prefix: 'LAN', count: 1, kind: 'rj45' }] },
-  wan: { model: 'Fiber WAN', ports: [{ prefix: 'WAN', count: 1, kind: 'wan' }] },
-}
+const PROJECT_KEY = 'na.project'
 
 const LOCATION_SIZE = { width: 480, height: 320 }
 const SLOT = { x: 24, top: 48, height: 110, gap: 18 }
@@ -254,35 +286,87 @@ export const useTopology = create<TopologyState>((set, get) => ({
     set({ status: 'loading' })
     try {
       const [projects, catalog] = await Promise.all([
-        api.get<{ id: number }[]>('/projects'),
+        api.get<{ id: number; name: string }[]>('/projects'),
         api.get<DeviceModel[]>('/device-models'),
       ])
-      const { data: project } = projects.data.length
-        ? await api.get<ProjectResponse>(`/projects/${projects.data[0].id}`)
+      // Son açılan proje hatırlanır; yoksa ilki, hiç proje yoksa yeni bir tane.
+      const remembered = Number(localStorage.getItem(PROJECT_KEY))
+      const target = projects.data.find((p) => p.id === remembered) ?? projects.data[0]
+      const { data: project } = target
+        ? await api.get<ProjectResponse>(`/projects/${target.id}`)
         : await api.post<ProjectResponse>('/projects', { name: defaultName })
 
-      const doc = normalize(project.data)
-      lastSaved = serialize({ projectName: project.name, ...doc })
       set({
-        ...doc,
-        status: 'ready',
-        saveState: 'saved',
-        projectId: project.id,
-        projectName: project.name,
         catalog: catalog.data,
-        activeLocationId: doc.locations[0]?.id ?? null,
+        projects: target
+          ? projects.data.map(({ id, name }) => ({ id, name }))
+          : [{ id: project.id, name: project.name }],
       })
+      show(project)
     } catch {
       set({ status: 'error' })
     }
   },
 
   reset: () => {
+    clearTimeout(timer)
     lastSaved = ''
     set(EMPTY)
   },
 
-  setProjectName: (projectName) => set({ projectName }),
+  setProjectName: (projectName) =>
+    set((state) => ({
+      projectName,
+      projects: state.projects.map((p) =>
+        p.id === state.projectId ? { ...p, name: projectName } : p,
+      ),
+    })),
+
+  openProject: async (id) => {
+    if (id === get().projectId) return
+    // Açık projedeki bekleyen değişiklikler kaybolmasın.
+    clearTimeout(timer)
+    await flush()
+    set({ status: 'loading' })
+    try {
+      const { data } = await api.get<ProjectResponse>(`/projects/${id}`)
+      show(data)
+    } catch {
+      set({ status: 'error' })
+    }
+  },
+
+  createProject: async (name) => {
+    clearTimeout(timer)
+    await flush()
+    set({ status: 'loading' })
+    try {
+      const { data } = await api.post<ProjectResponse>('/projects', { name })
+      set((state) => ({ projects: [...state.projects, { id: data.id, name: data.name }] }))
+      show(data)
+    } catch {
+      set({ status: 'error' })
+    }
+  },
+
+  deleteProject: async (fallbackName) => {
+    const id = get().projectId
+    if (id === null) return
+    clearTimeout(timer)
+    // Silinecek projeyi kaydetmeye gerek yok; kayıt döngüsünü durdur.
+    set({ status: 'loading' })
+    try {
+      await api.delete(`/projects/${id}`)
+      const remaining = get().projects.filter((p) => p.id !== id)
+      const { data } = remaining.length
+        ? await api.get<ProjectResponse>(`/projects/${remaining[0].id}`)
+        : await api.post<ProjectResponse>('/projects', { name: fallbackName })
+      set({ projects: remaining.length ? remaining : [{ id: data.id, name: data.name }] })
+      show(data)
+    } catch {
+      set({ status: 'error' })
+    }
+  },
 
   onNodesChange: (changes) =>
     set((state) => {
@@ -407,6 +491,47 @@ export const useTopology = create<TopologyState>((set, get) => ({
       ),
     })),
 
+  addPort: (nodeId, kind) =>
+    set((state) => ({
+      nodes: state.nodes.map((n) => {
+        if (n.id !== nodeId) return n
+        const prefix = kind === 'wan' ? 'WAN' : n.data.kind === 'switch' ? '' : 'LAN'
+        const taken = new Set(n.data.ports.map((p) => p.name))
+        let number = n.data.ports.filter((p) => p.kind === kind).length + 1
+        while (taken.has(`${prefix}${number}`)) number++
+        const port: Port = {
+          id: `p${newId()}`,
+          name: `${prefix}${number}`,
+          kind,
+          mode: 'unset',
+          vlans: [],
+          note: '',
+        }
+        // WAN portları başta durur; LAN portu sona eklenir.
+        const wanCount = n.data.ports.filter((p) => p.kind === 'wan').length
+        const ports =
+          kind === 'wan'
+            ? [...n.data.ports.slice(0, wanCount), port, ...n.data.ports.slice(wanCount)]
+            : [...n.data.ports, port]
+        return { ...n, data: { ...n.data, ports } }
+      }),
+    })),
+
+  removePorts: (nodeId, portIds) =>
+    set((state) => {
+      const used = usedPorts(state)
+      const removable = new Set(portIds.filter((id) => !used.has(portKey(nodeId, id))))
+      if (removable.size === 0) return state
+      return {
+        selectedPorts: null,
+        nodes: state.nodes.map((n) =>
+          n.id === nodeId
+            ? { ...n, data: { ...n.data, ports: n.data.ports.filter((p) => !removable.has(p.id)) } }
+            : n,
+        ),
+      }
+    }),
+
   updateEdge: (edgeId, patch) =>
     set((state) => ({
       edges: state.edges.map((e) =>
@@ -523,7 +648,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
 
   setActiveLocation: (activeLocationId) => set({ activeLocationId }),
 
-  addInventory: (locationId, group, name, count) =>
+  addInventory: (locationId, group, name, count, ports = null) =>
     set((state) => {
       if (!state.locations.some((l) => l.id === locationId)) return state
       const quantity = Math.max(1, Math.min(200, Math.floor(count) || 1))
@@ -536,16 +661,21 @@ export const useTopology = create<TopologyState>((set, get) => ({
           ? [typed]
           : Array.from({ length: quantity }, (_, i) => numbered(prefix, first + i))
 
-      if (isNodeGroup(group)) {
-        const template = NODE_GROUP_MODELS[group]
+      // Port sayısı verildiyse (ya da grup her zaman kutuysa) tuvalde portlu kutu olur.
+      const boxPorts = ports ?? (isNodeGroup(group) ? DEFAULT_PORTS[group] : null)
+      if (boxPorts) {
+        const lan = Math.max(0, Math.min(96, Math.floor(boxPorts.lan) || 0))
+        const wan = Math.max(0, Math.min(16, Math.floor(boxPorts.wan) || 0))
+        const kind = groupKind(group)
         const created = names.map((deviceName, i) =>
           makeDevice(
             {
-              kind: group,
+              kind,
               name: deviceName,
-              vendor: 'Generic',
-              model: template.model,
-              ports: expandPorts(template.ports),
+              vendor: '',
+              model: '',
+              // Portsuz kutuya hat çekilemez; en az bir LAN portu olsun.
+              ports: buildPorts(kind, lan + wan === 0 ? 1 : lan, wan),
             },
             nextSlot(state.nodes, locationId, i),
             locationId,
@@ -694,6 +824,23 @@ export const useTopology = create<TopologyState>((set, get) => ({
       return { tasks }
     }),
 }))
+
+/** Sunucudan gelen projeyi açık proje yapar ve seçim gibi geçici durumu sıfırlar. */
+function show(project: ProjectResponse) {
+  const doc = normalize(project.data)
+  lastSaved = serialize({ projectName: project.name, ...doc })
+  localStorage.setItem(PROJECT_KEY, String(project.id))
+  useTopology.setState({
+    ...doc,
+    status: 'ready',
+    saveState: 'saved',
+    projectId: project.id,
+    projectName: project.name,
+    selectedPorts: null,
+    selectedItemId: null,
+    activeLocationId: doc.locations[0]?.id ?? null,
+  })
+}
 
 /** Cihazın VLAN'ı belliyse bağlandığı portu o VLAN'da access yapar. */
 function applyVlans(
