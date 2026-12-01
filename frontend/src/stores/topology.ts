@@ -10,6 +10,8 @@ import type {
   LinkEdge,
   Port,
   ProjectDoc,
+  Rule,
+  Task,
   Vlan,
 } from '@/topology/types'
 
@@ -32,6 +34,8 @@ interface TopologyState {
   vlans: Vlan[]
   nodes: DeviceNode[]
   edges: LinkEdge[]
+  rules: Rule[]
+  tasks: Task[]
   catalog: DeviceModel[]
   selectedPorts: PortSelection | null
 
@@ -50,6 +54,14 @@ interface TopologyState {
   selectPort: (nodeId: string, portId: string, additive: boolean) => void
   saveVlan: (vlan: Vlan) => void
   removeVlan: (id: number) => void
+  addRule: (text: string) => void
+  updateRule: (id: string, text: string) => void
+  removeRule: (id: string) => void
+  addTask: (text: string) => void
+  updateTask: (id: string, patch: Partial<Omit<Task, 'id'>>) => void
+  removeTask: (id: string) => void
+  /** Adımı bir sıra yukarı (-1) ya da aşağı (+1) taşır. */
+  moveTask: (id: string, direction: -1 | 1) => void
 }
 
 const EMPTY = {
@@ -60,6 +72,8 @@ const EMPTY = {
   vlans: [],
   nodes: [],
   edges: [],
+  rules: [],
+  tasks: [],
   catalog: [],
   selectedPorts: null,
 }
@@ -97,6 +111,8 @@ export const useTopology = create<TopologyState>((set, get) => ({
         vlans: project.data.vlans ?? [],
         nodes: project.data.nodes ?? [],
         edges: project.data.edges ?? [],
+        rules: project.data.rules ?? [],
+        tasks: project.data.tasks ?? [],
       }
       lastSaved = serialize({ projectName: project.name, ...doc })
       set({
@@ -257,12 +273,39 @@ export const useTopology = create<TopologyState>((set, get) => ({
         },
       })),
     })),
+
+  addRule: (text) => set((state) => ({ rules: [...state.rules, { id: `r${newId()}`, text }] })),
+
+  updateRule: (id, text) =>
+    set((state) => ({ rules: state.rules.map((r) => (r.id === id ? { ...r, text } : r)) })),
+
+  removeRule: (id) => set((state) => ({ rules: state.rules.filter((r) => r.id !== id) })),
+
+  addTask: (text) =>
+    set((state) => ({ tasks: [...state.tasks, { id: `t${newId()}`, text, done: false }] })),
+
+  updateTask: (id, patch) =>
+    set((state) => ({ tasks: state.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) })),
+
+  removeTask: (id) => set((state) => ({ tasks: state.tasks.filter((t) => t.id !== id) })),
+
+  moveTask: (id, direction) =>
+    set((state) => {
+      const from = state.tasks.findIndex((t) => t.id === id)
+      const to = from + direction
+      if (from < 0 || to < 0 || to >= state.tasks.length) return state
+      const tasks = [...state.tasks]
+      ;[tasks[from], tasks[to]] = [tasks[to], tasks[from]]
+      return { tasks }
+    }),
 }))
 
 // ---- Otomatik kayıt -------------------------------------------------------
 
 /** Yalnızca kalıcı alanlar; seçim ve ölçüm gibi geçici React Flow durumu kaydı tetiklemez. */
-function serialize(state: Pick<TopologyState, 'projectName' | 'vlans' | 'nodes' | 'edges'>) {
+function serialize(
+  state: Pick<TopologyState, 'projectName' | 'vlans' | 'nodes' | 'edges' | 'rules' | 'tasks'>,
+) {
   return JSON.stringify({
     name: state.projectName,
     data: {
@@ -277,6 +320,8 @@ function serialize(state: Pick<TopologyState, 'projectName' | 'vlans' | 'nodes' 
         targetHandle,
         data,
       })),
+      rules: state.rules,
+      tasks: state.tasks,
     },
   })
 }
@@ -307,6 +352,8 @@ useTopology.subscribe((state, previous) => {
     state.nodes === previous.nodes &&
     state.edges === previous.edges &&
     state.vlans === previous.vlans &&
+    state.rules === previous.rules &&
+    state.tasks === previous.tasks &&
     state.projectName === previous.projectName
   ) {
     return

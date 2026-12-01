@@ -62,10 +62,25 @@ export interface DeviceModel {
   ports: PortGroup[]
 }
 
+/** Kalıcı kural (ör. "VLAN 1022 sadece fiber 2'den geçer"). */
+export interface Rule {
+  id: string
+  text: string
+}
+
+/** Sıralı, işaretlenebilir geçiş adımı. */
+export interface Task {
+  id: string
+  text: string
+  done: boolean
+}
+
 export interface ProjectDoc {
   vlans: Vlan[]
   nodes: DeviceNode[]
   edges: LinkEdge[]
+  rules?: Rule[]
+  tasks?: Task[]
 }
 
 export const VLAN_COLORS = [

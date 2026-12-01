@@ -4,6 +4,7 @@ import type { FormEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Workflow } from '@/components/Workflow'
 import { cn } from '@/lib/utils'
 import { useTopology } from '@/stores/topology'
 import { LINK_TYPES, VLAN_COLORS } from '@/topology/types'
@@ -336,6 +337,7 @@ export function Inspector({ className }: { className?: string }) {
         </Section>
       )}
       <VlanManager />
+      <Workflow />
     </div>
   )
 }

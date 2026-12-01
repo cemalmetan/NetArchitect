@@ -29,6 +29,33 @@ class AuthLockoutTest extends TestCase
             ->assertJsonPath('email', 'admin@example.test');
     }
 
+    public function test_expired_token_can_be_refreshed(): void
+    {
+        User::factory()->create(['email' => 'admin@example.test']);
+        $old = $this->attempt('password')->json('access_token');
+
+        // Testte istekler aynı uygulama örneğini paylaşır; guard'ın önbelleğindeki kullanıcıyı
+        // temizlemezsek token hiç denetlenmeden önceki isteğin kullanıcısı döner.
+        $this->app['auth']->forgetGuards();
+
+        $this->travel(61)->minutes();
+        $this->getJson('/api/auth/me', ['Authorization' => "Bearer $old"])->assertUnauthorized();
+
+        $this->app['auth']->forgetGuards();
+        $new = $this->postJson('/api/auth/refresh', [], ['Authorization' => "Bearer $old"])
+            ->assertOk()
+            ->assertJsonPath('user.email', 'admin@example.test')
+            ->json('access_token');
+
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/auth/me', ['Authorization' => "Bearer $new"])->assertOk();
+    }
+
+    public function test_refresh_without_token_is_rejected(): void
+    {
+        $this->postJson('/api/auth/refresh')->assertUnauthorized();
+    }
+
     public function test_me_requires_token(): void
     {
         $this->getJson('/api/auth/me')->assertUnauthorized();

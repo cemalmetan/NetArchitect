@@ -98,7 +98,7 @@ Kullanıcının verdiği örnek şemadaki öğeler tuvalde karşılanacak:
 ## 8. Veri Modeli
 
 - **`projects`**: `user_id`, `name`, `data` (JSON). Topolojinin tamamı tek belgede tutulur:
-  `{ vlans: [], nodes: [], edges: [] }`. Editör her değişiklikten kısa süre sonra belgeyi
+  `{ vlans: [], nodes: [], edges: [], rules: [], tasks: [] }`. Editör her değişiklikten kısa süre sonra belgeyi
   `PUT /api/projects/{id}` ile kaydeder. Bu sayede JSON içe/dışa aktarma doğrudan aynı biçimi kullanır.
 - **`device_models`**: `kind`, `vendor`, `model`, `ports` (JSON port grupları: `prefix`, `count`, `kind`, `start`).
   `user_id` boşsa ortak katalog kaydıdır, doluysa kullanıcının kendi modelidir.
@@ -116,6 +116,11 @@ Kullanıcının verdiği örnek şemadaki öğeler tuvalde karşılanacak:
 - Hat tipleri: ana, ikincil, rezerve, WAN. Hat etiketinde port adları ve taşınan VLAN'lar yazar;
   iki ucun VLAN ayarı uyuşmuyorsa hat üzerinde uyarı gösterilir.
 - Cihaz altında VLAN'a göre port sayaçları (ör. "Kamera ×14") ve not.
+- İş akışı (sağ panel): sıralı, işaretlenebilir "yapılacak adımlar" ve kalıcı "uyulması gereken
+  kurallar". Kurallar tuvalde de kutu olarak görünür. İkisi de proje belgesinde saklanır.
+- Erişim token'ının süresi (60 dk) dolduğunda arayüz onu kendiliğinden yeniler; kullanıcı
+  çalışırken giriş ekranına atılmaz.
+- Arayüz derlenip Laravel üzerinden tek adresten sunulur (Apache/WAMP).
 - Tuvalde VLAN ve hat lejantı; otomatik kayıt; açık/koyu tema; TR/EN; mobilde çekmece paneller.
 
 ## 10. Sonraki Adımlar
@@ -126,4 +131,3 @@ Kullanıcının verdiği örnek şemadaki öğeler tuvalde karşılanacak:
 4. Arayüzden kullanıcı tanımlı cihaz modeli ekleme (API'si hazır).
 5. NetBox `devicetype-library` içe aktarımı.
 6. Katalogdaki Ruijie port dizilimlerinin üretici belgeleriyle doğrulanması.
-7. "İş akışı" bölümünün kapsamı netleştirilecek.

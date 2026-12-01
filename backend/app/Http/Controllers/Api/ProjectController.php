@@ -65,6 +65,9 @@ class ProjectController extends Controller
             'data.vlans' => ['present_with:data', 'array'],
             'data.nodes' => ['present_with:data', 'array'],
             'data.edges' => ['present_with:data', 'array'],
+            // İş akışı: kalıcı kurallar ve işaretlenebilir geçiş adımları.
+            'data.rules' => ['sometimes', 'array', 'max:200'],
+            'data.tasks' => ['sometimes', 'array', 'max:500'],
         ]);
     }
 }

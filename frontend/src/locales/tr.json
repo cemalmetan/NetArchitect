@@ -1,5 +1,8 @@
 {
-  "app": { "name": "NetArchitect", "tagline": "Ağ topolojisi tasarım aracı" },
+  "app": {
+    "name": "NetArchitect",
+    "tagline": "Ağ topolojisi tasarım aracı"
+  },
   "login": {
     "title": "Giriş yap",
     "email": "E-posta",
@@ -86,6 +89,21 @@
     "add": "VLAN ekle",
     "delete": "{{id}} numaralı VLAN'ı sil",
     "none": "Henüz VLAN yok."
+  },
+  "workflow": {
+    "title": "İş akışı",
+    "tasks": "Yapılacak adımlar",
+    "tasksEmpty": "Geçiş sırasında yapılacak işleri sırayla ekleyin.",
+    "addTask": "Adım ekle",
+    "taskN": "{{n}}. adım",
+    "markDone": "{{n}}. adımı yapıldı olarak işaretle",
+    "moveUp": "Yukarı taşı",
+    "moveDown": "Aşağı taşı",
+    "rules": "Uyulması gereken kurallar",
+    "rulesEmpty": "Her zaman geçerli kuralları ekleyin; şemada da görünür.",
+    "addRule": "Kural ekle",
+    "ruleN": "{{n}}. kural",
+    "delete": "Sil"
   },
   "actions": {
     "logout": "Çıkış",

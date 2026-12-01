@@ -66,6 +66,27 @@ function Legend() {
   )
 }
 
+/** Örnek şemadaki "Uyulması gereken kurallar" kutusu; kural yoksa çizilmez. */
+function RulesBox() {
+  const { t } = useTranslation()
+  const rules = useTopology((s) => s.rules)
+  if (rules.length === 0) return null
+
+  return (
+    <Panel
+      position="bottom-right"
+      className="mb-6 hidden max-w-72 rounded-lg border border-destructive/60 bg-card/95 p-2.5 text-xs shadow-sm sm:block"
+    >
+      <div className="mb-1 font-semibold text-destructive">{t('workflow.rules')}</div>
+      <ol className="list-decimal space-y-0.5 pl-4">
+        {rules.map((rule) => (
+          <li key={rule.id}>{rule.text}</li>
+        ))}
+      </ol>
+    </Panel>
+  )
+}
+
 export function EditorPage() {
   const { t } = useTranslation()
   const user = useAuth((s) => s.user)
@@ -228,6 +249,7 @@ export function EditorPage() {
                 <Background />
                 <Controls />
                 <Legend />
+                <RulesBox />
                 {nodes.length === 0 && (
                   <Panel position="top-center" className="text-sm text-muted-foreground">
                     {t('project.empty')}

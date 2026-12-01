@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException;
 
 class AuthController extends Controller
 {
@@ -62,9 +63,19 @@ class AuthController extends Controller
         return response()->json(auth('api')->user());
     }
 
+    /** Süresi dolmuş erişim token'ını, yenileme süresi (JWT_REFRESH_TTL) içindeyse yenisiyle değiştirir. */
     public function refresh(): JsonResponse
     {
-        return $this->tokenResponse(auth('api')->refresh());
+        try {
+            $token = auth('api')->refresh();
+        } catch (JWTException) {
+            return response()->json(['error' => 'token_invalid'], 401);
+        }
+
+        // Guard hâlâ istekteki eski token'ı tutuyor; kullanıcıyı yenisiyle çöz.
+        auth('api')->setToken($token);
+
+        return $this->tokenResponse($token);
     }
 
     public function logout(): JsonResponse

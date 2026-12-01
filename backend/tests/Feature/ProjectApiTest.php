@@ -16,6 +16,8 @@ class ProjectApiTest extends TestCase
         'vlans' => [['id' => 1022, 'name' => 'Kamera', 'color' => '#ea580c']],
         'nodes' => [['id' => 'n1', 'position' => ['x' => 0, 'y' => 0], 'data' => ['name' => 'CORE']]],
         'edges' => [],
+        'rules' => [['id' => 'r1', 'text' => 'VLAN 1022 sadece fiber 2']],
+        'tasks' => [['id' => 't1', 'text' => 'Fiber 2 bağla', 'done' => true]],
     ];
 
     public function test_projects_require_authentication(): void
@@ -38,7 +40,9 @@ class ProjectApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('name', 'Otel')
             ->assertJsonPath('data.vlans.0.id', 1022)
-            ->assertJsonPath('data.nodes.0.data.name', 'CORE');
+            ->assertJsonPath('data.nodes.0.data.name', 'CORE')
+            ->assertJsonPath('data.rules.0.text', 'VLAN 1022 sadece fiber 2')
+            ->assertJsonPath('data.tasks.0.done', true);
 
         $this->getJson('/api/projects')->assertOk()->assertJsonCount(1);
     }

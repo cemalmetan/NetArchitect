@@ -1,5 +1,8 @@
 {
-  "app": { "name": "NetArchitect", "tagline": "Network topology design tool" },
+  "app": {
+    "name": "NetArchitect",
+    "tagline": "Network topology design tool"
+  },
   "login": {
     "title": "Sign in",
     "email": "Email",
@@ -86,6 +89,21 @@
     "add": "Add VLAN",
     "delete": "Delete VLAN {{id}}",
     "none": "No VLANs yet."
+  },
+  "workflow": {
+    "title": "Workflow",
+    "tasks": "Steps to do",
+    "tasksEmpty": "Add the migration steps in the order they must be done.",
+    "addTask": "Add step",
+    "taskN": "Step {{n}}",
+    "markDone": "Mark step {{n}} as done",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "rules": "Rules to follow",
+    "rulesEmpty": "Add rules that always apply; they also appear on the diagram.",
+    "addRule": "Add rule",
+    "ruleN": "Rule {{n}}",
+    "delete": "Delete"
   },
   "actions": {
     "logout": "Sign out",
