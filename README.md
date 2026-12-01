@@ -43,6 +43,36 @@ npm install
 npm run dev                  # http://localhost:5173  (/api istekleri 8000'e yönlenir)
 ```
 
+### Apache / WAMP ile tek adresten çalıştırma
+
+Arayüz derlenince Laravel'in `public` klasörüne yazılır ve Laravel onu `/api` ile aynı adresten
+sunar; ayrı bir Node sunucusu gerekmez.
+
+```bash
+cd frontend
+npm install
+npm run build                # çıktı: backend/public/spa
+```
+
+Sanal sunucunun `DocumentRoot` değeri **`backend/public`** olmalıdır (proje kökü ya da kökteki
+`public` değil) ve `mod_rewrite` açık olmalıdır:
+
+```apache
+<VirtualHost *:80>
+    ServerName net.localhost.com
+    DocumentRoot "c:/03_projeler/NetArchitect/backend/public"
+    <Directory "c:/03_projeler/NetArchitect/backend/public/">
+        Options +FollowSymLinks
+        AllowOverride All
+        Require local
+    </Directory>
+</VirtualHost>
+```
+
+Arayüzde değişiklik yaptıktan sonra `npm run build` komutunu yeniden çalıştırın. Canlı yenilemeli
+geliştirme için `npm run dev` kullanın; API başka adresteyse `frontend/.env.local` dosyasına
+`VITE_API_TARGET=http://net.localhost.com` yazın.
+
 `migrate --seed` yalnızca geliştirme içindir; `test@example.com` / `password` kullanıcısını ekler.
 
 ## Testler
