@@ -428,6 +428,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
       return {
         locations,
         nodes,
+        edges: followMoves(state, locations, nodes),
         items: orphaned
           ? state.items.map((i) =>
               i.nodeId && !nodeIds.has(i.nodeId) ? { ...i, nodeId: null, portId: null } : i,
@@ -945,6 +946,62 @@ export const useTopology = create<TopologyState>((set, get) => ({
       return { tasks }
     }),
 }))
+
+/** Kutuların tuvaldeki mutlak konumu (lokasyon içindekiler için çerçevenin konumu eklenir). */
+function absolutePositions(locations: LocationNode[], nodes: DeviceNode[]): Map<string, XYPosition> {
+  const frames = new Map(locations.map((l) => [l.id, l.position]))
+  return new Map(
+    nodes.map((n) => {
+      const frame = n.parentId ? frames.get(n.parentId) : undefined
+      return [n.id, { x: n.position.x + (frame?.x ?? 0), y: n.position.y + (frame?.y ?? 0) }]
+    }),
+  )
+}
+
+/**
+ * Kutular ya da lokasyon çerçevesi taşındığında, hatların kullanıcı tarafından yerleştirilmiş
+ * köşelerini de taşır; aksi hâlde köşeler eski yerinde kalır ve hat bozulur.
+ * - İki uç birlikte aynı kadar taşındıysa (lokasyon ya da çoklu seçim): köşelerin hepsi taşınır.
+ * - Yalnızca bir uç taşındıysa: o uca bitişik köşe yatayda kutuyu izler, böylece porttan çıkan
+ *   dik parça dik kalır; diğer köşeler yerinde durur.
+ * Değişen hat yoksa aynı dizi döner.
+ */
+function followMoves(
+  state: Pick<TopologyState, 'locations' | 'nodes' | 'edges'>,
+  locations: LocationNode[],
+  nodes: DeviceNode[],
+): LinkEdge[] {
+  if (!state.edges.some((e) => e.data?.points?.length)) return state.edges
+
+  const before = absolutePositions(state.locations, state.nodes)
+  const after = absolutePositions(locations, nodes)
+  const delta = (id: string): XYPosition => {
+    const a = before.get(id)
+    const b = after.get(id)
+    return a && b ? { x: b.x - a.x, y: b.y - a.y } : { x: 0, y: 0 }
+  }
+
+  let changed = false
+  const edges = state.edges.map((edge) => {
+    const points = edge.data?.points
+    if (!edge.data || !points?.length) return edge
+    const s = delta(edge.source)
+    const t = delta(edge.target)
+    if (!s.x && !s.y && !t.x && !t.y) return edge
+
+    let next: XYPosition[]
+    if (s.x === t.x && s.y === t.y) {
+      next = points.map((p) => ({ x: p.x + s.x, y: p.y + s.y }))
+    } else {
+      next = points.map((p) => ({ ...p }))
+      if (s.x) next[0].x += s.x
+      if (t.x && next.length > 1) next[next.length - 1].x += t.x
+    }
+    changed = true
+    return { ...edge, data: { ...edge.data, points: next } }
+  })
+  return changed ? edges : state.edges
+}
 
 /** Sunucudan gelen projeyi açık proje yapar ve seçim gibi geçici durumu sıfırlar. */
 function show(project: ProjectResponse) {

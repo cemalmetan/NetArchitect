@@ -237,6 +237,8 @@ export type LinkData = {
    * doluysa sırayla bu noktalardan geçer.
    */
   points?: { x: number; y: number }[]
+  /** Etiketin durduğu parçanın sırası (uçlar dahil nokta dizisinde); yalnızca `points` doluyken anlamlı. */
+  labelAt?: number
 }
 export type LinkEdge = Edge<LinkData, 'link'>
 

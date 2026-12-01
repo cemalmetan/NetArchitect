@@ -38,6 +38,33 @@ function rectOf(node: InternalNode | undefined): Rect | null {
 
 const middle = (a: XYPosition, b: XYPosition): XYPosition => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
 
+/** Noktaya en yakın parçanın sırası (parça k: points[k] → points[k+1]). */
+function nearestSegment(points: XYPosition[], p: XYPosition): number {
+  let best = 0
+  let bestDistance = Infinity
+  for (let k = 0; k < points.length - 1; k++) {
+    const a = points[k]
+    const b = points[k + 1]
+    const lengthSquared = (b.x - a.x) ** 2 + (b.y - a.y) ** 2
+    const t = lengthSquared
+      ? Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / lengthSquared))
+      : 0
+    const distance = Math.hypot(p.x - (a.x + t * (b.x - a.x)), p.y - (a.y + t * (b.y - a.y)))
+    if (distance < bestDistance) {
+      best = k
+      bestDistance = distance
+    }
+  }
+  return best
+}
+
+/** Sürükleme bitince tarayıcının tuvale gönderdiği tek "tıklama"yı yutar; seçim kaybolmasın. */
+function swallowNextClick() {
+  const swallow = (e: MouseEvent) => e.stopPropagation()
+  window.addEventListener('click', swallow, { capture: true, once: true })
+  setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0)
+}
+
 function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   const {
     id,
@@ -81,32 +108,40 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   // React Flow'un basamaklı çizimi.
   let path: string
   let label: XYPosition
+  /** Uçlar dahil tüm noktalar; yedek çizimde boş. */
+  let full: XYPosition[] = []
   /** Sürüklenebilir köşeler. Otomatik yolda bunlar "hayalet"tir; ilk sürüklemede kalıcı olur. */
   let bends: XYPosition[]
-  /** Köşe hizalaması için hattın iki ucu. */
-  let anchors: [XYPosition, XYPosition]
+  /** Etiketin durduğu parça: full[labelSegment] → full[labelSegment + 1]. */
+  let labelSegment = 0
   if (ends && manual.length > 0) {
-    const full = withEnds(ends[0], ends[1], manual)
+    full = withEnds(ends[0], ends[1], manual)
     path = roundedPath(full)
-    const half = Math.floor((full.length - 1) / 2)
-    label = middle(full[half], full[half + 1])
+    const fallback = Math.floor((full.length - 1) / 2)
+    const stored = data?.labelAt
+    labelSegment =
+      stored !== undefined && stored >= 0 && stored < full.length - 1 ? stored : fallback
+    label = middle(full[labelSegment], full[labelSegment + 1])
     bends = manual
-    anchors = [full[0], full[full.length - 1]]
   } else if (auto) {
-    path = roundedPath(auto.points)
+    full = auto.points
+    path = roundedPath(full)
     label = auto.label
+    labelSegment = nearestSegment(full, label)
     bends = auto.bends
-    anchors = [auto.points[0], auto.points[auto.points.length - 1]]
   } else {
     const [fallback, labelX, labelY] = getSmoothStepPath({ ...props, borderRadius: 7 })
     path = fallback
     label = { x: labelX, y: labelY }
     bends = manual
-    anchors = [
-      { x: sourceX, y: sourceY },
-      { x: targetX, y: targetY },
-    ]
   }
+  /** Köşe hizalaması için hattın iki ucu. */
+  const anchors: [XYPosition, XYPosition] = full.length
+    ? [full[0], full[full.length - 1]]
+    : [
+        { x: sourceX, y: sourceY },
+        { x: targetX, y: targetY },
+      ]
 
   // Yalnızca iki uç portu izle; başka düğümlerdeki değişiklikler bu hattı yeniden çizdirmez.
   const from = useTopology((s) =>
@@ -152,6 +187,16 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
 
   const width = style.width + (selected ? 1 : 0)
 
+  function selectThis() {
+    useTopology.setState((state) => ({
+      selectedPorts: null,
+      selectedItemId: null,
+      locations: state.locations.map((l) => (l.selected ? { ...l, selected: false } : l)),
+      nodes: state.nodes.map((n) => (n.selected ? { ...n, selected: false } : n)),
+      edges: state.edges.map((e) => ({ ...e, selected: e.id === id })),
+    }))
+  }
+
   /**
    * Bir köşeyi sürükler. `insert` doğruysa önce o sıraya yeni köşe eklenir. Otomatik yoldaki
    * köşeler ilk sürüklemede kalıcı hâle gelir, böylece hattın biçimi bozulmadan düzenlenir.
@@ -161,8 +206,11 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
     event.preventDefault()
     event.stopPropagation()
     let current = bends.map((p) => ({ ...p }))
+    let labelAt = labelSegment
     if (insert) {
       current.splice(index, 0, screenToFlowPosition({ x: event.clientX, y: event.clientY }))
+      // Etiketin parçasından önce nokta eklendiyse parça bir sıra kayar.
+      if (index + 1 <= labelAt) labelAt++
     }
 
     const move = (e: PointerEvent) => {
@@ -176,30 +224,75 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
         if (Math.abs(p.y - n.y) < ALIGN) p.y = n.y
       }
       current = current.map((q, i) => (i === index ? p : q))
-      updateEdge(id, { points: current })
+      updateEdge(id, { points: current, labelAt })
     }
     const stop = () => {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', stop)
-      // Sürükleme boş alanda bitince tarayıcı tuvale bir "tıklama" gönderir ve React Flow
-      // seçimi kaldırır; hat seçili kalsın diye o tek tıklamayı yut.
-      const swallow = (e: MouseEvent) => e.stopPropagation()
-      window.addEventListener('click', swallow, { capture: true, once: true })
-      setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0)
+      swallowNextClick()
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', stop)
-    updateEdge(id, { points: current })
+    updateEdge(id, { points: current, labelAt })
   }
 
-  // "+" tutamaçları: ardışık köşelerin ortası. Hiç köşe yoksa hattın ortasında.
+  // Etiketin durduğu parça yatay mı dikey mi? Etiketten sürükleyince parça yalnızca kendi
+  // hizasına dik yönde kayar: yatay parça yukarı-aşağı, dikey parça sağa-sola.
+  const segmentStart = full[labelSegment]
+  const segmentEnd = full[labelSegment + 1]
+  const horizontal = !!segmentStart && Math.abs(segmentStart.y - segmentEnd.y) < 0.5
+  const vertical = !!segmentStart && !horizontal && Math.abs(segmentStart.x - segmentEnd.x) < 0.5
+  // Parçanın iki ucu da köşe olmalı; kutu kenarındaki uç yerinden oynatılamaz.
+  const slidable =
+    (horizontal || vertical) && labelSegment >= 1 && labelSegment <= full.length - 3
+
+  /** Etiketten sürükleme: parçayı kaydırır. Hiç kaydırılmadan bırakılırsa hattı seçer. */
+  function dragLabel(event: ReactPointerEvent) {
+    event.preventDefault()
+    event.stopPropagation()
+    const current = bends.map((p) => ({ ...p }))
+    const first = labelSegment - 1 // full[k] ↔ bends[k - 1]
+    const second = labelSegment
+    let moved = false
+
+    const move = (e: PointerEvent) => {
+      if (!slidable) return
+      const p = screenToFlowPosition({ x: e.clientX, y: e.clientY })
+      if (horizontal) {
+        current[first].y = current[second].y = Math.round(p.y)
+      } else {
+        current[first].x = current[second].x = Math.round(p.x)
+      }
+      moved = true
+      updateEdge(id, { points: current.map((q) => ({ ...q })), labelAt: labelSegment })
+    }
+    const stop = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', stop)
+      if (moved) swallowNextClick()
+      else selectThis()
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', stop)
+  }
+
+  function removeBend(index: number) {
+    if (manual.length === 0) return
+    updateEdge(id, {
+      points: manual.filter((_, i) => i !== index),
+      // Silinen köşe etiketin parçasından önceyse parça bir sıra geri gelir.
+      labelAt: Math.max(0, index + 1 <= labelSegment ? labelSegment - 1 : labelSegment),
+    })
+  }
+
+  // "+" tutamaçları: ardışık köşelerin ortası. Etiketin durduğu parçada gösterilmez; orada
+  // etiketin kendisi sürüklenir ve "+" onunla üst üste binerdi.
   const chain = [anchors[0], ...bends, anchors[1]]
-  const inserts =
-    bends.length === 0
-      ? [{ at: label, index: 0 }]
-      : chain.slice(0, -1).map((p, i) => ({ at: middle(p, chain[i + 1]), index: i }))
-  // Seçiliyken etiket biraz yukarı kayar ki ortadaki tutamacı kapatmasın.
-  const labelAt = selected ? { x: label.x, y: label.y - 20 } : label
+  const inserts = chain.slice(0, -1).map((p, i) => ({
+    index: i,
+    at: middle(p, chain[i + 1]),
+    hidden: full.length > 0 && i === labelSegment,
+  }))
 
   const at = (p: XYPosition) => ({
     transform: `translate(-50%, -50%) translate(${p.x}px, ${p.y}px)`,
@@ -259,16 +352,22 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
       )}
 
       <EdgeLabelRenderer>
+        {/* Etiket: tıklayınca hattı seçer; sürükleyince durduğu parçayı kaydırır. */}
         <div
+          role="button"
+          aria-label={title}
           className={cn(
-            'nodrag nopan pointer-events-none absolute rounded border bg-background px-1.5 py-0.5 text-center font-mono text-[11px] leading-tight shadow-sm',
+            'nodrag nopan pointer-events-auto absolute rounded border bg-background px-1.5 py-0.5 text-center font-mono text-[11px] leading-tight shadow-sm select-none',
             mismatch && 'border-destructive text-destructive',
+            selected && 'ring-2 ring-ring',
           )}
           style={{
-            ...at(labelAt),
+            ...at(label),
+            cursor: !slidable ? 'pointer' : horizontal ? 'ns-resize' : 'ew-resize',
             // Tek VLAN'lı hatta etiket çerçevesi de aynı renkte olur.
             borderColor: !mismatch && colors.length === 1 ? colors[0] : undefined,
           }}
+          onPointerDown={dragLabel}
         >
           <div className="font-semibold">{title}</div>
           {mismatch ? (
@@ -282,18 +381,20 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
 
         {/* Yol düzenleme tutamaçları yalnızca hat seçiliyken görünür. */}
         {selected &&
-          inserts.map((handle, i) => (
-            <div
-              key={`add-${i}`}
-              role="button"
-              aria-label="+"
-              className="nodrag nopan pointer-events-auto absolute flex size-4 cursor-crosshair items-center justify-center rounded-full border border-ring bg-background text-[11px] leading-none font-bold text-ring opacity-80 hover:opacity-100"
-              style={at(handle.at)}
-              onPointerDown={(event) => drag(event, handle.index, true)}
-            >
-              +
-            </div>
-          ))}
+          inserts
+            .filter((handle) => !handle.hidden)
+            .map((handle) => (
+              <div
+                key={`add-${handle.index}`}
+                role="button"
+                aria-label="+"
+                className="nodrag nopan pointer-events-auto absolute flex size-4 cursor-crosshair items-center justify-center rounded-full border border-ring bg-background text-[11px] leading-none font-bold text-ring opacity-80 hover:opacity-100"
+                style={at(handle.at)}
+                onPointerDown={(event) => drag(event, handle.index, true)}
+              >
+                +
+              </div>
+            ))}
         {selected &&
           bends.map((point, index) => (
             <div
@@ -309,9 +410,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
               onPointerDown={(event) => drag(event, index, false)}
               onDoubleClick={(event) => {
                 event.stopPropagation()
-                if (manual.length > 0) {
-                  updateEdge(id, { points: manual.filter((_, i) => i !== index) })
-                }
+                removeBend(index)
               }}
             />
           ))}
