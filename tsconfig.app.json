@@ -7,7 +7,7 @@
     "types": ["vite/client"],
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
-    "paths": { "@/*": ["./src/*"] },
+    "paths": { "@/*": ["./resources/js/*"] },
 
     /* Bundler mode */
     "moduleResolution": "bundler",
@@ -23,5 +23,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["resources/js"]
 }

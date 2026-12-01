@@ -8,15 +8,21 @@ geçtiğini görün.
 firewalls and end devices, connect ports, and see which VLANs travel over each link.*
 
 > Durum: erken geliştirme. Giriş (JWT + 3 hatalı girişte 3 saat kilit), katalogdan cihaz ekleme,
-> porttan porta hat çekme, VLAN tanımlama ve portlara atama, otomatik kayıt çalışıyor. Lokasyon
-> bölgeleri, dışa aktarma ve çoklu proje henüz yok.
+> porttan porta hat çekme, VLAN tanımlama ve portlara atama, iş akışı (adımlar ve kurallar),
+> otomatik kayıt çalışıyor. Lokasyon bölgeleri, dışa aktarma ve çoklu proje henüz yok.
 
 ## Yapı
 
-| Klasör | İçerik |
+Tek bir Laravel 12 projesidir; arayüz Laravel'in içinde React ile yazılmıştır.
+
+| Yer | İçerik |
 |---|---|
-| `backend/` | Laravel 12 JSON API, JWT (`php-open-source-saver/jwt-auth`), MySQL |
-| `frontend/` | React + TypeScript + Vite, React Flow, Tailwind + shadcn/ui, Zustand, react-i18next |
+| `app/`, `routes/api.php`, `database/` | JSON API, JWT girişi (`php-open-source-saver/jwt-auth`), MySQL |
+| `resources/js/` | Arayüz: React + TypeScript, React Flow, Tailwind + shadcn/ui, Zustand, react-i18next |
+| `resources/js/pages`, `components` | Ekranlar ve bileşenler (tasarım değişiklikleri burada yapılır) |
+| `resources/js/locales` | Türkçe ve İngilizce metinler |
+| `resources/views/app.blade.php` | React uygulamasını yükleyen tek Blade sayfası |
+| `database/data/device-models.json` | Ortak cihaz kataloğu (yeni model eklemek için bu dosyayı düzenleyin) |
 
 ## Gereksinimler
 
@@ -27,41 +33,29 @@ firewalls and end devices, connect ports, and see which VLANs travel over each l
 ## Kurulum
 
 ```bash
-# Backend
-cd backend
 composer install
+npm install
 cp .env.example .env
 php artisan key:generate
 php artisan jwt:secret
 # .env içinde DB_* değerlerini ayarlayın, "netarchitect" veritabanını oluşturun
 php artisan migrate --seed
-php artisan serve            # http://localhost:8000
-
-# Frontend (ayrı terminal)
-cd frontend
-npm install
-npm run dev                  # http://localhost:5173  (/api istekleri 8000'e yönlenir)
+npm run build
 ```
 
-### Apache / WAMP ile tek adresten çalıştırma
+`migrate --seed` yalnızca geliştirme içindir; `test@example.com` / `password` kullanıcısını ve
+cihaz kataloğunu ekler.
 
-Arayüz derlenince Laravel'in `public` klasörüne yazılır ve Laravel onu `/api` ile aynı adresten
-sunar; ayrı bir Node sunucusu gerekmez.
+## Çalıştırma
 
-```bash
-cd frontend
-npm install
-npm run build                # çıktı: backend/public/spa
-```
-
-Sanal sunucunun `DocumentRoot` değeri **`backend/public`** olmalıdır (proje kökü ya da kökteki
-`public` değil) ve `mod_rewrite` açık olmalıdır:
+**Apache / WAMP:** sanal sunucunun `DocumentRoot` değeri projenin `public` klasörü olmalı ve
+`mod_rewrite` açık olmalıdır.
 
 ```apache
 <VirtualHost *:80>
     ServerName net.localhost.com
-    DocumentRoot "c:/03_projeler/NetArchitect/backend/public"
-    <Directory "c:/03_projeler/NetArchitect/backend/public/">
+    DocumentRoot "c:/03_projeler/NetArchitect/public"
+    <Directory "c:/03_projeler/NetArchitect/public/">
         Options +FollowSymLinks
         AllowOverride All
         Require local
@@ -69,17 +63,20 @@ Sanal sunucunun `DocumentRoot` değeri **`backend/public`** olmalıdır (proje k
 </VirtualHost>
 ```
 
-Arayüzde değişiklik yaptıktan sonra `npm run build` komutunu yeniden çalıştırın. Canlı yenilemeli
-geliştirme için `npm run dev` kullanın; API başka adresteyse `frontend/.env.local` dosyasına
-`VITE_API_TARGET=http://net.localhost.com` yazın.
+**Apache olmadan:** `php artisan serve` komutu uygulamayı http://localhost:8000 adresinde açar.
 
-`migrate --seed` yalnızca geliştirme içindir; `test@example.com` / `password` kullanıcısını ekler.
+## Arayüzü geliştirme
+
+- `npm run dev` çalışırken `resources/js` altındaki değişiklikler tarayıcıya anında yansır
+  (sayfayı Apache ya da `php artisan serve` adresinden açın).
+- `npm run dev` çalışmıyorken uygulama son derlenmiş sürümü kullanır; değişikliklerden sonra
+  `npm run build` çalıştırın.
 
 ## Testler
 
 ```bash
-cd backend && php artisan test
-cd frontend && npm run build && npm run lint
+php artisan test
+npm run build && npm run lint
 ```
 
 ## Lisans
