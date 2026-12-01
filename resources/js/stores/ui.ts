@@ -4,6 +4,7 @@ import { create } from 'zustand'
 export type Dialog =
   | { type: 'vlans' }
   | { type: 'workflow' }
+  | { type: 'export' }
   | { type: 'device'; nodeId: string }
   /** `back` verilirse pencere kapanınca oraya dönülür (ör. client tablosu). */
   | { type: 'item'; itemId: string; back?: { type: 'clients'; locationId?: string } }

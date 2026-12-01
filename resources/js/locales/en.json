@@ -360,6 +360,42 @@
       "description": "Car park entrance"
     }
   },
+  "export": {
+    "title": "Export",
+    "short": "Export",
+    "options": "Options",
+    "legend": "Add title and legend (project name, date, VLANs and IP networks, link types, rules)",
+    "light": "Draw in light theme (white background, recommended for print)",
+    "darkNote": "will be drawn in dark theme",
+    "transparent": "Transparent background (PNG / SVG without legend only)",
+    "quality": "Resolution:",
+    "scale": {
+      "1": "Screen",
+      "2": "Print",
+      "3": "Large print"
+    },
+    "png": "Image (PNG)",
+    "pngHint": "The whole diagram as one image. For email, reports or slides.",
+    "pdf": "Print / PDF",
+    "pdfHint": "Fitted to a landscape page. In the dialog, pick a printer or \"Save as PDF\".",
+    "print": "Print",
+    "svg": "Vector (SVG)",
+    "svgHint": "Stays sharp when enlarged; editable in drawing programs. No legend.",
+    "backupTitle": "Project backup",
+    "backup": "Save project to a file (JSON)",
+    "backupHint": "Locations, devices, links, VLANs, client list (including passwords) and workflow. Keep the file somewhere safe.",
+    "restore": "Open a backup as a new project",
+    "restoreHint": "The backup is added as a new project; the open project is not changed.",
+    "choose": "Choose file",
+    "imported": "from backup",
+    "working": "Preparing…",
+    "done": "File downloaded.",
+    "printHint": "The print dialog opened. For a PDF, choose \"Save as PDF\" as the destination.",
+    "backupDone": "Backup downloaded. It contains passwords; keep it somewhere safe.",
+    "badFile": "This file is not a NetArchitect project backup, or it is damaged.",
+    "empty": "There is nothing to draw in this project yet.",
+    "failed": "Could not prepare the export. Pan the canvas once and try again."
+  },
   "actions": {
     "logout": "Sign out",
     "theme": "Toggle theme",

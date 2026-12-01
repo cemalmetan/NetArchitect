@@ -129,6 +129,8 @@ interface TopologyState {
   openProject: (id: number) => Promise<void>
   /** Yeni proje oluşturup açar; `vlans` projeye baştan eklenecek VLAN listesidir. */
   createProject: (name: string, vlans?: Vlan[]) => Promise<void>
+  /** Yedek dosyasındaki proje belgesinden yeni proje oluşturup açar; açık proje değişmez. */
+  importProject: (name: string, data: ProjectDoc) => Promise<void>
   /** Açık projeyi siler; başka proje varsa onu açar, yoksa boş bir tane oluşturur. */
   deleteProject: (fallbackName: string) => Promise<void>
   updateItem: (id: string, patch: Partial<Omit<InventoryItem, 'id'>>) => void
@@ -439,6 +441,30 @@ export const useTopology = create<TopologyState>((set, get) => ({
       const { data } = await api.post<ProjectResponse>('/projects', {
         name,
         data: { vlans, nodes: [], edges: [] },
+      })
+      set((state) => ({ projects: [...state.projects, { id: data.id, name: data.name }] }))
+      show(data)
+    } catch {
+      set({ status: 'error' })
+    }
+  },
+
+  importProject: async (name, doc) => {
+    clearTimeout(timer)
+    await flush()
+    set({ status: 'loading' })
+    try {
+      const { data } = await api.post<ProjectResponse>('/projects', {
+        name,
+        data: {
+          vlans: doc.vlans ?? [],
+          nodes: doc.nodes ?? [],
+          edges: doc.edges ?? [],
+          locations: doc.locations ?? [],
+          items: doc.items ?? [],
+          rules: doc.rules ?? [],
+          tasks: doc.tasks ?? [],
+        },
       })
       set((state) => ({ projects: [...state.projects, { id: data.id, name: data.name }] }))
       show(data)

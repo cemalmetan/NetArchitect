@@ -360,6 +360,42 @@
       "description": "Otopark girişi"
     }
   },
+  "export": {
+    "title": "Çıktı al",
+    "short": "Çıktı",
+    "options": "Seçenekler",
+    "legend": "Başlık ve lejant ekle (proje adı, tarih, VLAN’lar ve IP ağları, hat tipleri, kurallar)",
+    "light": "Açık tema ile çiz (beyaz zemin, baskı için önerilir)",
+    "darkNote": "koyu tema ile çizilecek",
+    "transparent": "Saydam zemin (yalnızca lejantsız PNG / SVG)",
+    "quality": "Çözünürlük:",
+    "scale": {
+      "1": "Ekran",
+      "2": "Baskı",
+      "3": "Büyük baskı"
+    },
+    "png": "Resim (PNG)",
+    "pngHint": "Diyagramın tamamı tek resim. E-posta, rapor ya da sunum için.",
+    "pdf": "Yazdır / PDF",
+    "pdfHint": "Yatay sayfaya sığdırılır. Açılan pencerede yazıcıyı ya da \"PDF olarak kaydet\"i seçin.",
+    "print": "Yazdır",
+    "svg": "Vektör (SVG)",
+    "svgHint": "Büyütülünce bozulmaz; çizim programlarında düzenlenebilir. Lejant eklenmez.",
+    "backupTitle": "Proje yedeği",
+    "backup": "Projeyi dosyaya kaydet (JSON)",
+    "backupHint": "Lokasyonlar, cihazlar, hatlar, VLAN’lar, client listesi (şifreler dahil) ve iş akışı. Dosyayı güvenli bir yerde saklayın.",
+    "restore": "Yedekten yeni proje aç",
+    "restoreHint": "Yedek dosyası yeni bir proje olarak eklenir; açık proje değişmez.",
+    "choose": "Dosya seç",
+    "imported": "yedekten",
+    "working": "Hazırlanıyor…",
+    "done": "Dosya indirildi.",
+    "printHint": "Yazdırma penceresi açıldı. PDF için hedef olarak \"PDF olarak kaydet\"i seçin.",
+    "backupDone": "Yedek dosyası indirildi. İçinde şifreler de var; güvenli bir yerde saklayın.",
+    "badFile": "Bu dosya bir NetArchitect proje yedeği değil ya da bozuk.",
+    "empty": "Projede henüz çizilecek bir şey yok.",
+    "failed": "Çıktı hazırlanamadı. Tuvali bir kez kaydırıp tekrar deneyin."
+  },
   "actions": {
     "logout": "Çıkış",
     "theme": "Temayı değiştir",

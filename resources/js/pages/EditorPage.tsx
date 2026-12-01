@@ -1,13 +1,24 @@
 import { Background, ConnectionMode, Controls, Panel, ReactFlow } from '@xyflow/react'
 import type { FinalConnectionState, ReactFlowInstance, XYPosition } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { ListChecks, LogOut, MonitorSmartphone, Network, PanelLeft, PanelRight, Pencil, Tags } from 'lucide-react'
+import {
+  ListChecks,
+  LogOut,
+  MonitorSmartphone,
+  Network,
+  PanelLeft,
+  PanelRight,
+  Pencil,
+  Printer,
+  Tags,
+} from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Catalog, MODEL_MIME } from '@/components/Catalog'
 import { ClientTable } from '@/components/ClientTable'
 import { DeviceDialog } from '@/components/DeviceDialog'
+import { ExportDialog } from '@/components/ExportDialog'
 import { ItemDialog } from '@/components/ItemDialog'
 import { DeviceNodeView } from '@/components/DeviceNodeView'
 import { Inspector } from '@/components/Inspector'
@@ -120,6 +131,7 @@ function Dialogs() {
 
   if (dialog?.type === 'vlans') return <VlanDialog onClose={close} />
   if (dialog?.type === 'device') return <DeviceDialog nodeId={dialog.nodeId} onClose={close} />
+  if (dialog?.type === 'export') return <ExportDialog onClose={close} />
   if (dialog?.type === 'clients') return <ClientTable locationId={dialog.locationId} onClose={close} />
   if (dialog?.type === 'item') {
     const back = dialog.back
@@ -371,6 +383,16 @@ export function EditorPage() {
         >
           <ListChecks />
           <span className="hidden xl:inline">{t('workflow.title')}</span>
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          title={t('export.title')}
+          aria-label={t('export.title')}
+          onClick={() => useUi.getState().open({ type: 'export' })}
+        >
+          <Printer />
+          <span className="hidden xl:inline">{t('export.short')}</span>
         </Button>
         <TopBarActions />
         <Button
