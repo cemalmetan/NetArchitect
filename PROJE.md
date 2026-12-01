@@ -1,6 +1,6 @@
 # NetArchitect — Proje Tanımı
 
-> Durum: **Kurulum tamamlandı.** Giriş, tema, dil ve boş tuval çalışıyor; cihaz/port/VLAN özellikleri sırada.
+> Durum: **Editörün çekirdeği çalışıyor.** Katalogdan cihaz ekleme, porttan porta hat çekme, VLAN tanımlama ve portlara atama, otomatik kayıt hazır. Bölgeler, dışa aktarma ve katalog içe aktarımı sırada.
 > Son güncelleme: 2026-12-01
 
 ## 1. Amaç
@@ -95,11 +95,35 @@ Kullanıcının verdiği örnek şemadaki öğeler tuvalde karşılanacak:
 - Cihaz altında uç cihaz sayaçları (Kamera ×14, AP ×4 …) ve serbest notlar.
 - Sağda VLAN/port renk lejantı, hat lejantı, fiber damar planı ve kurallar kutusu.
 
-## 8. Sonraki Adımlar
+## 8. Veri Modeli
 
-1. Veri modeli: projeler, VLAN'lar, cihaz modelleri (port şablonu), cihazlar, portlar, bağlantılar, bölgeler.
-2. Port ızgaralı özel switch düğümü ve porttan porta bağlantı.
-3. VLAN tanımlama ve portlara atama (sağ panel).
-4. Router/firewall WAN port açıklamaları.
-5. Bölgeler, lejant, notlar; PNG/SVG/JSON dışa aktarma.
-6. Cihaz kataloğu içe aktarımı.
+- **`projects`**: `user_id`, `name`, `data` (JSON). Topolojinin tamamı tek belgede tutulur:
+  `{ vlans: [], nodes: [], edges: [] }`. Editör her değişiklikten kısa süre sonra belgeyi
+  `PUT /api/projects/{id}` ile kaydeder. Bu sayede JSON içe/dışa aktarma doğrudan aynı biçimi kullanır.
+- **`device_models`**: `kind`, `vendor`, `model`, `ports` (JSON port grupları: `prefix`, `count`, `kind`, `start`).
+  `user_id` boşsa ortak katalog kaydıdır, doluysa kullanıcının kendi modelidir.
+- Ortak katalog `backend/database/data/device-models.json` dosyasından yüklenir; yeni model eklemek
+  için bu dosyaya satır eklemek yeterlidir (`php artisan db:seed --class=DeviceModelSeeder`).
+- Belge içinde: **VLAN** = numara, ad, ağ, renk. **Cihaz** = tür, ad, marka/model, IP, not, portlar.
+  **Port** = ad, tür, mod (boş / access / trunk), VLAN listesi, not. **Hat** = iki uç port, hat tipi, etiket.
+
+## 9. Yapılanlar
+
+- Katalogdan sürükle-bırak (ya da tıklayarak) cihaz ekleme; katalogda arama.
+- Port ızgaralı cihaz düğümü; portlar VLAN rengine boyanır, trunk portlar halkalı gösterilir.
+- Porta tıklayarak, Shift ile birden fazla port seçerek mod ve VLAN atama.
+- Porttan porta hat çekme. Bir porta tek hat bağlanır; cihaz kendine bağlanamaz.
+- Hat tipleri: ana, ikincil, rezerve, WAN. Hat etiketinde port adları ve taşınan VLAN'lar yazar;
+  iki ucun VLAN ayarı uyuşmuyorsa hat üzerinde uyarı gösterilir.
+- Cihaz altında VLAN'a göre port sayaçları (ör. "Kamera ×14") ve not.
+- Tuvalde VLAN ve hat lejantı; otomatik kayıt; açık/koyu tema; TR/EN; mobilde çekmece paneller.
+
+## 10. Sonraki Adımlar
+
+1. Lokasyon bölgeleri (kesikli çerçeveli gruplar) ve serbest not / kurallar kutuları.
+2. PNG/SVG ve JSON dışa aktarma, JSON içe aktarma.
+3. Birden fazla proje: liste, yeni proje, silme.
+4. Arayüzden kullanıcı tanımlı cihaz modeli ekleme (API'si hazır).
+5. NetBox `devicetype-library` içe aktarımı.
+6. Katalogdaki Ruijie port dizilimlerinin üretici belgeleriyle doğrulanması.
+7. "İş akışı" bölümünün kapsamı netleştirilecek.

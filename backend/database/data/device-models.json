@@ -1,0 +1,54 @@
+[
+  { "kind": "modem", "vendor": "Generic", "model": "Modem", "ports": [
+    { "prefix": "LAN", "count": 1, "kind": "rj45" }
+  ] },
+  { "kind": "firewall", "vendor": "Generic", "model": "Firewall 6 port", "ports": [
+    { "prefix": "ETH", "count": 6, "kind": "rj45" }
+  ] },
+  { "kind": "router", "vendor": "Generic", "model": "Router 5 port", "ports": [
+    { "prefix": "WAN", "count": 1, "kind": "wan" },
+    { "prefix": "LAN", "count": 4, "kind": "rj45" }
+  ] },
+  { "kind": "switch", "vendor": "Generic", "model": "Switch 8 port", "ports": [
+    { "prefix": "", "count": 8, "kind": "rj45" }
+  ] },
+  { "kind": "switch", "vendor": "Generic", "model": "Switch 24 port + 4 SFP", "ports": [
+    { "prefix": "", "count": 24, "kind": "rj45" },
+    { "prefix": "SFP", "count": 4, "kind": "sfp", "start": 25 }
+  ] },
+  { "kind": "switch", "vendor": "Generic", "model": "Switch 48 port + 4 SFP+", "ports": [
+    { "prefix": "", "count": 48, "kind": "rj45" },
+    { "prefix": "SFP", "count": 4, "kind": "sfp+", "start": 49 }
+  ] },
+  { "kind": "switch", "vendor": "Ruijie", "model": "RG-NBS3200-24SFP/8GT4XS", "ports": [
+    { "prefix": "SFP", "count": 24, "kind": "sfp" },
+    { "prefix": "", "count": 8, "kind": "rj45", "start": 1 },
+    { "prefix": "SFP", "count": 4, "kind": "sfp+", "start": 25 }
+  ] },
+  { "kind": "switch", "vendor": "Ruijie", "model": "RG-NBS3100-24GT4SFP-P", "ports": [
+    { "prefix": "", "count": 24, "kind": "rj45" },
+    { "prefix": "SFP", "count": 4, "kind": "sfp", "start": 25 }
+  ] },
+  { "kind": "switch", "vendor": "Ruijie", "model": "RG-ES226GC-P", "ports": [
+    { "prefix": "", "count": 24, "kind": "rj45" },
+    { "prefix": "SFP", "count": 2, "kind": "sfp", "start": 25 }
+  ] },
+  { "kind": "switch", "vendor": "Ruijie", "model": "RG-ES218GC-P", "ports": [
+    { "prefix": "", "count": 16, "kind": "rj45" },
+    { "prefix": "SFP", "count": 2, "kind": "sfp", "start": 17 }
+  ] },
+  { "kind": "switch", "vendor": "Ruijie", "model": "RG-ES220GS-P", "ports": [
+    { "prefix": "", "count": 18, "kind": "rj45" },
+    { "prefix": "SFP", "count": 2, "kind": "sfp", "start": 19 }
+  ] },
+  { "kind": "ap", "vendor": "Generic", "model": "Wi-Fi AP", "ports": [
+    { "prefix": "ETH", "count": 1, "kind": "rj45" }
+  ] },
+  { "kind": "camera", "vendor": "Generic", "model": "IP Camera", "ports": [
+    { "prefix": "ETH", "count": 1, "kind": "rj45" }
+  ] },
+  { "kind": "phone", "vendor": "Generic", "model": "IP Phone", "ports": [
+    { "prefix": "LAN", "count": 1, "kind": "rj45" },
+    { "prefix": "PC", "count": 1, "kind": "rj45" }
+  ] }
+]

@@ -10,28 +10,88 @@
     "locked": "Hesap kilitlendi. Tekrar deneyebileceğiniz saat: {{time}}",
     "network": "Sunucuya ulaşılamadı."
   },
-  "menu": {
-    "title": "Cihazlar",
+  "project": {
+    "defaultName": "İlk proje",
+    "name": "Proje adı",
+    "loadError": "Proje yüklenemedi. Sunucunun çalıştığını kontrol edip sayfayı yenileyin.",
+    "empty": "Başlamak için soldaki katalogdan bir cihazı tuvale sürükleyin."
+  },
+  "save": {
+    "saved": "Kaydedildi",
+    "dirty": "Kaydedilmedi",
+    "saving": "Kaydediliyor…",
+    "error": "Kaydedilemedi"
+  },
+  "kind": {
     "firewall": "Firewall",
     "router": "Router",
+    "modem": "Modem",
     "switch": "Switch",
-    "ap": "Wi-Fi erişim noktası",
+    "ap": "Wi-Fi AP",
     "camera": "Kamera",
-    "phone": "IP telefon",
-    "vlans": "VLAN'lar",
-    "soon": "Yakında"
+    "phone": "IP telefon"
+  },
+  "catalog": {
+    "title": "Cihaz kataloğu",
+    "search": "Marka veya model ara",
+    "hint": "Tuvale sürükleyin ya da tıklayın.",
+    "none": "Eşleşen model yok.",
+    "ports": "{{count}} port"
   },
   "panel": {
     "title": "Özellikler",
-    "empty": "Özelliklerini görmek için tuvalden bir öğe seçin.",
-    "workflow": "İş akışı",
-    "name": "Ad"
+    "empty": "Özelliklerini görmek için tuvalden bir cihaz, port veya hat seçin."
+  },
+  "device": {
+    "title": "Cihaz",
+    "name": "Ad",
+    "ip": "Yönetim IP'si",
+    "note": "Not",
+    "notePlaceholder": "Hat, sağlayıcı, hız, yapılacak iş…",
+    "portHint": "Ayarlamak için porta tıklayın; Shift ile birden fazla port seçin.",
+    "selectAll": "Tüm portları seç",
+    "delete": "Cihazı sil"
+  },
+  "port": {
+    "title": "Port",
+    "titleMany": "{{count}} port seçili",
+    "name": "Port adı",
+    "mode": "Mod",
+    "unset": "Boş",
+    "access": "Access",
+    "trunk": "Trunk",
+    "vlan": "VLAN",
+    "vlans": "Taşınan VLAN'lar",
+    "note": "Not",
+    "needVlan": "Önce aşağıdan bir VLAN tanımlayın."
+  },
+  "link": {
+    "title": "Hat",
+    "type": "Hat tipi",
+    "primary": "Ana hat",
+    "secondary": "İkincil hat",
+    "reserve": "Rezerve",
+    "wan": "WAN",
+    "label": "Etiket",
+    "labelPlaceholder": "Boş bırakılırsa port adları yazılır",
+    "delete": "Hattı sil",
+    "legend": "Hatlar"
+  },
+  "vlan": {
+    "title": "VLAN'lar",
+    "id": "No",
+    "name": "Ad",
+    "subnet": "Ağ (ör. 192.168.2.0/24)",
+    "color": "Renk",
+    "add": "VLAN ekle",
+    "delete": "{{id}} numaralı VLAN'ı sil",
+    "none": "Henüz VLAN yok."
   },
   "actions": {
     "logout": "Çıkış",
     "theme": "Temayı değiştir",
     "language": "Dili değiştir",
-    "toggleMenu": "Menüyü aç/kapat",
+    "toggleMenu": "Kataloğu aç/kapat",
     "togglePanel": "Özellik panelini aç/kapat"
   }
 }

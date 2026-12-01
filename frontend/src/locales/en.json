@@ -10,28 +10,88 @@
     "locked": "Account locked. You can try again at {{time}}",
     "network": "Could not reach the server."
   },
-  "menu": {
-    "title": "Devices",
+  "project": {
+    "defaultName": "First project",
+    "name": "Project name",
+    "loadError": "Could not load the project. Check that the server is running and reload the page.",
+    "empty": "Drag a device from the catalog on the left onto the canvas to get started."
+  },
+  "save": {
+    "saved": "Saved",
+    "dirty": "Unsaved",
+    "saving": "Saving…",
+    "error": "Could not save"
+  },
+  "kind": {
     "firewall": "Firewall",
     "router": "Router",
+    "modem": "Modem",
     "switch": "Switch",
-    "ap": "Wi-Fi access point",
+    "ap": "Wi-Fi AP",
     "camera": "Camera",
-    "phone": "IP phone",
-    "vlans": "VLANs",
-    "soon": "Coming soon"
+    "phone": "IP phone"
+  },
+  "catalog": {
+    "title": "Device catalog",
+    "search": "Search vendor or model",
+    "hint": "Drag onto the canvas, or click.",
+    "none": "No matching models.",
+    "ports": "{{count}} ports"
   },
   "panel": {
     "title": "Properties",
-    "empty": "Select an item on the canvas to see its properties.",
-    "workflow": "Workflow",
-    "name": "Name"
+    "empty": "Select a device, port or link on the canvas to see its properties."
+  },
+  "device": {
+    "title": "Device",
+    "name": "Name",
+    "ip": "Management IP",
+    "note": "Note",
+    "notePlaceholder": "Line, provider, speed, work to do…",
+    "portHint": "Click a port to configure it; hold Shift to select several.",
+    "selectAll": "Select all ports",
+    "delete": "Delete device"
+  },
+  "port": {
+    "title": "Port",
+    "titleMany": "{{count}} ports selected",
+    "name": "Port name",
+    "mode": "Mode",
+    "unset": "Empty",
+    "access": "Access",
+    "trunk": "Trunk",
+    "vlan": "VLAN",
+    "vlans": "Carried VLANs",
+    "note": "Note",
+    "needVlan": "Define a VLAN below first."
+  },
+  "link": {
+    "title": "Link",
+    "type": "Link type",
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "reserve": "Reserve",
+    "wan": "WAN",
+    "label": "Label",
+    "labelPlaceholder": "Leave empty to show port names",
+    "delete": "Delete link",
+    "legend": "Links"
+  },
+  "vlan": {
+    "title": "VLANs",
+    "id": "ID",
+    "name": "Name",
+    "subnet": "Network (e.g. 192.168.2.0/24)",
+    "color": "Color",
+    "add": "Add VLAN",
+    "delete": "Delete VLAN {{id}}",
+    "none": "No VLANs yet."
   },
   "actions": {
     "logout": "Sign out",
     "theme": "Toggle theme",
     "language": "Change language",
-    "toggleMenu": "Toggle menu",
+    "toggleMenu": "Toggle catalog",
     "togglePanel": "Toggle properties panel"
   }
 }

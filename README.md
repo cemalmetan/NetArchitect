@@ -7,9 +7,9 @@ geçtiğini görün.
 *Open-source web app for designing network topologies with drag and drop: add switches, routers,
 firewalls and end devices, connect ports, and see which VLANs travel over each link.*
 
-> Durum: kurulum iskeleti. Giriş (JWT + 3 hatalı girişte 3 saat kilit), tema, dil ve boş tuval
-> çalışıyor; cihaz kataloğu, port/VLAN düzenleme ve dışa aktarma henüz yok. Ayrıntılar için
-> [PROJE.md](PROJE.md).
+> Durum: erken geliştirme. Giriş (JWT + 3 hatalı girişte 3 saat kilit), katalogdan cihaz ekleme,
+> porttan porta hat çekme, VLAN tanımlama ve portlara atama, otomatik kayıt çalışıyor. Lokasyon
+> bölgeleri, dışa aktarma ve çoklu proje henüz yok. Ayrıntılar için [PROJE.md](PROJE.md).
 
 ## Yapı
 
