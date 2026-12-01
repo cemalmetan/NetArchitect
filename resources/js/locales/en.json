@@ -71,9 +71,15 @@
     "model": "Model",
     "serial": "Serial no.",
     "vlan": "VLAN",
-    "ports": "Ports: {{lan}} LAN, {{wan}} WAN",
-    "addLan": "LAN port",
-    "addWan": "WAN port"
+    "ports": "Ports: {{lan}} LAN, {{wan}} WAN, {{sfp}} SFP",
+    "addLan": "LAN",
+    "addWan": "WAN",
+    "addSfp": "SFP",
+    "username": "Username",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "credentialsHint": "A note for the management login of the device. Stored encrypted in the database; anyone who can open the project can see it."
   },
   "port": {
     "title": "Port",
@@ -89,7 +95,10 @@
     "needVlan": "Define a VLAN below first.",
     "delete_other": "Delete {{count}} ports",
     "deleteHint": "Ports with a cable or device attached are not deleted.",
-    "delete_one": "Delete port"
+    "delete_one": "Delete port",
+    "speed": "Speed",
+    "goesTo": "Goes to",
+    "notConnected": "Not connected"
   },
   "link": {
     "title": "Link",
@@ -145,7 +154,8 @@
     "wifi": "WiFi",
     "other": "Other",
     "switch": "Switch",
-    "firewall": "Firewall / Router"
+    "firewall": "Firewall",
+    "router": "Router"
   },
   "location": {
     "title": "Location",
@@ -170,7 +180,7 @@
     "add": "Add device",
     "empty": "No devices in this location yet.",
     "hintItem": "Added to the list and assigned to a switch port. Adding several numbers the name (KAM-01, KAM-02…).",
-    "hintNode": "Added as a box with ports on the canvas; draw a link port to port to show which port it leaves from.",
+    "hintNode": "Added as a box with ports on the canvas. To show where it goes, draw a link port to port, or select the port and pick from \"Goes to\".",
     "auto": "Assign {{count}} devices to ports",
     "autoPlan": "Switches to add: {{sizes}} ports (the last port is reserved for uplink).",
     "autoFits": "Free ports on existing switches are enough; no switch will be added.",
@@ -181,8 +191,14 @@
     "delete": "Delete device",
     "ip": "IP address",
     "asBox": "Add as a box with ports",
-    "lanPorts": "LAN ports",
-    "wanPorts": "WAN ports"
+    "lanPorts": "LAN",
+    "wanPorts": "WAN",
+    "section": "Device type",
+    "devices": "Devices",
+    "clients": "Client devices",
+    "modelPlaceholder": "Model (e.g. RG-NBS3200-24SFP)",
+    "sfpPorts": "SFP",
+    "sfpSpeed": "SFP speed"
   },
   "images": {
     "title": "Images",

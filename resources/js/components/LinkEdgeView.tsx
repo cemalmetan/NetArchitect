@@ -19,7 +19,11 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   )
 
   const style = LINK_STYLES[data?.linkType ?? 'primary']
-  const title = data?.label || `${from?.name ?? '?'} → ${to?.name ?? '?'}`
+  // Hız: iki uçta da yazıyorsa düşük olan geçerlidir; yalnızca birinde yazıyorsa o gösterilir.
+  const speeds = [from?.speed, to?.speed].filter(Boolean) as string[]
+  const speed = speeds.sort((x, y) => parseInt(x) - parseInt(y))[0]
+  const title =
+    (data?.label || (from?.name ?? '?') + ' → ' + (to?.name ?? '?')) + (speed ? ' · ' + speed : '')
   const a = describePort(from)
   const b = describePort(to)
   // İki ucun VLAN ayarı farklıysa hat çalışmaz ya da VLAN sızdırır; görünür şekilde uyar.

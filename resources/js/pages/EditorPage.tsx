@@ -206,7 +206,7 @@ export function EditorPage() {
       y: node.position.y + (node.measured?.height ?? 0) / 2,
     }
     const target = locationAt(locations, center)
-    if (target) store.reparent(node.id, target.id)
+    if (target) store.reparent(node.id, target.id, true)
   }
 
   // Masaüstünde paneller sabit; mobilde düğmeyle açılan çekmece.

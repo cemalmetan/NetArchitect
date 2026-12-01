@@ -51,6 +51,20 @@ class ProjectApiTest extends TestCase
         $this->getJson('/api/projects')->assertOk()->assertJsonCount(1);
     }
 
+    public function test_project_data_is_encrypted_at_rest(): void
+    {
+        $user = User::factory()->create();
+        $data = self::DATA;
+        $data['nodes'][0]['data']['password'] = 'cok-gizli-parola';
+        $project = $user->projects()->create(['name' => 'Otel', 'data' => $data]);
+
+        $raw = \Illuminate\Support\Facades\DB::table('projects')->where('id', $project->id)->value('data');
+
+        $this->assertStringNotContainsString('cok-gizli-parola', $raw);
+        $this->assertStringNotContainsString('CORE', $raw);
+        $this->assertSame('cok-gizli-parola', $project->fresh()->data['nodes'][0]['data']['password']);
+    }
+
     public function test_data_must_contain_all_three_lists(): void
     {
         $this->actingAs(User::factory()->create(), 'api');

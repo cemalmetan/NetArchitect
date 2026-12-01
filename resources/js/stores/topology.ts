@@ -23,6 +23,8 @@ import type {
   LocationData,
   LocationNode,
   Port,
+  PortCounts,
+  PortSpeed,
   ProjectDoc,
   Rule,
   Task,
@@ -69,8 +71,11 @@ interface TopologyState {
   connect: (connection: Connection) => void
   addDevice: (model: DeviceModel, position: XYPosition, locationId?: string | null) => void
   updateDevice: (nodeId: string, patch: Partial<DeviceData>) => void
-  /** Cihazı bir lokasyona taşır ya da (null) lokasyondan çıkarır; ekrandaki yeri değişmez. */
-  reparent: (nodeId: string, locationId: string | null) => void
+  /**
+   * Cihazı bir lokasyona taşır ya da (null) lokasyondan çıkarır. `keepPosition` doğruysa
+   * ekrandaki yeri korunur (sürükleyip bırakma); değilse hedef çerçevenin içine yerleştirilir.
+   */
+  reparent: (nodeId: string, locationId: string | null, keepPosition?: boolean) => void
   updatePorts: (nodeId: string, portIds: string[], patch: Partial<Port>) => void
   updateEdge: (edgeId: string, patch: Partial<LinkData>) => void
   removeSelected: () => void
@@ -91,10 +96,19 @@ interface TopologyState {
     group: ItemGroup,
     name: string,
     count: number,
-    ports?: { lan: number; wan: number } | null,
+    ports?: (PortCounts & { model?: string }) | null,
   ) => void
-  /** Cihaza sonradan LAN ya da WAN portu ekler. */
-  addPort: (nodeId: string, kind: 'rj45' | 'wan') => void
+  /** Cihaza sonradan LAN, WAN ya da (hızıyla birlikte) SFP portu ekler. */
+  addPort: (nodeId: string, kind: 'rj45' | 'wan' | 'sfp', speed?: PortSpeed) => void
+  /**
+   * Portun karşı ucunu seçer (sürükleyerek hat çekmenin liste karşılığı). Porttaki mevcut hat
+   * kaldırılır; `target` null ise yalnızca kaldırılır.
+   */
+  connectPorts: (
+    nodeId: string,
+    portId: string,
+    target: { nodeId: string; portId: string } | null,
+  ) => void
   /** Kablo ya da cihaz takılı olmayan portları siler; takılı olanlar yerinde kalır. */
   removePorts: (nodeId: string, portIds: string[]) => void
 
@@ -219,7 +233,16 @@ function makeDevice(
     type: 'device',
     position,
     ...(locationId ? { parentId: locationId, expandParent: true } : {}),
-    data: { ip: '', vlan: null, serial: '', note: '', images: [], ...data },
+    data: {
+      ip: '',
+      vlan: null,
+      serial: '',
+      username: '',
+      password: '',
+      note: '',
+      images: [],
+      ...data,
+    },
   }
 }
 
@@ -247,6 +270,8 @@ function normalize(doc: ProjectDoc) {
         ...n.data,
         vlan: (n.data.vlan as number | null | undefined) ?? null,
         serial: (n.data.serial as string | undefined) ?? '',
+        username: (n.data.username as string | undefined) ?? '',
+        password: (n.data.password as string | undefined) ?? '',
         images: (n.data.images as string[] | undefined) ?? [],
       },
     }
@@ -376,6 +401,9 @@ export const useTopology = create<TopologyState>((set, get) => ({
 
       const selectedNode = nodes.find((n) => n.selected)
       const selectedLocation = locations.find((n) => n.selected)
+      const picked = selectedLocation?.id ?? selectedNode?.parentId
+      const previouslyPicked =
+        state.locations.find((n) => n.selected)?.id ?? state.nodes.find((n) => n.selected)?.parentId
 
       // Port seçimi yalnızca sahibi olan düğüm seçiliyken geçerlidir.
       const ports = state.selectedPorts
@@ -395,8 +423,10 @@ export const useTopology = create<TopologyState>((set, get) => ({
           : state.items,
         selectedPorts: keepPorts ? ports : null,
         selectedItemId: selectedNode || selectedLocation ? null : state.selectedItemId,
+        // Sol paneldeki açık lokasyon yalnızca tuvaldeki seçim değiştiğinde onu izler; aksi hâlde
+        // ölçüm gibi her değişiklik, kullanıcının listeden açtığı lokasyonu geri çevirirdi.
         activeLocationId:
-          selectedLocation?.id ?? selectedNode?.parentId ?? state.activeLocationId,
+          picked !== previouslyPicked && picked !== undefined ? picked : state.activeLocationId,
       }
     }),
 
@@ -454,7 +484,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
       nodes: state.nodes.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...patch } } : n)),
     })),
 
-  reparent: (nodeId, locationId) =>
+  reparent: (nodeId, locationId, keepPosition = false) =>
     set((state) => {
       const node = state.nodes.find((n) => n.id === nodeId)
       if (!node || (node.parentId ?? null) === locationId) return state
@@ -465,14 +495,26 @@ export const useTopology = create<TopologyState>((set, get) => ({
         y: node.position.y + (from?.position.y ?? 0),
       }
       const { parentId: _parent, expandParent: _expand, ...rest } = node
-      const moved: DeviceNode = to
-        ? {
-            ...rest,
-            parentId: to.id,
-            expandParent: true,
-            position: { x: absolute.x - to.position.x, y: absolute.y - to.position.y },
-          }
-        : { ...rest, position: absolute }
+      let moved: DeviceNode
+      if (to) {
+        moved = {
+          ...rest,
+          parentId: to.id,
+          expandParent: true,
+          // Sürükleyerek bırakıldıysa bırakıldığı yerde kalır; listeden seçildiyse çerçevenin
+          // içindeki sıradaki boş yere taşınır.
+          position: keepPosition
+            ? { x: absolute.x - to.position.x, y: absolute.y - to.position.y }
+            : nextSlot(state.nodes, to.id),
+        }
+      } else {
+        // Lokasyondan çıkarılan cihaz eski çerçevenin sağına konur; içinde kalmış gibi görünmesin.
+        const width = from ? (from.width ?? from.measured?.width ?? LOCATION_SIZE.width) : 0
+        moved = {
+          ...rest,
+          position: from ? { x: from.position.x + width + 40, y: absolute.y } : absolute,
+        }
+      }
       return { nodes: state.nodes.map((n) => (n.id === nodeId ? moved : n)) }
     }),
 
@@ -491,31 +533,69 @@ export const useTopology = create<TopologyState>((set, get) => ({
       ),
     })),
 
-  addPort: (nodeId, kind) =>
+  addPort: (nodeId, kind, speed) =>
     set((state) => ({
       nodes: state.nodes.map((n) => {
         if (n.id !== nodeId) return n
-        const prefix = kind === 'wan' ? 'WAN' : n.data.kind === 'switch' ? '' : 'LAN'
+        const prefix =
+          kind === 'wan' ? 'WAN' : kind === 'sfp' ? 'SFP' : n.data.kind === 'switch' ? '' : 'LAN'
+        const isSfp = (p: Port) => p.kind === 'sfp' || p.kind === 'sfp+'
+        const sameKind = (p: Port) => (kind === 'sfp' ? isSfp(p) : p.kind === kind)
         const taken = new Set(n.data.ports.map((p) => p.name))
-        let number = n.data.ports.filter((p) => p.kind === kind).length + 1
+        let number = n.data.ports.filter(sameKind).length + 1
         while (taken.has(`${prefix}${number}`)) number++
         const port: Port = {
           id: `p${newId()}`,
           name: `${prefix}${number}`,
           kind,
+          ...(kind === 'sfp' && speed ? { speed } : {}),
           mode: 'unset',
           vlans: [],
           note: '',
         }
-        // WAN portları başta durur; LAN portu sona eklenir.
-        const wanCount = n.data.ports.filter((p) => p.kind === 'wan').length
+        // Sıra: WAN'lar başta, LAN'lar ortada, SFP'ler sonda.
+        const wans = n.data.ports.filter((p) => p.kind === 'wan')
+        const sfps = n.data.ports.filter(isSfp)
+        const lans = n.data.ports.filter((p) => p.kind !== 'wan' && !isSfp(p))
         const ports =
           kind === 'wan'
-            ? [...n.data.ports.slice(0, wanCount), port, ...n.data.ports.slice(wanCount)]
-            : [...n.data.ports, port]
+            ? [...wans, port, ...lans, ...sfps]
+            : kind === 'sfp'
+              ? [...wans, ...lans, ...sfps, port]
+              : [...wans, ...lans, port, ...sfps]
         return { ...n, data: { ...n.data, ports } }
       }),
     })),
+
+  connectPorts: (nodeId, portId, target) =>
+    set((state) => {
+      const touches = (e: LinkEdge) =>
+        (e.source === nodeId && e.sourceHandle === portId) ||
+        (e.target === nodeId && e.targetHandle === portId)
+      const edges = state.edges.filter((e) => !touches(e))
+      if (!target) return { edges }
+      // Hedef port başka bir kablo ya da cihaz tarafından kullanılıyorsa bağlanmaz.
+      const busy = usedPorts({ edges, items: state.items })
+      if (
+        target.nodeId === nodeId ||
+        busy.has(portKey(target.nodeId, target.portId)) ||
+        busy.has(portKey(nodeId, portId))
+      ) {
+        return state
+      }
+      const previous = state.edges.find(touches)
+      const edge: LinkEdge = {
+        id: `e${newId()}`,
+        type: 'link',
+        source: nodeId,
+        target: target.nodeId,
+        sourceHandle: portId,
+        targetHandle: target.portId,
+        // Hedef değiştirilirken hat tipi ve etiketi korunur.
+        data: previous?.data ?? { linkType: 'primary', label: '' },
+      }
+      return { edges: [...edges, edge] }
+    }),
 
   removePorts: (nodeId, portIds) =>
     set((state) => {
@@ -646,7 +726,20 @@ export const useTopology = create<TopologyState>((set, get) => ({
       }
     }),
 
-  setActiveLocation: (activeLocationId) => set({ activeLocationId }),
+  // Listeden açılan lokasyon tuvalde de seçilir; böylece sağ panel aynı lokasyonu gösterir.
+  setActiveLocation: (activeLocationId) =>
+    set((state) =>
+      activeLocationId === null
+        ? { activeLocationId }
+        : {
+            activeLocationId,
+            selectedItemId: null,
+            selectedPorts: null,
+            locations: state.locations.map((l) => ({ ...l, selected: l.id === activeLocationId })),
+            nodes: state.nodes.map((n) => (n.selected ? { ...n, selected: false } : n)),
+            edges: state.edges.map((e) => (e.selected ? { ...e, selected: false } : e)),
+          },
+    ),
 
   addInventory: (locationId, group, name, count, ports = null) =>
     set((state) => {
@@ -664,8 +757,10 @@ export const useTopology = create<TopologyState>((set, get) => ({
       // Port sayısı verildiyse (ya da grup her zaman kutuysa) tuvalde portlu kutu olur.
       const boxPorts = ports ?? (isNodeGroup(group) ? DEFAULT_PORTS[group] : null)
       if (boxPorts) {
-        const lan = Math.max(0, Math.min(96, Math.floor(boxPorts.lan) || 0))
-        const wan = Math.max(0, Math.min(16, Math.floor(boxPorts.wan) || 0))
+        const clamp = (value: number, max: number) => Math.max(0, Math.min(max, Math.floor(value) || 0))
+        const lan = clamp(boxPorts.lan, 96)
+        const wan = clamp(boxPorts.wan, 16)
+        const sfp = clamp(boxPorts.sfp, 48)
         const kind = groupKind(group)
         const created = names.map((deviceName, i) =>
           makeDevice(
@@ -673,9 +768,14 @@ export const useTopology = create<TopologyState>((set, get) => ({
               kind,
               name: deviceName,
               vendor: '',
-              model: '',
-              // Portsuz kutuya hat çekilemez; en az bir LAN portu olsun.
-              ports: buildPorts(kind, lan + wan === 0 ? 1 : lan, wan),
+              model: ports?.model?.trim() ?? '',
+              ports: buildPorts(kind, {
+                // Portsuz kutuya hat çekilemez; en az bir LAN portu olsun.
+                lan: lan + wan + sfp === 0 ? 1 : lan,
+                wan,
+                sfp,
+                speed: boxPorts.speed,
+              }),
             },
             nextSlot(state.nodes, locationId, i),
             locationId,

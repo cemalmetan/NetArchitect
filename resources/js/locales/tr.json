@@ -71,9 +71,15 @@
     "model": "Model",
     "serial": "Seri no",
     "vlan": "VLAN",
-    "ports": "Portlar: {{lan}} LAN, {{wan}} WAN",
-    "addLan": "LAN port",
-    "addWan": "WAN port"
+    "ports": "Portlar: {{lan}} LAN, {{wan}} WAN, {{sfp}} SFP",
+    "addLan": "LAN",
+    "addWan": "WAN",
+    "addSfp": "SFP",
+    "username": "Kullanıcı adı",
+    "password": "Şifre",
+    "showPassword": "Şifreyi göster",
+    "hidePassword": "Şifreyi gizle",
+    "credentialsHint": "Cihazın yönetim girişi için not. Veritabanında şifreli saklanır; projeyi açabilen herkes görebilir."
   },
   "port": {
     "title": "Port",
@@ -89,7 +95,10 @@
     "needVlan": "Önce aşağıdan bir VLAN tanımlayın.",
     "delete_other": "{{count}} portu sil",
     "deleteHint": "Kablo ya da cihaz takılı portlar silinmez.",
-    "delete_one": "Portu sil"
+    "delete_one": "Portu sil",
+    "speed": "Hız",
+    "goesTo": "Nereye gidiyor",
+    "notConnected": "Bağlı değil"
   },
   "link": {
     "title": "Hat",
@@ -145,7 +154,8 @@
     "wifi": "WiFi",
     "other": "Diğer",
     "switch": "Switch",
-    "firewall": "Firewall / Router"
+    "firewall": "Firewall",
+    "router": "Router"
   },
   "location": {
     "title": "Lokasyon",
@@ -170,7 +180,7 @@
     "add": "Cihaz ekle",
     "empty": "Bu lokasyonda henüz cihaz yok.",
     "hintItem": "Listeye eklenir ve bir switch portuna atanır. Birden fazla eklerseniz ad numaralanır (KAM-01, KAM-02…).",
-    "hintNode": "Tuvalde portlu kutu olarak eklenir; hangi porttan çıktığını göstermek için porttan porta hat çekin.",
+    "hintNode": "Tuvalde portlu kutu olarak eklenir. Nereye gittiğini göstermek için porttan porta hat çekin ya da portu seçip \"Nereye gidiyor\" listesinden seçin.",
     "auto": "{{count}} cihazı portlara ata",
     "autoPlan": "Eklenecek switch: {{sizes}} port (son port uplink için ayrılır).",
     "autoFits": "Mevcut switch'lerdeki boş portlar yetiyor; yeni switch eklenmeyecek.",
@@ -181,8 +191,14 @@
     "delete": "Cihazı sil",
     "ip": "IP adresi",
     "asBox": "Portlarıyla kutu olarak ekle",
-    "lanPorts": "LAN port sayısı",
-    "wanPorts": "WAN port sayısı"
+    "lanPorts": "LAN",
+    "wanPorts": "WAN",
+    "section": "Cihaz türü",
+    "devices": "Cihazlar",
+    "clients": "Client cihazları",
+    "modelPlaceholder": "Model (ör. RG-NBS3200-24SFP)",
+    "sfpPorts": "SFP",
+    "sfpSpeed": "SFP hızı"
   },
   "images": {
     "title": "Resimler",

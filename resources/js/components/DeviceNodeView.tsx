@@ -190,7 +190,14 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                   id={port.id}
                   type="source"
                   position={twoRows && index % 2 === 0 ? Position.Top : Position.Bottom}
-                  title={[port.name, item?.name, describePort(port), item?.description, port.note]
+                  title={[
+                    port.name,
+                    port.speed,
+                    item?.name,
+                    describePort(port),
+                    item?.description,
+                    port.note,
+                  ]
                     .filter(Boolean)
                     .join(' · ')}
                   aria-label={item ? `${port.name} · ${item.name}` : port.name}
@@ -201,7 +208,12 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                   }}
                 >
                   {/* pointer-events-none: tıklama ve hat çekme tutamacın kendisine gitsin. */}
-                  {labeled && <span className="pointer-events-none">{port.name}</span>}
+                  {labeled && (
+                    <span className="pointer-events-none">
+                      {port.name}
+                      {port.speed && <span className="opacity-70"> {port.speed}</span>}
+                    </span>
+                  )}
                 </Handle>
               )
             })}

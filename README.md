@@ -45,6 +45,10 @@ php artisan migrate --seed
 npm run build
 ```
 
+> **APP_KEY'i yedekleyin.** Proje verisi (cihazların kullanıcı adı / şifre notları dahil)
+> veritabanında `.env` içindeki `APP_KEY` ile şifreli saklanır. Bu anahtar kaybolur ya da
+> değişirse mevcut projeler okunamaz.
+
 `migrate --seed` yalnızca geliştirme içindir; `test@example.com` / `password` kullanıcısını ve
 cihaz kataloğunu ekler.
 

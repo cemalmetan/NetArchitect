@@ -2,22 +2,14 @@ import { ChevronDown, ChevronRight, Plus, Wand2 } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AddDevices } from '@/components/AddDevices'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { useTopology } from '@/stores/topology'
-import {
-  DEFAULT_PORTS,
-  GROUP_COLORS,
-  GROUP_PREFIX,
-  ITEM_GROUPS,
-  isNodeGroup,
-  planSwitches,
-} from '@/topology/types'
-import type { ItemGroup, LocationNode } from '@/topology/types'
+import { CLIENT_GROUPS, GROUP_COLORS, planSwitches } from '@/topology/types'
+import type { LocationNode } from '@/topology/types'
 
-const fieldClass =
-  'h-8 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 function AddLocation({ onAdd }: { onAdd: (name: string) => void }) {
   const { t } = useTranslation()
@@ -42,115 +34,6 @@ function AddLocation({ onAdd }: { onAdd: (name: string) => void }) {
       <Button type="submit" size="icon" aria-label={t('location.add')} title={t('location.add')}>
         <Plus />
       </Button>
-    </form>
-  )
-}
-
-function AddDevices({ locationId }: { locationId: string }) {
-  const { t } = useTranslation()
-  const addInventory = useTopology((s) => s.addInventory)
-  const [group, setGroup] = useState<ItemGroup>('camera')
-  const [name, setName] = useState('')
-  const [count, setCount] = useState('1')
-  // Server, santral gibi cihazlar isteğe bağlı olarak portlu kutu olur; modem, switch vb. her zaman.
-  const [asBox, setAsBox] = useState(false)
-  const [lan, setLan] = useState('1')
-  const [wan, setWan] = useState('0')
-
-  const forced = isNodeGroup(group)
-  const box = forced || asBox
-
-  function changeGroup(next: ItemGroup) {
-    setGroup(next)
-    setLan(String(DEFAULT_PORTS[next].lan))
-    setWan(String(DEFAULT_PORTS[next].wan))
-  }
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    addInventory(
-      locationId,
-      group,
-      name,
-      Number(count),
-      box ? { lan: Number(lan), wan: Number(wan) } : null,
-    )
-    setName('')
-    setCount('1')
-  }
-
-  return (
-    <form onSubmit={submit} className="space-y-1.5 rounded-md border p-2">
-      <select
-        value={group}
-        onChange={(e) => changeGroup(e.target.value as ItemGroup)}
-        aria-label={t('inventory.group')}
-        className={cn(fieldClass, 'w-full')}
-      >
-        {ITEM_GROUPS.map((g) => (
-          <option key={g} value={g}>
-            {t(`group.${g}`)}
-          </option>
-        ))}
-      </select>
-      <div className="flex gap-1.5">
-        <Input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={t('inventory.namePlaceholder', { prefix: GROUP_PREFIX[group] })}
-          aria-label={t('inventory.name')}
-          className="h-8 min-w-0 flex-1"
-        />
-        <Input
-          type="number"
-          min={1}
-          max={200}
-          value={count}
-          onChange={(e) => setCount(e.target.value)}
-          aria-label={t('inventory.count')}
-          title={t('inventory.count')}
-          className="h-8 w-16 font-mono"
-        />
-      </div>
-      {!forced && (
-        <label className="flex items-center gap-2 text-xs">
-          <input type="checkbox" checked={asBox} onChange={(e) => setAsBox(e.target.checked)} />
-          {t('inventory.asBox')}
-        </label>
-      )}
-      {box && (
-        <div className="grid grid-cols-2 gap-1.5">
-          <label className="space-y-0.5 text-[11px] text-muted-foreground">
-            <span>{t('inventory.lanPorts')}</span>
-            <Input
-              type="number"
-              min={0}
-              max={96}
-              value={lan}
-              onChange={(e) => setLan(e.target.value)}
-              className="h-8 font-mono"
-            />
-          </label>
-          <label className="space-y-0.5 text-[11px] text-muted-foreground">
-            <span>{t('inventory.wanPorts')}</span>
-            <Input
-              type="number"
-              min={0}
-              max={16}
-              value={wan}
-              onChange={(e) => setWan(e.target.value)}
-              className="h-8 font-mono"
-            />
-          </label>
-        </div>
-      )}
-      <Button type="submit" size="sm" variant="outline" className="w-full">
-        <Plus />
-        {t('inventory.add')}
-      </Button>
-      <p className="text-[11px] text-muted-foreground">
-        {t(box ? 'inventory.hintNode' : 'inventory.hintItem')}
-      </p>
     </form>
   )
 }
@@ -224,6 +107,11 @@ function LocationDevices({ location }: { location: LocationNode }) {
       )}
 
       {boxes.length > 0 && (
+        <h3 className="border-b pb-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+          {t('inventory.devices')} <span className="font-mono font-normal">{boxes.length}</span>
+        </h3>
+      )}
+      {boxes.length > 0 && (
         <ul className="space-y-0.5">
           {boxes.map((node) => (
             <li key={node.id}>
@@ -245,7 +133,12 @@ function LocationDevices({ location }: { location: LocationNode }) {
         </ul>
       )}
 
-      {ITEM_GROUPS.map((group) => {
+      {items.length > 0 && (
+        <h3 className="border-b pb-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+          {t('inventory.clients')} <span className="font-mono font-normal">{items.length}</span>
+        </h3>
+      )}
+      {CLIENT_GROUPS.map((group) => {
         const rows = items.filter((i) => i.group === group)
         if (rows.length === 0) return null
         return (

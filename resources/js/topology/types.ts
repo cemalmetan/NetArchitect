@@ -23,10 +23,16 @@ export type DeviceKind = (typeof DEVICE_KINDS)[number]
 export type PortKind = 'rj45' | 'sfp' | 'sfp+' | 'wan'
 export type PortMode = 'unset' | 'access' | 'trunk'
 
+/** Port hızı; boş metin "belirtilmedi" demektir. */
+export const PORT_SPEEDS = ['1G', '10G', '40G'] as const
+export type PortSpeed = (typeof PORT_SPEEDS)[number] | ''
+
 export interface Port {
   id: string
   name: string
   kind: PortKind
+  /** Özellikle SFP portları için: 1G / 10G / 40G. Eski kayıtlarda bulunmayabilir. */
+  speed?: PortSpeed
   mode: PortMode
   /** access: tek VLAN; trunk: taşınan VLAN listesi */
   vlans: number[]
@@ -51,6 +57,9 @@ export type DeviceData = {
   /** Yönetim VLAN'ı (switch) ya da cihazın bulunduğu VLAN. */
   vlan: number | null
   serial: string
+  /** Cihazın yönetim arayüzü giriş bilgileri (not amaçlı). */
+  username: string
+  password: string
   note: string
   images: string[]
   ports: Port[]
@@ -73,15 +82,16 @@ export type CanvasNode = DeviceNode | LocationNode
 // ---- Envanter: lokasyondaki uç cihazlar -------------------------------------
 
 /**
- * Lokasyona eklenebilen cihaz grupları. Modem, fiber WAN, firewall ve switch her zaman tuvalde
- * portlu kutu olur. Diğerleri isteğe bağlı: portlu kutu olarak ya da bir switch portuna atanan
- * liste kaydı olarak eklenir.
+ * Ağ cihazları: her zaman tuvalde portlu kutu olur (dolaptaki router, modem, firewall, switch
+ * ve dışarıdan gelen fiber WAN hattı).
  */
-export const ITEM_GROUPS = [
-  'modem',
-  'wan',
-  'firewall',
-  'switch',
+export const DEVICE_GROUPS = ['router', 'modem', 'firewall', 'switch', 'wan'] as const
+
+/**
+ * Client cihazları: varsayılan olarak bir switch portuna atanan liste kaydıdır; istenirse
+ * portlu kutu olarak da eklenebilir (server, santral gibi).
+ */
+export const CLIENT_GROUPS = [
   'nvr',
   'pbx',
   'server',
@@ -92,12 +102,13 @@ export const ITEM_GROUPS = [
   'wifi',
   'other',
 ] as const
+
+export const ITEM_GROUPS = [...DEVICE_GROUPS, ...CLIENT_GROUPS] as const
 export type ItemGroup = (typeof ITEM_GROUPS)[number]
 
 /** Her zaman tuvalde portlu kutu olarak oluşturulan gruplar. */
-export const NODE_GROUPS = ['modem', 'wan', 'firewall', 'switch'] as const satisfies readonly ItemGroup[]
-export function isNodeGroup(group: ItemGroup): group is (typeof NODE_GROUPS)[number] {
-  return (NODE_GROUPS as readonly ItemGroup[]).includes(group)
+export function isNodeGroup(group: ItemGroup): group is (typeof DEVICE_GROUPS)[number] {
+  return (DEVICE_GROUPS as readonly ItemGroup[]).includes(group)
 }
 
 /** Grubun tuvaldeki kutu türü. */
@@ -105,37 +116,53 @@ export function groupKind(group: ItemGroup): DeviceKind {
   return group === 'wifi' ? 'ap' : group
 }
 
-/** Kutu olarak eklerken önerilen LAN / WAN port sayıları. */
-export const DEFAULT_PORTS: Record<ItemGroup, { lan: number; wan: number }> = {
-  modem: { lan: 4, wan: 1 },
-  wan: { lan: 0, wan: 1 },
-  firewall: { lan: 4, wan: 2 },
-  switch: { lan: 24, wan: 0 },
-  nvr: { lan: 1, wan: 0 },
-  pbx: { lan: 1, wan: 0 },
-  server: { lan: 2, wan: 0 },
-  camera: { lan: 1, wan: 0 },
-  pc: { lan: 1, wan: 0 },
-  phone: { lan: 1, wan: 0 },
-  iot: { lan: 1, wan: 0 },
-  wifi: { lan: 1, wan: 0 },
-  other: { lan: 1, wan: 0 },
+export interface PortCounts {
+  lan: number
+  wan: number
+  sfp: number
+  /** Eklenen SFP portlarının hızı. */
+  speed: PortSpeed
 }
 
-/** Kutu için port listesi: önce WAN'lar, sonra LAN'lar. Switch'te LAN portları yalnızca numaradır. */
-export function buildPorts(kind: DeviceKind, lan: number, wan: number): Port[] {
-  const make = (id: string, name: string, portKind: PortKind): Port => ({
+/** Kutu olarak eklerken önerilen port sayıları. */
+export const DEFAULT_PORTS: Record<ItemGroup, PortCounts> = {
+  router: { lan: 4, wan: 1, sfp: 0, speed: '1G' },
+  modem: { lan: 4, wan: 1, sfp: 0, speed: '1G' },
+  firewall: { lan: 4, wan: 2, sfp: 0, speed: '1G' },
+  switch: { lan: 24, wan: 0, sfp: 4, speed: '1G' },
+  wan: { lan: 0, wan: 1, sfp: 0, speed: '1G' },
+  nvr: { lan: 1, wan: 0, sfp: 0, speed: '1G' },
+  pbx: { lan: 1, wan: 0, sfp: 0, speed: '1G' },
+  server: { lan: 2, wan: 0, sfp: 0, speed: '10G' },
+  camera: { lan: 1, wan: 0, sfp: 0, speed: '1G' },
+  pc: { lan: 1, wan: 0, sfp: 0, speed: '1G' },
+  phone: { lan: 1, wan: 0, sfp: 0, speed: '1G' },
+  iot: { lan: 1, wan: 0, sfp: 0, speed: '1G' },
+  wifi: { lan: 1, wan: 0, sfp: 0, speed: '1G' },
+  other: { lan: 1, wan: 0, sfp: 0, speed: '1G' },
+}
+
+/**
+ * Kutu için port listesi: önce WAN'lar, sonra LAN'lar, en sonda SFP'ler.
+ * Switch'te LAN portları yalnızca numaradır.
+ */
+export function buildPorts(kind: DeviceKind, counts: PortCounts): Port[] {
+  const make = (id: string, name: string, portKind: PortKind, speed?: PortSpeed): Port => ({
     id,
     name,
     kind: portKind,
+    ...(speed ? { speed } : {}),
     mode: 'unset',
     vlans: [],
     note: '',
   })
   const lanPrefix = kind === 'switch' ? '' : 'LAN'
   return [
-    ...Array.from({ length: wan }, (_, i) => make(`w${i}`, `WAN${i + 1}`, 'wan')),
-    ...Array.from({ length: lan }, (_, i) => make(`p${i}`, `${lanPrefix}${i + 1}`, 'rj45')),
+    ...Array.from({ length: counts.wan }, (_, i) => make(`w${i}`, `WAN${i + 1}`, 'wan')),
+    ...Array.from({ length: counts.lan }, (_, i) => make(`p${i}`, `${lanPrefix}${i + 1}`, 'rj45')),
+    ...Array.from({ length: counts.sfp }, (_, i) =>
+      make(`s${i}`, `SFP${i + 1}`, 'sfp', counts.speed),
+    ),
   ]
 }
 
@@ -156,6 +183,7 @@ export interface InventoryItem {
 }
 
 export const GROUP_COLORS: Record<ItemGroup, string> = {
+  router: '#b45309',
   modem: '#9a3412',
   wan: '#b45309',
   firewall: '#b91c1c',
@@ -173,6 +201,7 @@ export const GROUP_COLORS: Record<ItemGroup, string> = {
 
 /** Ad verilmeden ya da çoklu eklemede kullanılan önekler: KAM-01, PC-02… */
 export const GROUP_PREFIX: Record<ItemGroup, string> = {
+  router: 'RT',
   modem: 'MDM',
   wan: 'WAN',
   firewall: 'FW',

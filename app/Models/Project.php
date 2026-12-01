@@ -11,7 +11,8 @@ class Project extends Model
 
     protected function casts(): array
     {
-        return ['data' => 'array'];
+        // Belge cihaz giriş bilgisi notlarını içerebilir; veritabanında APP_KEY ile şifreli durur.
+        return ['data' => 'encrypted:array'];
     }
 
     public function user(): BelongsTo

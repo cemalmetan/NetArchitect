@@ -1,0 +1,208 @@
+import { Plus } from 'lucide-react'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/utils'
+import { useTopology } from '@/stores/topology'
+import {
+  CLIENT_GROUPS,
+  DEFAULT_PORTS,
+  DEVICE_GROUPS,
+  GROUP_PREFIX,
+  PORT_SPEEDS,
+  isNodeGroup,
+} from '@/topology/types'
+import type { ItemGroup, PortSpeed } from '@/topology/types'
+
+const fieldClass =
+  'h-8 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+
+type Section = 'devices' | 'clients'
+
+const SECTION_GROUPS: Record<Section, readonly ItemGroup[]> = {
+  devices: DEVICE_GROUPS,
+  clients: CLIENT_GROUPS,
+}
+
+function Count({
+  label,
+  value,
+  max,
+  onChange,
+}: {
+  label: string
+  value: string
+  max: number
+  onChange: (value: string) => void
+}) {
+  return (
+    <label className="space-y-0.5 text-[11px] text-muted-foreground">
+      <span>{label}</span>
+      <Input
+        type="number"
+        min={0}
+        max={max}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-8 font-mono"
+      />
+    </label>
+  )
+}
+
+/**
+ * Lokasyona cihaz ekleme formu. İki bölüm:
+ * - Cihazlar: router, modem, firewall, switch, fiber WAN. Model ve port sayılarıyla tuvalde kutu olur.
+ * - Client cihazları: kamera, PC, telefon… Listeye eklenir; istenirse portlu kutu olarak eklenir.
+ */
+export function AddDevices({ locationId }: { locationId: string }) {
+  const { t } = useTranslation()
+  const addInventory = useTopology((s) => s.addInventory)
+  const [section, setSection] = useState<Section>('devices')
+  const [group, setGroup] = useState<ItemGroup>('switch')
+  const [name, setName] = useState('')
+  const [model, setModel] = useState('')
+  const [count, setCount] = useState('1')
+  const [asBox, setAsBox] = useState(false)
+  const [lan, setLan] = useState(String(DEFAULT_PORTS.switch.lan))
+  const [wan, setWan] = useState(String(DEFAULT_PORTS.switch.wan))
+  const [sfp, setSfp] = useState(String(DEFAULT_PORTS.switch.sfp))
+  const [speed, setSpeed] = useState<PortSpeed>(DEFAULT_PORTS.switch.speed)
+
+  const box = isNodeGroup(group) || asBox
+
+  function changeGroup(next: ItemGroup) {
+    const defaults = DEFAULT_PORTS[next]
+    setGroup(next)
+    setLan(String(defaults.lan))
+    setWan(String(defaults.wan))
+    setSfp(String(defaults.sfp))
+    setSpeed(defaults.speed)
+  }
+
+  function changeSection(next: Section) {
+    setSection(next)
+    changeGroup(next === 'devices' ? 'switch' : 'camera')
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    addInventory(
+      locationId,
+      group,
+      name,
+      Number(count),
+      box ? { lan: Number(lan), wan: Number(wan), sfp: Number(sfp), speed, model } : null,
+    )
+    setName('')
+    setCount('1')
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-1.5 rounded-md border p-2">
+      <div className="grid grid-cols-2 gap-1" role="tablist" aria-label={t('inventory.section')}>
+        {(['devices', 'clients'] as const).map((s) => (
+          <Button
+            key={s}
+            type="button"
+            role="tab"
+            aria-selected={section === s}
+            size="xs"
+            variant={section === s ? 'secondary' : 'ghost'}
+            onClick={() => changeSection(s)}
+          >
+            {t(`inventory.${s}`)}
+          </Button>
+        ))}
+      </div>
+
+      <select
+        value={group}
+        onChange={(e) => changeGroup(e.target.value as ItemGroup)}
+        aria-label={t('inventory.group')}
+        className={cn(fieldClass, 'w-full')}
+      >
+        {SECTION_GROUPS[section].map((g) => (
+          <option key={g} value={g}>
+            {t(`group.${g}`)}
+          </option>
+        ))}
+      </select>
+
+      <div className="flex gap-1.5">
+        <Input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={t('inventory.namePlaceholder', { prefix: GROUP_PREFIX[group] })}
+          aria-label={t('inventory.name')}
+          className="h-8 min-w-0 flex-1"
+        />
+        <Input
+          type="number"
+          min={1}
+          max={200}
+          value={count}
+          onChange={(e) => setCount(e.target.value)}
+          aria-label={t('inventory.count')}
+          title={t('inventory.count')}
+          className="h-8 w-16 font-mono"
+        />
+      </div>
+
+      {section === 'clients' && (
+        <label className="flex items-center gap-2 text-xs">
+          <input
+            type="checkbox"
+            checked={asBox}
+            onChange={(e) => setAsBox(e.target.checked)}
+            aria-label={t('inventory.asBox')}
+          />
+          {t('inventory.asBox')}
+        </label>
+      )}
+
+      {box && (
+        <>
+          <Input
+            value={model}
+            onChange={(e) => setModel(e.target.value)}
+            placeholder={t('inventory.modelPlaceholder')}
+            aria-label={t('device.model')}
+            className="h-8"
+          />
+          <div className="grid grid-cols-3 gap-1.5">
+            <Count label={t('inventory.lanPorts')} value={lan} max={96} onChange={setLan} />
+            <Count label={t('inventory.wanPorts')} value={wan} max={16} onChange={setWan} />
+            <Count label={t('inventory.sfpPorts')} value={sfp} max={48} onChange={setSfp} />
+          </div>
+          {Number(sfp) > 0 && (
+            <label className="flex items-center gap-2 text-[11px] text-muted-foreground">
+              <span>{t('inventory.sfpSpeed')}</span>
+              <select
+                value={speed}
+                onChange={(e) => setSpeed(e.target.value as PortSpeed)}
+                className={cn(fieldClass, 'flex-1 font-mono')}
+              >
+                {PORT_SPEEDS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </>
+      )}
+
+      <Button type="submit" size="sm" variant="outline" className="w-full">
+        <Plus />
+        {t('inventory.add')}
+      </Button>
+      <p className="text-[11px] text-muted-foreground">
+        {t(box ? 'inventory.hintNode' : 'inventory.hintItem')}
+      </p>
+    </form>
+  )
+}

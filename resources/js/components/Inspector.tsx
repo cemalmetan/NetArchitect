@@ -1,6 +1,6 @@
-import { Plus, Trash2, X } from 'lucide-react'
+import { Eye, EyeOff, Plus, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { CSSProperties, FormEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ImageList } from '@/components/ImageList'
 import { Button } from '@/components/ui/button'
@@ -8,7 +8,13 @@ import { Input } from '@/components/ui/input'
 import { Workflow } from '@/components/Workflow'
 import { cn } from '@/lib/utils'
 import { useTopology } from '@/stores/topology'
-import { GROUP_COLORS, ITEM_GROUPS, LINK_TYPES, VLAN_COLORS, isNodeGroup } from '@/topology/types'
+import {
+  CLIENT_GROUPS,
+  GROUP_COLORS,
+  LINK_TYPES,
+  PORT_SPEEDS,
+  VLAN_COLORS,
+} from '@/topology/types'
 import type {
   DeviceNode,
   InventoryItem,
@@ -16,6 +22,7 @@ import type {
   LinkEdge,
   LocationNode,
   PortMode,
+  PortSpeed,
 } from '@/topology/types'
 
 const fieldClass =
@@ -152,7 +159,7 @@ function ItemEditor({ item }: { item: InventoryItem }) {
           value={item.group}
           onChange={(e) => updateItem(item.id, { group: e.target.value as ItemGroup })}
         >
-          {ITEM_GROUPS.filter((g) => !isNodeGroup(g)).map((g) => (
+          {CLIENT_GROUPS.map((g) => (
             <option key={g} value={g}>
               {t(`group.${g}`)}
             </option>
@@ -221,6 +228,8 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
   const locations = useTopology((s) => s.locations)
   const { updateDevice, removeSelected, reparent, addPort } = useTopology.getState()
   const { data } = node
+  const [showPassword, setShowPassword] = useState(false)
+  const [sfpSpeed, setSfpSpeed] = useState<PortSpeed>('10G')
 
   return (
     <Section title={`${t('device.title')} · ${t(`kind.${data.kind}`)}`}>
@@ -270,6 +279,40 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
           onChange={(e) => updateDevice(node.id, { serial: e.target.value })}
         />
       </Field>
+      <div className="space-y-1.5 rounded-md border p-2">
+        <Field label={t('device.username')}>
+          <Input
+            value={data.username}
+            autoComplete="off"
+            className="font-mono"
+            onChange={(e) => updateDevice(node.id, { username: e.target.value })}
+          />
+        </Field>
+        <Field label={t('device.password')}>
+          <div className="flex gap-1">
+            <Input
+              // type="text" + CSS maskesi: tarayıcının parola kaydetme önerisini tetiklemez.
+              type="text"
+              value={data.password}
+              autoComplete="off"
+              spellCheck={false}
+              className="font-mono"
+              style={showPassword ? undefined : ({ WebkitTextSecurity: 'disc' } as CSSProperties)}
+              onChange={(e) => updateDevice(node.id, { password: e.target.value })}
+            />
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label={t(showPassword ? 'device.hidePassword' : 'device.showPassword')}
+              title={t(showPassword ? 'device.hidePassword' : 'device.showPassword')}
+              onClick={() => setShowPassword((v) => !v)}
+            >
+              {showPassword ? <EyeOff /> : <Eye />}
+            </Button>
+          </div>
+        </Field>
+        <p className="text-[11px] text-muted-foreground">{t('device.credentialsHint')}</p>
+      </div>
       <Field label={t('device.note')}>
         <textarea
           rows={3}
@@ -283,8 +326,9 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
       <div className="space-y-1 text-xs text-muted-foreground">
         <span>
           {t('device.ports', {
-            lan: data.ports.filter((p) => p.kind !== 'wan').length,
+            lan: data.ports.filter((p) => p.kind === 'rj45').length,
             wan: data.ports.filter((p) => p.kind === 'wan').length,
+            sfp: data.ports.filter((p) => p.kind === 'sfp' || p.kind === 'sfp+').length,
           })}
         </span>
         <div className="grid grid-cols-2 gap-1.5">
@@ -296,6 +340,23 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
             <Plus />
             {t('device.addWan')}
           </Button>
+          <Button variant="outline" size="sm" onClick={() => addPort(node.id, 'sfp', sfpSpeed)}>
+            <Plus />
+            {t('device.addSfp')}
+          </Button>
+          <select
+            value={sfpSpeed}
+            onChange={(e) => setSfpSpeed(e.target.value as PortSpeed)}
+            aria-label={t('port.speed')}
+            title={t('port.speed')}
+            className={cn(fieldClass, 'h-7 py-0 font-mono')}
+          >
+            {PORT_SPEEDS.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -328,7 +389,11 @@ function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) 
       ? s.items.find((i) => i.nodeId === node.id && i.portId === portIds[0])
       : undefined,
   )
-  const { updatePorts, selectItem, removePorts } = useTopology.getState()
+  const { updatePorts, selectItem, removePorts, connectPorts } = useTopology.getState()
+  const allNodes = useTopology((s) => s.nodes)
+  const locations = useTopology((s) => s.locations)
+  const edges = useTopology((s) => s.edges)
+  const items = useTopology((s) => s.items)
 
   const ports = node.data.ports.filter((p) => portIds.includes(p.id))
   if (ports.length === 0) return null
@@ -369,6 +434,33 @@ function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) 
         <Field label={t('port.name')}>
           <Input value={first.name} onChange={(e) => patch({ name: e.target.value })} />
         </Field>
+      )}
+
+      <Field label={t('port.speed')}>
+        <select
+          className={cn(fieldClass, 'font-mono')}
+          value={first.speed ?? ''}
+          onChange={(e) => patch({ speed: e.target.value as PortSpeed })}
+        >
+          <option value="">—</option>
+          {PORT_SPEEDS.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </Field>
+
+      {single && !attached && (
+        <PortLink
+          node={node}
+          portId={first.id}
+          nodes={allNodes}
+          locations={locations}
+          edges={edges}
+          items={items}
+          onChange={(target) => connectPorts(node.id, first.id, target)}
+        />
       )}
 
       <div className="space-y-1 text-xs text-muted-foreground">
@@ -441,6 +533,86 @@ function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) 
         {t('port.delete', { count: ports.length })}
       </Button>
     </Section>
+  )
+}
+
+/** Portun karşı ucu: "nereye gidiyor". Sürükleyerek hat çekmenin liste karşılığı. */
+function PortLink({
+  node,
+  portId,
+  nodes,
+  locations,
+  edges,
+  items,
+  onChange,
+}: {
+  node: DeviceNode
+  portId: string
+  nodes: DeviceNode[]
+  locations: LocationNode[]
+  edges: LinkEdge[]
+  items: InventoryItem[]
+  onChange: (target: { nodeId: string; portId: string } | null) => void
+}) {
+  const { t } = useTranslation()
+  const key = (nodeId: string, id: string | null | undefined) => nodeId + '/' + (id ?? '')
+
+  const edge = edges.find(
+    (e) =>
+      (e.source === node.id && e.sourceHandle === portId) ||
+      (e.target === node.id && e.targetHandle === portId),
+  )
+  const current = edge
+    ? edge.source === node.id && edge.sourceHandle === portId
+      ? key(edge.target, edge.targetHandle)
+      : key(edge.source, edge.sourceHandle)
+    : ''
+
+  // Boştaki portlar (ve şu an bağlı olan karşı uç).
+  const used = new Set<string>()
+  for (const e of edges) {
+    used.add(key(e.source, e.sourceHandle))
+    used.add(key(e.target, e.targetHandle))
+  }
+  for (const i of items) if (i.nodeId) used.add(key(i.nodeId, i.portId))
+
+  const locationName = (id: string | undefined) =>
+    locations.find((l) => l.id === id)?.data.name ?? ''
+
+  const targets = nodes
+    .filter((n) => n.id !== node.id)
+    .map((n) => ({
+      node: n,
+      ports: n.data.ports.filter((p) => key(n.id, p.id) === current || !used.has(key(n.id, p.id))),
+    }))
+    .filter((x) => x.ports.length > 0)
+
+  return (
+    <Field label={t('port.goesTo')}>
+      <select
+        className={fieldClass}
+        value={current}
+        onChange={(e) => {
+          const [nodeId, targetPort] = e.target.value.split('/')
+          onChange(nodeId && targetPort ? { nodeId, portId: targetPort } : null)
+        }}
+      >
+        <option value="">{t('port.notConnected')}</option>
+        {targets.map(({ node: n, ports }) => (
+          <optgroup
+            key={n.id}
+            label={[locationName(n.parentId), n.data.name].filter(Boolean).join(' › ')}
+          >
+            {ports.map((p) => (
+              <option key={p.id} value={key(n.id, p.id)}>
+                {n.data.name} · {p.name}
+                {p.speed ? ' (' + p.speed + ')' : ''}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </Field>
   )
 }
 
