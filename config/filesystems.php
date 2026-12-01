@@ -47,6 +47,15 @@ return [
             'report' => false,
         ],
 
+        // Cihaz ve lokasyon fotoğrafları: doğrudan public/uploads altında, sembolik bağ gerektirmez.
+        'uploads' => [
+            'driver' => 'local',
+            'root' => public_path('uploads'),
+            'url' => '/uploads',
+            'visibility' => 'public',
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

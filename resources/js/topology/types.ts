@@ -1,6 +1,17 @@
 import type { Edge, Node } from '@xyflow/react'
 
-export const DEVICE_KINDS = ['firewall', 'router', 'modem', 'switch', 'ap', 'camera', 'phone'] as const
+// ---- Tuvaldeki cihazlar (altyapı) ------------------------------------------
+
+export const DEVICE_KINDS = [
+  'wan',
+  'modem',
+  'firewall',
+  'router',
+  'switch',
+  'ap',
+  'camera',
+  'phone',
+] as const
 export type DeviceKind = (typeof DEVICE_KINDS)[number]
 
 export type PortKind = 'rj45' | 'sfp' | 'sfp+' | 'wan'
@@ -31,10 +42,101 @@ export type DeviceData = {
   vendor: string
   model: string
   ip: string
+  /** Yönetim VLAN'ı (switch) ya da cihazın bulunduğu VLAN. */
+  vlan: number | null
+  serial: string
   note: string
+  images: string[]
   ports: Port[]
 }
+/** Lokasyona ait cihazlarda `parentId` lokasyonun kimliğidir ve konum çerçeveye göredir. */
 export type DeviceNode = Node<DeviceData, 'device'>
+
+// ---- Lokasyonlar ------------------------------------------------------------
+
+export type LocationData = {
+  name: string
+  description: string
+  images: string[]
+}
+/** Tuvalde kesikli çerçeve olarak çizilen bölge (Restoran, Yeni Otel…). */
+export type LocationNode = Node<LocationData, 'location'>
+
+export type CanvasNode = DeviceNode | LocationNode
+
+// ---- Envanter: lokasyondaki uç cihazlar -------------------------------------
+
+/** Lokasyona eklenebilen cihaz grupları. `modem` ve `wan` tuvalde kutu olur, diğerleri porta atanır. */
+export const ITEM_GROUPS = [
+  'modem',
+  'wan',
+  'nvr',
+  'pbx',
+  'server',
+  'camera',
+  'pc',
+  'phone',
+  'iot',
+  'wifi',
+  'other',
+] as const
+export type ItemGroup = (typeof ITEM_GROUPS)[number]
+
+/** Tuvalde kutu olarak oluşturulan gruplar; switch'ten önce gelirler, porta atanmazlar. */
+export const NODE_GROUPS = ['modem', 'wan'] as const satisfies readonly ItemGroup[]
+export function isNodeGroup(group: ItemGroup): group is (typeof NODE_GROUPS)[number] {
+  return (NODE_GROUPS as readonly ItemGroup[]).includes(group)
+}
+
+export interface InventoryItem {
+  id: string
+  locationId: string
+  group: ItemGroup
+  name: string
+  ip: string
+  vlan: number | null
+  serial: string
+  /** Cihazın lokasyon içindeki yeri (ör. "Otopark girişi, direk 3"). */
+  description: string
+  images: string[]
+  /** Bağlı olduğu switch ve port; atanmamışsa null. */
+  nodeId: string | null
+  portId: string | null
+}
+
+export const GROUP_COLORS: Record<ItemGroup, string> = {
+  modem: '#9a3412',
+  wan: '#b45309',
+  nvr: '#be123c',
+  pbx: '#7e22ce',
+  server: '#334155',
+  camera: '#ea580c',
+  pc: '#2563eb',
+  phone: '#7c3aed',
+  iot: '#0d9488',
+  wifi: '#16a34a',
+  other: '#64748b',
+}
+
+/** Ad verilmeden ya da çoklu eklemede kullanılan önekler: KAM-01, PC-02… */
+export const GROUP_PREFIX: Record<ItemGroup, string> = {
+  modem: 'MDM',
+  wan: 'WAN',
+  nvr: 'NVR',
+  pbx: 'SNT',
+  server: 'SRV',
+  camera: 'KAM',
+  pc: 'PC',
+  phone: 'TEL',
+  iot: 'IOT',
+  wifi: 'AP',
+  other: 'CHZ',
+}
+
+/** Otomatik eklenen switch boyutları. */
+export const SWITCH_SIZES = [8, 16, 24, 48] as const
+
+// ---- Hatlar -----------------------------------------------------------------
 
 export const LINK_TYPES = ['primary', 'secondary', 'reserve', 'wan'] as const
 export type LinkType = (typeof LINK_TYPES)[number]
@@ -45,6 +147,8 @@ export type LinkData = {
   label: string
 }
 export type LinkEdge = Edge<LinkData, 'link'>
+
+// ---- Katalog ----------------------------------------------------------------
 
 export interface PortGroup {
   prefix: string | null
@@ -62,6 +166,8 @@ export interface DeviceModel {
   ports: PortGroup[]
 }
 
+// ---- İş akışı ---------------------------------------------------------------
+
 /** Kalıcı kural (ör. "VLAN 1022 sadece fiber 2'den geçer"). */
 export interface Rule {
   id: string
@@ -75,10 +181,14 @@ export interface Task {
   done: boolean
 }
 
+// ---- Proje belgesi ----------------------------------------------------------
+
 export interface ProjectDoc {
   vlans: Vlan[]
   nodes: DeviceNode[]
   edges: LinkEdge[]
+  locations?: LocationNode[]
+  items?: InventoryItem[]
   rules?: Rule[]
   tasks?: Task[]
 }
@@ -120,6 +230,22 @@ export function describePort(port: Port | undefined): string {
   if (!port || port.mode === 'unset' || port.vlans.length === 0) return ''
   if (port.mode === 'access') return `access ${port.vlans[0]}`
   return `trunk ${[...port.vlans].sort((a, b) => a - b).join(',')}`
+}
+
+/**
+ * `count` cihaz için eklenecek switch boyutları. Her switch'in son portu uplink için ayrılır,
+ * bu yüzden N portlu switch N-1 cihaz alır. Ör. 30 cihaz → [48], 60 cihaz → [48, 16].
+ */
+export function planSwitches(count: number): number[] {
+  const sizes: number[] = []
+  let remaining = count
+  const largest = SWITCH_SIZES[SWITCH_SIZES.length - 1]
+  while (remaining > 0) {
+    const size = SWITCH_SIZES.find((s) => s - 1 >= remaining) ?? largest
+    sizes.push(size)
+    remaining -= size - 1
+  }
+  return sizes
 }
 
 export function newId(): string {

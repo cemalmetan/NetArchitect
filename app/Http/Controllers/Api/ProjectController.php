@@ -66,6 +66,9 @@ class ProjectController extends Controller
             'data.nodes' => ['present_with:data', 'array'],
             'data.edges' => ['present_with:data', 'array'],
             // İş akışı: kalıcı kurallar ve işaretlenebilir geçiş adımları.
+            // Lokasyon çerçeveleri ve lokasyonlardaki uç cihaz envanteri.
+            'data.locations' => ['sometimes', 'array', 'max:200'],
+            'data.items' => ['sometimes', 'array', 'max:5000'],
             'data.rules' => ['sometimes', 'array', 'max:200'],
             'data.tasks' => ['sometimes', 'array', 'max:500'],
         ]);

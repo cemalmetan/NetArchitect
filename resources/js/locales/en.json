@@ -17,7 +17,7 @@
     "defaultName": "First project",
     "name": "Project name",
     "loadError": "Could not load the project. Check that the server is running and reload the page.",
-    "empty": "Drag a device from the catalog on the left onto the canvas to get started."
+    "empty": "Add a location on the left, or drag a device from the catalog onto the canvas, to get started."
   },
   "save": {
     "saved": "Saved",
@@ -32,7 +32,8 @@
     "switch": "Switch",
     "ap": "Wi-Fi AP",
     "camera": "Camera",
-    "phone": "IP phone"
+    "phone": "IP phone",
+    "wan": "Fiber WAN"
   },
   "catalog": {
     "title": "Device catalog",
@@ -43,7 +44,7 @@
   },
   "panel": {
     "title": "Properties",
-    "empty": "Select a device, port or link on the canvas to see its properties."
+    "empty": "Select a location, device, port or link to see its properties."
   },
   "device": {
     "title": "Device",
@@ -53,7 +54,11 @@
     "notePlaceholder": "Line, provider, speed, work to do…",
     "portHint": "Click a port to configure it; hold Shift to select several.",
     "selectAll": "Select all ports",
-    "delete": "Delete device"
+    "delete": "Delete device",
+    "vendor": "Vendor",
+    "model": "Model",
+    "serial": "Serial no.",
+    "vlan": "VLAN"
   },
   "port": {
     "title": "Port",
@@ -104,6 +109,66 @@
     "addRule": "Add rule",
     "ruleN": "Rule {{n}}",
     "delete": "Delete"
+  },
+  "tabs": {
+    "locations": "Locations",
+    "catalog": "Catalog"
+  },
+  "group": {
+    "modem": "Modem",
+    "wan": "Fiber WAN",
+    "nvr": "NVR",
+    "pbx": "IP PBX",
+    "server": "Server",
+    "camera": "Camera",
+    "pc": "PC",
+    "phone": "IP phone",
+    "iot": "IoT device",
+    "wifi": "WiFi",
+    "other": "Other"
+  },
+  "location": {
+    "title": "Location",
+    "add": "Add location",
+    "name": "Location name",
+    "namePlaceholder": "New location (e.g. Restaurant)",
+    "description": "Description",
+    "descriptionPlaceholder": "Address, floor, cabinet, access notes…",
+    "empty": "Add a location first; devices are added inside a location.",
+    "delete": "Delete location",
+    "confirmDelete": "Delete location \"{{name}}\"? Boxes inside it stay on the canvas.",
+    "confirmDeleteItems": "Delete location \"{{name}}\" and its {{count}} device records? Boxes such as switches stay on the canvas.",
+    "summary": "{{count}} devices",
+    "pending": "{{count}} unassigned"
+  },
+  "inventory": {
+    "title": "End device",
+    "group": "Device group",
+    "name": "Device name",
+    "namePlaceholder": "Name (default {{prefix}}-01)",
+    "count": "Quantity",
+    "add": "Add device",
+    "empty": "No devices in this location yet.",
+    "hintItem": "Adding several numbers the name (KAM-01, KAM-02…). Each device is assigned to a switch port.",
+    "hintNode": "Modem and Fiber WAN are added as boxes on the canvas; you draw their links yourself.",
+    "auto": "Assign {{count}} devices to ports",
+    "autoPlan": "Switches to add: {{sizes}} ports (the last port is reserved for uplink).",
+    "autoFits": "Free ports on existing switches are enough; no switch will be added.",
+    "unassigned": "unassigned",
+    "port": "Connected port",
+    "description": "Where it is",
+    "descriptionPlaceholder": "E.g. car park entrance, pole 3",
+    "delete": "Delete device",
+    "ip": "IP address"
+  },
+  "images": {
+    "title": "Images",
+    "add": "Add image",
+    "uploading": "Uploading…",
+    "remove": "Remove image",
+    "open": "Open full size",
+    "failed": "Could not upload. JPG, PNG, WebP or GIF; 5 MB at most.",
+    "tooLarge": "The file is larger than the server accepts."
   },
   "actions": {
     "logout": "Sign out",

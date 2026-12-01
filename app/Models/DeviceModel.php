@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class DeviceModel extends Model
 {
-    public const KINDS = ['switch', 'firewall', 'router', 'modem', 'ap', 'camera', 'phone'];
+    public const KINDS = ['switch', 'firewall', 'router', 'modem', 'wan', 'ap', 'camera', 'phone'];
 
     public const PORT_KINDS = ['rj45', 'sfp', 'sfp+', 'wan'];
 

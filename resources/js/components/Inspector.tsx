@@ -2,13 +2,21 @@ import { Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ImageList } from '@/components/ImageList'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Workflow } from '@/components/Workflow'
 import { cn } from '@/lib/utils'
 import { useTopology } from '@/stores/topology'
-import { LINK_TYPES, VLAN_COLORS } from '@/topology/types'
-import type { DeviceNode, LinkEdge, PortMode } from '@/topology/types'
+import { GROUP_COLORS, ITEM_GROUPS, LINK_TYPES, VLAN_COLORS, isNodeGroup } from '@/topology/types'
+import type {
+  DeviceNode,
+  InventoryItem,
+  ItemGroup,
+  LinkEdge,
+  LocationNode,
+  PortMode,
+} from '@/topology/types'
 
 const fieldClass =
   'w-full rounded-md border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -31,10 +39,187 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+function VlanSelect({
+  value,
+  onChange,
+}: {
+  value: number | null
+  onChange: (vlan: number | null) => void
+}) {
+  const vlans = useTopology((s) => s.vlans)
+  return (
+    <select
+      className={fieldClass}
+      value={value ?? ''}
+      onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
+    >
+      <option value="">—</option>
+      {vlans.map((v) => (
+        <option key={v.id} value={v.id}>
+          {v.id} · {v.name}
+        </option>
+      ))}
+    </select>
+  )
+}
+
+function LocationEditor({ location }: { location: LocationNode }) {
+  const { t } = useTranslation()
+  const { updateLocation, removeLocation } = useTopology.getState()
+  const itemCount = useTopology((s) => s.items.filter((i) => i.locationId === location.id).length)
+
+  function remove() {
+    const message =
+      itemCount > 0
+        ? t('location.confirmDeleteItems', { name: location.data.name, count: itemCount })
+        : t('location.confirmDelete', { name: location.data.name })
+    if (window.confirm(message)) removeLocation(location.id)
+  }
+
+  return (
+    <Section title={t('location.title')}>
+      <Field label={t('location.name')}>
+        <Input
+          value={location.data.name}
+          onChange={(e) => updateLocation(location.id, { name: e.target.value })}
+        />
+      </Field>
+      <Field label={t('location.description')}>
+        <textarea
+          rows={3}
+          value={location.data.description}
+          placeholder={t('location.descriptionPlaceholder')}
+          className={fieldClass}
+          onChange={(e) => updateLocation(location.id, { description: e.target.value })}
+        />
+      </Field>
+      <ImageList
+        images={location.data.images}
+        onChange={(images) => updateLocation(location.id, { images })}
+      />
+      <Button variant="destructive" size="sm" onClick={remove}>
+        <Trash2 />
+        {t('location.delete')}
+      </Button>
+    </Section>
+  )
+}
+
+function ItemEditor({ item }: { item: InventoryItem }) {
+  const { t } = useTranslation()
+  const nodes = useTopology((s) => s.nodes)
+  const items = useTopology((s) => s.items)
+  const edges = useTopology((s) => s.edges)
+  const { updateItem, removeItem, assignItem, updatePorts } = useTopology.getState()
+
+  // Atanabilecek portlar: switch'lerin boş bakır portları (bu cihazın kendi portu dahil).
+  const used = new Set<string>()
+  for (const other of items) {
+    if (other.id !== item.id && other.nodeId) used.add(`${other.nodeId}/${other.portId}`)
+  }
+  for (const e of edges) {
+    used.add(`${e.source}/${e.sourceHandle}`)
+    used.add(`${e.target}/${e.targetHandle}`)
+  }
+  const switches = nodes
+    .filter((n) => n.data.kind === 'switch')
+    // Önce cihazın kendi lokasyonundaki switch'ler.
+    .sort((a, b) => Number(b.parentId === item.locationId) - Number(a.parentId === item.locationId))
+    .map((n) => ({
+      node: n,
+      ports: n.data.ports.filter(
+        (p) => p.kind === 'rj45' && p.mode !== 'trunk' && !used.has(`${n.id}/${p.id}`),
+      ),
+    }))
+    .filter((s) => s.ports.length > 0)
+
+  function setVlan(vlan: number | null) {
+    updateItem(item.id, { vlan })
+    // Porta bağlıysa port da aynı VLAN'da access olur.
+    if (vlan !== null && item.nodeId && item.portId) {
+      updatePorts(item.nodeId, [item.portId], { mode: 'access', vlans: [vlan] })
+    }
+  }
+
+  return (
+    <Section title={t('inventory.title')}>
+      <Field label={t('inventory.name')}>
+        <Input value={item.name} onChange={(e) => updateItem(item.id, { name: e.target.value })} />
+      </Field>
+      <Field label={t('inventory.group')}>
+        <select
+          className={fieldClass}
+          value={item.group}
+          onChange={(e) => updateItem(item.id, { group: e.target.value as ItemGroup })}
+        >
+          {ITEM_GROUPS.filter((g) => !isNodeGroup(g)).map((g) => (
+            <option key={g} value={g}>
+              {t(`group.${g}`)}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label={t('inventory.port')}>
+        <select
+          className={fieldClass}
+          value={item.nodeId ? `${item.nodeId}/${item.portId}` : ''}
+          onChange={(e) => {
+            const [nodeId, portId] = e.target.value.split('/')
+            assignItem(item.id, nodeId || null, portId || null)
+          }}
+        >
+          <option value="">{t('inventory.unassigned')}</option>
+          {switches.map(({ node, ports }) => (
+            <optgroup key={node.id} label={node.data.name}>
+              {ports.map((p) => (
+                <option key={p.id} value={`${node.id}/${p.id}`}>
+                  {node.data.name} · {p.name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </Field>
+      <Field label={t('inventory.ip')}>
+        <Input
+          value={item.ip}
+          placeholder="192.168.2.10"
+          className="font-mono"
+          onChange={(e) => updateItem(item.id, { ip: e.target.value })}
+        />
+      </Field>
+      <Field label={t('port.vlan')}>
+        <VlanSelect value={item.vlan} onChange={setVlan} />
+      </Field>
+      <Field label={t('device.serial')}>
+        <Input
+          value={item.serial}
+          className="font-mono"
+          onChange={(e) => updateItem(item.id, { serial: e.target.value })}
+        />
+      </Field>
+      <Field label={t('inventory.description')}>
+        <textarea
+          rows={2}
+          value={item.description}
+          placeholder={t('inventory.descriptionPlaceholder')}
+          className={fieldClass}
+          onChange={(e) => updateItem(item.id, { description: e.target.value })}
+        />
+      </Field>
+      <ImageList images={item.images} onChange={(images) => updateItem(item.id, { images })} />
+      <Button variant="destructive" size="sm" onClick={() => removeItem(item.id)}>
+        <Trash2 />
+        {t('inventory.delete')}
+      </Button>
+    </Section>
+  )
+}
+
 function DeviceEditor({ node }: { node: DeviceNode }) {
   const { t } = useTranslation()
-  const updateDevice = useTopology((s) => s.updateDevice)
-  const removeSelected = useTopology((s) => s.removeSelected)
+  const locations = useTopology((s) => s.locations)
+  const { updateDevice, removeSelected, reparent } = useTopology.getState()
   const { data } = node
 
   return (
@@ -42,12 +227,47 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
       <Field label={t('device.name')}>
         <Input value={data.name} onChange={(e) => updateDevice(node.id, { name: e.target.value })} />
       </Field>
+      <Field label={t('location.title')}>
+        <select
+          className={fieldClass}
+          value={node.parentId ?? ''}
+          onChange={(e) => reparent(node.id, e.target.value || null)}
+        >
+          <option value="">—</option>
+          {locations.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.data.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <div className="grid grid-cols-2 gap-1.5">
+        <Field label={t('device.vendor')}>
+          <Input
+            value={data.vendor}
+            onChange={(e) => updateDevice(node.id, { vendor: e.target.value })}
+          />
+        </Field>
+        <Field label={t('device.model')}>
+          <Input value={data.model} onChange={(e) => updateDevice(node.id, { model: e.target.value })} />
+        </Field>
+      </div>
       <Field label={t('device.ip')}>
         <Input
           value={data.ip}
           placeholder="192.168.1.1"
           className="font-mono"
           onChange={(e) => updateDevice(node.id, { ip: e.target.value })}
+        />
+      </Field>
+      <Field label={t('device.vlan')}>
+        <VlanSelect value={data.vlan} onChange={(vlan) => updateDevice(node.id, { vlan })} />
+      </Field>
+      <Field label={t('device.serial')}>
+        <Input
+          value={data.serial}
+          className="font-mono"
+          onChange={(e) => updateDevice(node.id, { serial: e.target.value })}
         />
       </Field>
       <Field label={t('device.note')}>
@@ -59,6 +279,7 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
           onChange={(e) => updateDevice(node.id, { note: e.target.value })}
         />
       </Field>
+      <ImageList images={data.images} onChange={(images) => updateDevice(node.id, { images })} />
       <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
@@ -84,7 +305,12 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
 function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) {
   const { t } = useTranslation()
   const vlans = useTopology((s) => s.vlans)
-  const updatePorts = useTopology((s) => s.updatePorts)
+  const attached = useTopology((s) =>
+    portIds.length === 1
+      ? s.items.find((i) => i.nodeId === node.id && i.portId === portIds[0])
+      : undefined,
+  )
+  const { updatePorts, selectItem } = useTopology.getState()
 
   const ports = node.data.ports.filter((p) => portIds.includes(p.id))
   if (ports.length === 0) return null
@@ -106,6 +332,21 @@ function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) 
         single ? `${t('port.title')} · ${first.name}` : t('port.titleMany', { count: ports.length })
       }
     >
+      {attached && (
+        <button
+          type="button"
+          onClick={() => selectItem(attached.id)}
+          className="flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left text-sm hover:bg-accent"
+        >
+          <span
+            className="size-3 shrink-0 rounded-sm"
+            style={{ background: GROUP_COLORS[attached.group] }}
+          />
+          <span className="min-w-0 flex-1 truncate font-mono">{attached.name}</span>
+          <span className="text-xs text-muted-foreground">{t(`group.${attached.group}`)}</span>
+        </button>
+      )}
+
       {single && (
         <Field label={t('port.name')}>
           <Input value={first.name} onChange={(e) => patch({ name: e.target.value })} />
@@ -135,18 +376,10 @@ function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) 
 
       {first.mode === 'access' && vlans.length > 0 && (
         <Field label={t('port.vlan')}>
-          <select
-            className={fieldClass}
-            value={first.vlans[0] ?? ''}
-            onChange={(e) => patch({ vlans: e.target.value ? [Number(e.target.value)] : [] })}
-          >
-            <option value="">—</option>
-            {vlans.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.id} · {v.name}
-              </option>
-            ))}
-          </select>
+          <VlanSelect
+            value={first.vlans[0] ?? null}
+            onChange={(vlan) => patch({ vlans: vlan === null ? [] : [vlan] })}
+          />
         </Field>
       )}
 
@@ -185,8 +418,7 @@ function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) 
 
 function LinkEditor({ edge }: { edge: LinkEdge }) {
   const { t } = useTranslation()
-  const updateEdge = useTopology((s) => s.updateEdge)
-  const removeSelected = useTopology((s) => s.removeSelected)
+  const { updateEdge, removeSelected } = useTopology.getState()
 
   return (
     <Section title={t('link.title')}>
@@ -223,8 +455,7 @@ function LinkEditor({ edge }: { edge: LinkEdge }) {
 function VlanManager() {
   const { t } = useTranslation()
   const vlans = useTopology((s) => s.vlans)
-  const saveVlan = useTopology((s) => s.saveVlan)
-  const removeVlan = useTopology((s) => s.removeVlan)
+  const { saveVlan, removeVlan } = useTopology.getState()
   const [id, setId] = useState('')
   const [name, setName] = useState('')
   const [subnet, setSubnet] = useState('')
@@ -316,19 +547,25 @@ function VlanManager() {
 
 export function Inspector({ className }: { className?: string }) {
   const { t } = useTranslation()
+  const item = useTopology((s) => s.items.find((i) => i.id === s.selectedItemId))
   const node = useTopology((s) => s.nodes.find((n) => n.selected))
+  const location = useTopology((s) => s.locations.find((l) => l.selected))
   const edge = useTopology((s) => s.edges.find((e) => e.selected))
   const selectedPorts = useTopology((s) => s.selectedPorts)
 
   return (
     <div className={cn('space-y-5', className)}>
-      {node ? (
+      {item ? (
+        <ItemEditor item={item} />
+      ) : node ? (
         <>
-          <DeviceEditor node={node} />
           {selectedPorts?.nodeId === node.id && (
             <PortEditor node={node} portIds={selectedPorts.portIds} />
           )}
+          <DeviceEditor node={node} />
         </>
+      ) : location ? (
+        <LocationEditor location={location} />
       ) : edge ? (
         <LinkEditor edge={edge} />
       ) : (

@@ -16,6 +16,8 @@ class ProjectApiTest extends TestCase
         'vlans' => [['id' => 1022, 'name' => 'Kamera', 'color' => '#ea580c']],
         'nodes' => [['id' => 'n1', 'position' => ['x' => 0, 'y' => 0], 'data' => ['name' => 'CORE']]],
         'edges' => [],
+        'locations' => [['id' => 'l1', 'type' => 'location', 'data' => ['name' => 'Restoran']]],
+        'items' => [['id' => 'i1', 'locationId' => 'l1', 'group' => 'camera', 'name' => 'KAM-01']],
         'rules' => [['id' => 'r1', 'text' => 'VLAN 1022 sadece fiber 2']],
         'tasks' => [['id' => 't1', 'text' => 'Fiber 2 bağla', 'done' => true]],
     ];
@@ -41,6 +43,8 @@ class ProjectApiTest extends TestCase
             ->assertJsonPath('name', 'Otel')
             ->assertJsonPath('data.vlans.0.id', 1022)
             ->assertJsonPath('data.nodes.0.data.name', 'CORE')
+            ->assertJsonPath('data.locations.0.data.name', 'Restoran')
+            ->assertJsonPath('data.items.0.name', 'KAM-01')
             ->assertJsonPath('data.rules.0.text', 'VLAN 1022 sadece fiber 2')
             ->assertJsonPath('data.tasks.0.done', true);
 

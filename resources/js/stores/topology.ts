@@ -1,14 +1,20 @@
 import type { Connection, OnEdgesChange, OnNodesChange, XYPosition } from '@xyflow/react'
 import { create } from 'zustand'
 import { api } from '@/lib/api'
-import { expandPorts, newId } from '@/topology/types'
+import { GROUP_PREFIX, expandPorts, isNodeGroup, newId, planSwitches } from '@/topology/types'
 import type {
+  CanvasNode,
   DeviceData,
   DeviceModel,
   DeviceNode,
+  InventoryItem,
+  ItemGroup,
   LinkData,
   LinkEdge,
+  LocationData,
+  LocationNode,
   Port,
+  PortGroup,
   ProjectDoc,
   Rule,
   Task,
@@ -32,28 +38,51 @@ interface TopologyState {
   projectId: number | null
   projectName: string
   vlans: Vlan[]
+  /** Lokasyon çerçeveleri. React Flow'a cihazlardan önce verilir (ebeveyn önce gelmeli). */
+  locations: LocationNode[]
   nodes: DeviceNode[]
   edges: LinkEdge[]
+  /** Lokasyonlardaki uç cihazlar; tuvalde kutu değil, switch portuna atanmış kayıtlardır. */
+  items: InventoryItem[]
   rules: Rule[]
   tasks: Task[]
   catalog: DeviceModel[]
   selectedPorts: PortSelection | null
+  selectedItemId: string | null
+  /** Sol panelde açık olan lokasyon. */
+  activeLocationId: string | null
 
   load: (defaultName: string) => Promise<void>
   reset: () => void
   setProjectName: (name: string) => void
-  onNodesChange: OnNodesChange<DeviceNode>
+  onNodesChange: OnNodesChange<CanvasNode>
   onEdgesChange: OnEdgesChange<LinkEdge>
   canConnect: (connection: Connection | LinkEdge) => boolean
   connect: (connection: Connection) => void
-  addDevice: (model: DeviceModel, position: XYPosition) => void
+  addDevice: (model: DeviceModel, position: XYPosition, locationId?: string | null) => void
   updateDevice: (nodeId: string, patch: Partial<DeviceData>) => void
+  /** Cihazı bir lokasyona taşır ya da (null) lokasyondan çıkarır; ekrandaki yeri değişmez. */
+  reparent: (nodeId: string, locationId: string | null) => void
   updatePorts: (nodeId: string, portIds: string[], patch: Partial<Port>) => void
   updateEdge: (edgeId: string, patch: Partial<LinkData>) => void
   removeSelected: () => void
   selectPort: (nodeId: string, portId: string, additive: boolean) => void
   saveVlan: (vlan: Vlan) => void
   removeVlan: (id: number) => void
+
+  addLocation: (name: string, position: XYPosition) => void
+  updateLocation: (id: string, patch: Partial<LocationData>) => void
+  removeLocation: (id: string) => void
+  setActiveLocation: (id: string | null) => void
+  addInventory: (locationId: string, group: ItemGroup, name: string, count: number) => void
+  updateItem: (id: string, patch: Partial<Omit<InventoryItem, 'id'>>) => void
+  removeItem: (id: string) => void
+  selectItem: (id: string | null) => void
+  /** Cihazı bir switch portuna bağlar; `nodeId` null ise bağlantıyı kaldırır. */
+  assignItem: (itemId: string, nodeId: string | null, portId: string | null) => void
+  /** Lokasyondaki atanmamış cihazları boş portlara dağıtır, yetmezse yeni switch ekler. */
+  autoAssign: (locationId: string) => void
+
   addRule: (text: string) => void
   updateRule: (id: string, text: string) => void
   removeRule: (id: string) => void
@@ -70,26 +99,151 @@ const EMPTY = {
   projectId: null,
   projectName: '',
   vlans: [],
+  locations: [],
   nodes: [],
   edges: [],
+  items: [],
   rules: [],
   tasks: [],
   catalog: [],
   selectedPorts: null,
+  selectedItemId: null,
+  activeLocationId: null,
 }
 
 const NAME_PREFIX: Record<DeviceData['kind'], string> = {
+  wan: 'WAN',
+  modem: 'MDM',
   firewall: 'FW',
   router: 'RT',
-  modem: 'MDM',
   switch: 'SW',
   ap: 'AP',
   camera: 'CAM',
   phone: 'TEL',
 }
 
+/** Lokasyona eklenen modem ve fiber-WAN için kutu şablonları. */
+const NODE_GROUP_MODELS: Record<'modem' | 'wan', { model: string; ports: PortGroup[] }> = {
+  modem: { model: 'Modem', ports: [{ prefix: 'LAN', count: 1, kind: 'rj45' }] },
+  wan: { model: 'Fiber WAN', ports: [{ prefix: 'WAN', count: 1, kind: 'wan' }] },
+}
+
+const LOCATION_SIZE = { width: 480, height: 320 }
+const SLOT = { x: 24, top: 48, height: 110, gap: 18 }
+
 function portKey(nodeId: string, portId: string | null | undefined) {
   return `${nodeId}/${portId ?? ''}`
+}
+
+/** Kablo ya da uç cihaz takılı portlar. */
+function usedPorts(state: Pick<TopologyState, 'edges' | 'items'>): Set<string> {
+  const used = new Set<string>()
+  for (const edge of state.edges) {
+    used.add(portKey(edge.source, edge.sourceHandle))
+    used.add(portKey(edge.target, edge.targetHandle))
+  }
+  for (const item of state.items) {
+    if (item.nodeId) used.add(portKey(item.nodeId, item.portId))
+  }
+  return used
+}
+
+/** Aynı önekle verilmiş en büyük sıra numarasını bulur: KAM-07 varsa 7. */
+function lastNumber(names: Iterable<string>, prefix: string): number {
+  let max = 0
+  for (const name of names) {
+    if (!name.startsWith(`${prefix}-`)) continue
+    const n = Number(name.slice(prefix.length + 1))
+    if (Number.isInteger(n) && n > max) max = n
+  }
+  return max
+}
+
+function numbered(prefix: string, n: number) {
+  return `${prefix}-${String(n).padStart(2, '0')}`
+}
+
+function allNames(state: Pick<TopologyState, 'nodes' | 'items'>): string[] {
+  return [...state.nodes.map((n) => n.data.name), ...state.items.map((i) => i.name)]
+}
+
+/** Lokasyon çerçevesi içinde alt alta dizilen cihazlar için sıradaki boş yer. */
+function nextSlot(nodes: DeviceNode[], locationId: string, extra = 0): XYPosition {
+  const children = nodes.filter((n) => n.parentId === locationId)
+  const bottom = children.reduce(
+    (max, n) => Math.max(max, n.position.y + (n.measured?.height ?? SLOT.height)),
+    SLOT.top - SLOT.gap,
+  )
+  return { x: SLOT.x, y: bottom + SLOT.gap + extra * (SLOT.height + SLOT.gap) }
+}
+
+function makeDevice(
+  data: Pick<DeviceData, 'kind' | 'name' | 'vendor' | 'model' | 'ports'>,
+  position: XYPosition,
+  locationId: string | null,
+): DeviceNode {
+  return {
+    id: `n${newId()}`,
+    type: 'device',
+    position,
+    ...(locationId ? { parentId: locationId, expandParent: true } : {}),
+    data: { ip: '', vlan: null, serial: '', note: '', images: [], ...data },
+  }
+}
+
+/** Eski kayıtlarda bulunmayan alanları tamamlar ve var olmayan lokasyona bağlı cihazları serbest bırakır. */
+function normalize(doc: ProjectDoc) {
+  const locations = (doc.locations ?? []).map((l) => ({
+    ...l,
+    type: 'location' as const,
+    deletable: false,
+    data: {
+      name: l.data.name,
+      // Eski kayıtlarda bu alanlar olmayabilir.
+      description: (l.data.description as string | undefined) ?? '',
+      images: (l.data.images as string[] | undefined) ?? [],
+    },
+  }))
+  const locationIds = new Set(locations.map((l) => l.id))
+  const nodes = (doc.nodes ?? []).map((n) => {
+    const { parentId, expandParent: _expand, ...rest } = n
+    const keep = parentId && locationIds.has(parentId)
+    return {
+      ...rest,
+      ...(keep ? { parentId, expandParent: true } : {}),
+      data: {
+        ...n.data,
+        vlan: (n.data.vlan as number | null | undefined) ?? null,
+        serial: (n.data.serial as string | undefined) ?? '',
+        images: (n.data.images as string[] | undefined) ?? [],
+      },
+    }
+  })
+  const nodeIds = new Set(nodes.map((n) => n.id))
+  const items = (doc.items ?? [])
+    .filter((i) => locationIds.has(i.locationId))
+    .map((i) => {
+      const attached = i.nodeId !== null && nodeIds.has(i.nodeId)
+      return {
+        ...i,
+        ip: i.ip ?? '',
+        vlan: i.vlan ?? null,
+        serial: i.serial ?? '',
+        description: i.description ?? '',
+        images: i.images ?? [],
+        nodeId: attached ? i.nodeId : null,
+        portId: attached ? i.portId : null,
+      }
+    })
+  return {
+    vlans: doc.vlans ?? [],
+    locations,
+    nodes,
+    edges: doc.edges ?? [],
+    items,
+    rules: doc.rules ?? [],
+    tasks: doc.tasks ?? [],
+  }
 }
 
 export const useTopology = create<TopologyState>((set, get) => ({
@@ -107,13 +261,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
         ? await api.get<ProjectResponse>(`/projects/${projects.data[0].id}`)
         : await api.post<ProjectResponse>('/projects', { name: defaultName })
 
-      const doc = {
-        vlans: project.data.vlans ?? [],
-        nodes: project.data.nodes ?? [],
-        edges: project.data.edges ?? [],
-        rules: project.data.rules ?? [],
-        tasks: project.data.tasks ?? [],
-      }
+      const doc = normalize(project.data)
       lastSaved = serialize({ projectName: project.name, ...doc })
       set({
         ...doc,
@@ -122,6 +270,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
         projectId: project.id,
         projectName: project.name,
         catalog: catalog.data,
+        activeLocationId: doc.locations[0]?.id ?? null,
       })
     } catch {
       set({ status: 'error' })
@@ -137,24 +286,42 @@ export const useTopology = create<TopologyState>((set, get) => ({
 
   onNodesChange: (changes) =>
     set((state) => {
-      const nodes = changes.applyTo(state.nodes)
-      const selection = state.selectedPorts
+      const all = changes.applyTo([...state.locations, ...state.nodes])
+      const locations = all.filter((n): n is LocationNode => n.type === 'location')
+      const nodes = all.filter((n): n is DeviceNode => n.type === 'device')
+
+      const selectedNode = nodes.find((n) => n.selected)
+      const selectedLocation = locations.find((n) => n.selected)
+
       // Port seçimi yalnızca sahibi olan düğüm seçiliyken geçerlidir.
-      const keep = selection && nodes.some((n) => n.id === selection.nodeId && n.selected)
-      return { nodes, selectedPorts: keep ? selection : null }
+      const ports = state.selectedPorts
+      const keepPorts = ports && nodes.some((n) => n.id === ports.nodeId && n.selected)
+
+      // Silinen switch'e bağlı uç cihazlar "atanmamış" durumuna döner.
+      const nodeIds = new Set(nodes.map((n) => n.id))
+      const orphaned = state.items.some((i) => i.nodeId && !nodeIds.has(i.nodeId))
+
+      return {
+        locations,
+        nodes,
+        items: orphaned
+          ? state.items.map((i) =>
+              i.nodeId && !nodeIds.has(i.nodeId) ? { ...i, nodeId: null, portId: null } : i,
+            )
+          : state.items,
+        selectedPorts: keepPorts ? ports : null,
+        selectedItemId: selectedNode || selectedLocation ? null : state.selectedItemId,
+        activeLocationId:
+          selectedLocation?.id ?? selectedNode?.parentId ?? state.activeLocationId,
+      }
     }),
 
   onEdgesChange: (changes) => set((state) => ({ edges: changes.applyTo(state.edges) })),
 
-  // Fiziksel kural: bir porta tek kablo takılır ve cihaz kendine bağlanmaz.
+  // Fiziksel kural: bir porta tek kablo ya da tek cihaz takılır ve cihaz kendine bağlanmaz.
   canConnect: ({ source, target, sourceHandle, targetHandle }) => {
     if (source === target || !sourceHandle || !targetHandle) return false
-    const used = new Set(
-      get().edges.flatMap((e) => [
-        portKey(e.source, e.sourceHandle),
-        portKey(e.target, e.targetHandle),
-      ]),
-    )
+    const used = usedPorts(get())
     return !used.has(portKey(source, sourceHandle)) && !used.has(portKey(target, targetHandle))
   },
 
@@ -172,32 +339,29 @@ export const useTopology = create<TopologyState>((set, get) => ({
     set((state) => ({ edges: [...state.edges, edge] }))
   },
 
-  addDevice: (model, position) =>
+  addDevice: (model, position, locationId = null) =>
     set((state) => {
+      const location = locationId ? state.locations.find((l) => l.id === locationId) : undefined
       const prefix = NAME_PREFIX[model.kind]
-      const taken = new Set(state.nodes.map((n) => n.data.name))
-      let n = 1
-      while (taken.has(`${prefix}-${String(n).padStart(2, '0')}`)) n++
-
-      const node: DeviceNode = {
-        id: `n${newId()}`,
-        type: 'device',
-        position,
-        selected: true,
-        data: {
+      const node = makeDevice(
+        {
           kind: model.kind,
-          name: `${prefix}-${String(n).padStart(2, '0')}`,
+          name: numbered(prefix, lastNumber(allNames(state), prefix) + 1),
           vendor: model.vendor,
           model: model.model,
-          ip: '',
-          note: '',
           ports: expandPorts(model.ports),
         },
-      }
+        location
+          ? { x: position.x - location.position.x, y: position.y - location.position.y }
+          : position,
+        location?.id ?? null,
+      )
       return {
-        nodes: [...state.nodes.map((x) => ({ ...x, selected: false })), node],
+        locations: state.locations.map((l) => ({ ...l, selected: false })),
+        nodes: [...state.nodes.map((n) => ({ ...n, selected: false })), { ...node, selected: true }],
         edges: state.edges.map((e) => ({ ...e, selected: false })),
         selectedPorts: null,
+        selectedItemId: null,
       }
     }),
 
@@ -205,6 +369,28 @@ export const useTopology = create<TopologyState>((set, get) => ({
     set((state) => ({
       nodes: state.nodes.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...patch } } : n)),
     })),
+
+  reparent: (nodeId, locationId) =>
+    set((state) => {
+      const node = state.nodes.find((n) => n.id === nodeId)
+      if (!node || (node.parentId ?? null) === locationId) return state
+      const from = state.locations.find((l) => l.id === node.parentId)
+      const to = state.locations.find((l) => l.id === locationId)
+      const absolute = {
+        x: node.position.x + (from?.position.x ?? 0),
+        y: node.position.y + (from?.position.y ?? 0),
+      }
+      const { parentId: _parent, expandParent: _expand, ...rest } = node
+      const moved: DeviceNode = to
+        ? {
+            ...rest,
+            parentId: to.id,
+            expandParent: true,
+            position: { x: absolute.x - to.position.x, y: absolute.y - to.position.y },
+          }
+        : { ...rest, position: absolute }
+      return { nodes: state.nodes.map((n) => (n.id === nodeId ? moved : n)) }
+    }),
 
   updatePorts: (nodeId, portIds, patch) =>
     set((state) => ({
@@ -236,6 +422,9 @@ export const useTopology = create<TopologyState>((set, get) => ({
         edges: state.edges.filter(
           (e) => !e.selected && !gone.has(e.source) && !gone.has(e.target),
         ),
+        items: state.items.map((i) =>
+          i.nodeId && gone.has(i.nodeId) ? { ...i, nodeId: null, portId: null } : i,
+        ),
         selectedPorts: null,
       }
     }),
@@ -250,6 +439,8 @@ export const useTopology = create<TopologyState>((set, get) => ({
           : [...current, portId]
       return {
         selectedPorts: portIds.length ? { nodeId, portIds } : null,
+        selectedItemId: null,
+        locations: state.locations.map((l) => ({ ...l, selected: false })),
         nodes: state.nodes.map((n) => ({ ...n, selected: n.id === nodeId })),
         edges: state.edges.map((e) => ({ ...e, selected: false })),
       }
@@ -263,16 +454,220 @@ export const useTopology = create<TopologyState>((set, get) => ({
   removeVlan: (id) =>
     set((state) => ({
       vlans: state.vlans.filter((v) => v.id !== id),
+      items: state.items.map((i) => (i.vlan === id ? { ...i, vlan: null } : i)),
       nodes: state.nodes.map((n) => ({
         ...n,
         data: {
           ...n.data,
+          vlan: n.data.vlan === id ? null : n.data.vlan,
           ports: n.data.ports.map((p) =>
             p.vlans.includes(id) ? { ...p, vlans: p.vlans.filter((v) => v !== id) } : p,
           ),
         },
       })),
     })),
+
+  // ---- Lokasyonlar ---------------------------------------------------------
+
+  addLocation: (name, position) =>
+    set((state) => {
+      const location: LocationNode = {
+        id: `l${newId()}`,
+        type: 'location',
+        position,
+        ...LOCATION_SIZE,
+        deletable: false,
+        selected: true,
+        data: { name, description: '', images: [] },
+      }
+      return {
+        locations: [...state.locations.map((l) => ({ ...l, selected: false })), location],
+        nodes: state.nodes.map((n) => ({ ...n, selected: false })),
+        edges: state.edges.map((e) => ({ ...e, selected: false })),
+        activeLocationId: location.id,
+        selectedItemId: null,
+        selectedPorts: null,
+      }
+    }),
+
+  updateLocation: (id, patch) =>
+    set((state) => ({
+      locations: state.locations.map((l) => (l.id === id ? { ...l, data: { ...l.data, ...patch } } : l)),
+    })),
+
+  // Lokasyon silinince içindeki kutular tuvalde kalır (yerleri değişmeden), uç cihaz kayıtları silinir.
+  removeLocation: (id) =>
+    set((state) => {
+      const location = state.locations.find((l) => l.id === id)
+      if (!location) return state
+      const locations = state.locations.filter((l) => l.id !== id)
+      return {
+        locations,
+        nodes: state.nodes.map((n) => {
+          if (n.parentId !== id) return n
+          const { parentId: _parent, expandParent: _expand, ...rest } = n
+          return {
+            ...rest,
+            position: {
+              x: n.position.x + location.position.x,
+              y: n.position.y + location.position.y,
+            },
+          }
+        }),
+        items: state.items.filter((i) => i.locationId !== id),
+        activeLocationId:
+          state.activeLocationId === id ? (locations[0]?.id ?? null) : state.activeLocationId,
+        selectedItemId: null,
+      }
+    }),
+
+  setActiveLocation: (activeLocationId) => set({ activeLocationId }),
+
+  addInventory: (locationId, group, name, count) =>
+    set((state) => {
+      if (!state.locations.some((l) => l.id === locationId)) return state
+      const quantity = Math.max(1, Math.min(200, Math.floor(count) || 1))
+      const typed = name.trim()
+      const prefix = typed || GROUP_PREFIX[group]
+      // Tek cihaz ve ad verilmişse aynen kullanılır; aksi hâlde KAM-01, KAM-02… diye numaralanır.
+      const first = lastNumber(allNames(state), prefix) + 1
+      const names =
+        quantity === 1 && typed
+          ? [typed]
+          : Array.from({ length: quantity }, (_, i) => numbered(prefix, first + i))
+
+      if (isNodeGroup(group)) {
+        const template = NODE_GROUP_MODELS[group]
+        const created = names.map((deviceName, i) =>
+          makeDevice(
+            {
+              kind: group,
+              name: deviceName,
+              vendor: 'Generic',
+              model: template.model,
+              ports: expandPorts(template.ports),
+            },
+            nextSlot(state.nodes, locationId, i),
+            locationId,
+          ),
+        )
+        return { nodes: [...state.nodes, ...created] }
+      }
+
+      const created: InventoryItem[] = names.map((itemName) => ({
+        id: `i${newId()}`,
+        locationId,
+        group,
+        name: itemName,
+        ip: '',
+        vlan: null,
+        serial: '',
+        description: '',
+        images: [],
+        nodeId: null,
+        portId: null,
+      }))
+      return { items: [...state.items, ...created] }
+    }),
+
+  updateItem: (id, patch) =>
+    set((state) => ({ items: state.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) })),
+
+  removeItem: (id) =>
+    set((state) => ({
+      items: state.items.filter((i) => i.id !== id),
+      selectedItemId: state.selectedItemId === id ? null : state.selectedItemId,
+    })),
+
+  selectItem: (id) =>
+    set((state) => {
+      const item = state.items.find((i) => i.id === id)
+      return {
+        selectedItemId: item?.id ?? null,
+        activeLocationId: item?.locationId ?? state.activeLocationId,
+        selectedPorts: null,
+        locations: state.locations.map((l) => (l.selected ? { ...l, selected: false } : l)),
+        nodes: state.nodes.map((n) => (n.selected ? { ...n, selected: false } : n)),
+        edges: state.edges.map((e) => (e.selected ? { ...e, selected: false } : e)),
+      }
+    }),
+
+  assignItem: (itemId, nodeId, portId) =>
+    set((state) => {
+      const item = state.items.find((i) => i.id === itemId)
+      if (!item) return state
+      if (!nodeId || !portId) {
+        return {
+          items: state.items.map((i) => (i.id === itemId ? { ...i, nodeId: null, portId: null } : i)),
+        }
+      }
+      // Hedef port başka bir kablo ya da cihaz tarafından kullanılıyorsa atama yapılmaz.
+      const others = { edges: state.edges, items: state.items.filter((i) => i.id !== itemId) }
+      if (usedPorts(others).has(portKey(nodeId, portId))) return state
+      return {
+        items: state.items.map((i) => (i.id === itemId ? { ...i, nodeId, portId } : i)),
+        nodes: applyVlans(state.nodes, [{ nodeId, portId, vlan: item.vlan }]),
+      }
+    }),
+
+  autoAssign: (locationId) =>
+    set((state) => {
+      const queue = state.items.filter((i) => i.locationId === locationId && !i.nodeId)
+      if (queue.length === 0) return state
+
+      const used = usedPorts(state)
+      const placed: { itemId: string; nodeId: string; portId: string; vlan: number | null }[] = []
+      const place = (nodeId: string, portId: string) => {
+        const item = queue.shift()
+        if (item) placed.push({ itemId: item.id, nodeId, portId, vlan: item.vlan })
+      }
+
+      // 1) Lokasyondaki mevcut switch'lerin boş bakır portları. Trunk portlar uplink sayılır.
+      for (const sw of state.nodes) {
+        if (sw.parentId !== locationId || sw.data.kind !== 'switch') continue
+        for (const port of sw.data.ports) {
+          if (queue.length === 0) break
+          if (port.kind !== 'rj45' || port.mode === 'trunk') continue
+          if (used.has(portKey(sw.id, port.id))) continue
+          place(sw.id, port.id)
+        }
+      }
+
+      // 2) Yetmediyse yeni switch'ler: 8/16/24/48 port, son port uplink için ayrılır.
+      const created: DeviceNode[] = []
+      let number = lastNumber(allNames(state), 'SW')
+      for (const size of planSwitches(queue.length)) {
+        const ports = expandPorts([{ prefix: '', count: size, kind: 'rj45' }])
+        ports[size - 1] = { ...ports[size - 1], mode: 'trunk', note: 'Uplink' }
+        const sw = makeDevice(
+          {
+            kind: 'switch',
+            name: numbered('SW', ++number),
+            vendor: 'Generic',
+            model: `Switch ${size} port`,
+            ports,
+          },
+          nextSlot(state.nodes, locationId, created.length),
+          locationId,
+        )
+        created.push(sw)
+        for (const port of ports.slice(0, size - 1)) {
+          if (queue.length === 0) break
+          place(sw.id, port.id)
+        }
+      }
+
+      const byItem = new Map(placed.map((p) => [p.itemId, p]))
+      return {
+        nodes: applyVlans([...state.nodes, ...created], placed),
+        items: state.items.map((i) => {
+          const target = byItem.get(i.id)
+          return target ? { ...i, nodeId: target.nodeId, portId: target.portId } : i
+        }),
+      }
+    }),
+
+  // ---- İş akışı ------------------------------------------------------------
 
   addRule: (text) => set((state) => ({ rules: [...state.rules, { id: `r${newId()}`, text }] })),
 
@@ -300,17 +695,58 @@ export const useTopology = create<TopologyState>((set, get) => ({
     }),
 }))
 
+/** Cihazın VLAN'ı belliyse bağlandığı portu o VLAN'da access yapar. */
+function applyVlans(
+  nodes: DeviceNode[],
+  targets: { nodeId: string; portId: string; vlan: number | null }[],
+): DeviceNode[] {
+  const byPort = new Map(
+    targets.filter((t) => t.vlan !== null).map((t) => [portKey(t.nodeId, t.portId), t.vlan as number]),
+  )
+  if (byPort.size === 0) return nodes
+  return nodes.map((n) => {
+    if (!n.data.ports.some((p) => byPort.has(portKey(n.id, p.id)))) return n
+    return {
+      ...n,
+      data: {
+        ...n.data,
+        ports: n.data.ports.map((p) => {
+          const vlan = byPort.get(portKey(n.id, p.id))
+          return vlan === undefined ? p : { ...p, mode: 'access' as const, vlans: [vlan] }
+        }),
+      },
+    }
+  })
+}
+
 // ---- Otomatik kayıt -------------------------------------------------------
 
+type Persisted = Pick<
+  TopologyState,
+  'projectName' | 'vlans' | 'locations' | 'nodes' | 'edges' | 'items' | 'rules' | 'tasks'
+>
+
 /** Yalnızca kalıcı alanlar; seçim ve ölçüm gibi geçici React Flow durumu kaydı tetiklemez. */
-function serialize(
-  state: Pick<TopologyState, 'projectName' | 'vlans' | 'nodes' | 'edges' | 'rules' | 'tasks'>,
-) {
+function serialize(state: Persisted) {
   return JSON.stringify({
     name: state.projectName,
     data: {
       vlans: state.vlans,
-      nodes: state.nodes.map(({ id, type, position, data }) => ({ id, type, position, data })),
+      locations: state.locations.map(({ id, type, position, width, height, data }) => ({
+        id,
+        type,
+        position,
+        width,
+        height,
+        data,
+      })),
+      nodes: state.nodes.map(({ id, type, position, parentId, data }) => ({
+        id,
+        type,
+        position,
+        parentId,
+        data,
+      })),
       edges: state.edges.map(({ id, type, source, target, sourceHandle, targetHandle, data }) => ({
         id,
         type,
@@ -320,6 +756,7 @@ function serialize(
         targetHandle,
         data,
       })),
+      items: state.items,
       rules: state.rules,
       tasks: state.tasks,
     },
@@ -350,7 +787,9 @@ useTopology.subscribe((state, previous) => {
   if (state.status !== 'ready') return
   if (
     state.nodes === previous.nodes &&
+    state.locations === previous.locations &&
     state.edges === previous.edges &&
+    state.items === previous.items &&
     state.vlans === previous.vlans &&
     state.rules === previous.rules &&
     state.tasks === previous.tasks &&

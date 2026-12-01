@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DeviceModelController;
 use App\Http\Controllers\Api\ProjectController;
+use App\Http\Controllers\Api\UploadController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -19,4 +20,7 @@ Route::prefix('auth')->group(function () {
 Route::middleware('auth:api')->group(function () {
     Route::apiResource('projects', ProjectController::class);
     Route::apiResource('device-models', DeviceModelController::class)->only(['index', 'store', 'destroy']);
+
+    Route::post('uploads', [UploadController::class, 'store'])->middleware('throttle:60,1');
+    Route::delete('uploads/{file}', [UploadController::class, 'destroy']);
 });

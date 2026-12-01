@@ -1,14 +1,16 @@
 import { Background, ConnectionMode, Controls, Panel, ReactFlow } from '@xyflow/react'
-import type { ReactFlowInstance } from '@xyflow/react'
+import type { ReactFlowInstance, XYPosition } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { LogOut, Network, PanelLeft, PanelRight } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Catalog, MODEL_MIME } from '@/components/Catalog'
 import { DeviceNodeView } from '@/components/DeviceNodeView'
 import { Inspector } from '@/components/Inspector'
 import { LinkEdgeView } from '@/components/LinkEdgeView'
+import { LocationNodeView } from '@/components/LocationNodeView'
+import { Locations } from '@/components/Locations'
 import { TopBarActions } from '@/components/TopBarActions'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
@@ -16,11 +18,33 @@ import { cn } from '@/lib/utils'
 import { useAuth } from '@/stores/auth'
 import { useTopology } from '@/stores/topology'
 import { LINK_STYLES, LINK_TYPES } from '@/topology/types'
-import type { DeviceModel, DeviceNode, LinkEdge } from '@/topology/types'
+import type { CanvasNode, DeviceModel, DeviceNode, LinkEdge, LocationNode } from '@/topology/types'
 
 // Bileşen dışında tanımlı: her çizimde yeni nesne React Flow'u yeniden kurdurur.
-const nodeTypes = { device: DeviceNodeView }
+const nodeTypes = { device: DeviceNodeView, location: LocationNodeView }
 const edgeTypes = { link: LinkEdgeView }
+
+const LOCATION_FALLBACK = { width: 480, height: 320 }
+
+function sizeOf(location: LocationNode) {
+  return {
+    width: location.width ?? location.measured?.width ?? LOCATION_FALLBACK.width,
+    height: location.height ?? location.measured?.height ?? LOCATION_FALLBACK.height,
+  }
+}
+
+/** Verilen tuval noktasını içeren lokasyon çerçevesi. */
+function locationAt(locations: LocationNode[], point: XYPosition): LocationNode | undefined {
+  return locations.find((l) => {
+    const { width, height } = sizeOf(l)
+    return (
+      point.x >= l.position.x &&
+      point.x <= l.position.x + width &&
+      point.y >= l.position.y &&
+      point.y <= l.position.y + height
+    )
+  })
+}
 
 function Legend() {
   const { t } = useTranslation()
@@ -95,14 +119,19 @@ export function EditorPage() {
   const status = useTopology((s) => s.status)
   const saveState = useTopology((s) => s.saveState)
   const projectName = useTopology((s) => s.projectName)
+  const locations = useTopology((s) => s.locations)
   const nodes = useTopology((s) => s.nodes)
   const edges = useTopology((s) => s.edges)
   const store = useTopology.getState()
 
-  const flow = useRef<ReactFlowInstance<DeviceNode, LinkEdge> | null>(null)
+  // React Flow ebeveyn düğümlerin çocuklardan önce gelmesini ister: önce çerçeveler.
+  const canvasNodes = useMemo<CanvasNode[]>(() => [...locations, ...nodes], [locations, nodes])
+
+  const flow = useRef<ReactFlowInstance<CanvasNode, LinkEdge> | null>(null)
   const canvas = useRef<HTMLElement>(null)
   const [leftOpen, setLeftOpen] = useState(false)
   const [rightOpen, setRightOpen] = useState(false)
+  const [leftTab, setLeftTab] = useState<'locations' | 'catalog'>('locations')
 
   useEffect(() => {
     void useTopology.getState().load(t('project.defaultName'))
@@ -117,37 +146,65 @@ export function EditorPage() {
     }
   }
 
+  function canvasCenter(): XYPosition | null {
+    const rect = canvas.current?.getBoundingClientRect()
+    if (!rect || !flow.current) return null
+    return flow.current.screenToFlowPosition({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 3,
+    })
+  }
+
   function onDrop(event: DragEvent) {
     const id = Number(event.dataTransfer.getData(MODEL_MIME))
     const model = store.catalog.find((m) => m.id === id)
     if (!model || !flow.current) return
     event.preventDefault()
-    store.addDevice(
-      model,
-      flow.current.screenToFlowPosition({ x: event.clientX, y: event.clientY }),
-    )
+    const point = flow.current.screenToFlowPosition({ x: event.clientX, y: event.clientY })
+    // Bir lokasyon çerçevesinin üstüne bırakılan cihaz o lokasyona ait olur.
+    store.addDevice(model, point, locationAt(locations, point)?.id ?? null)
   }
 
   // Tıklayarak ekleme (dokunmatik ekranlar için): ilk cihaz tuvalin ortasına, sonrakiler
-  // üst üste binmesin diye en alttaki cihazın altına.
+  // üst üste binmesin diye en alttaki serbest cihazın altına.
   function addAtCenter(model: DeviceModel) {
-    const rect = canvas.current?.getBoundingClientRect()
-    if (!rect || !flow.current) return
-    const center = flow.current.screenToFlowPosition({
-      x: rect.left + rect.width / 2 - 120,
-      y: rect.top + rect.height / 3,
-    })
-    const lowest = nodes.reduce<DeviceNode | null>(
-      (low, n) => (!low || n.position.y > low.position.y ? n : low),
-      null,
-    )
+    const center = canvasCenter()
+    if (!center) return
+    const lowest = nodes
+      .filter((n) => !n.parentId)
+      .reduce<DeviceNode | null>((low, n) => (!low || n.position.y > low.position.y ? n : low), null)
     store.addDevice(
       model,
       lowest
         ? { x: lowest.position.x, y: lowest.position.y + (lowest.measured?.height ?? 120) + 60 }
-        : center,
+        : { x: center.x - 120, y: center.y },
     )
     setLeftOpen(false)
+  }
+
+  // Yeni lokasyon: ilki tuvalin ortasına, sonrakiler en sağdaki çerçevenin yanına.
+  function addLocation(name: string) {
+    const center = canvasCenter()
+    if (!center) return
+    const position = locations.length
+      ? {
+          x: Math.max(...locations.map((l) => l.position.x + sizeOf(l).width)) + 60,
+          y: Math.min(...locations.map((l) => l.position.y)),
+        }
+      : { x: center.x - LOCATION_FALLBACK.width / 2, y: center.y - 80 }
+    store.addLocation(name, position)
+  }
+
+  // Serbest bir cihaz bir çerçevenin üstüne sürüklenip bırakılırsa o lokasyona girer.
+  // (Lokasyondan çıkarmak için sağ paneldeki "Lokasyon" seçimi kullanılır.)
+  function onNodeDragStop(_event: unknown, node: CanvasNode) {
+    if (node.type !== 'device' || node.parentId) return
+    const center = {
+      x: node.position.x + (node.measured?.width ?? 0) / 2,
+      y: node.position.y + (node.measured?.height ?? 0) / 2,
+    }
+    const target = locationAt(locations, center)
+    if (target) store.reparent(node.id, target.id)
   }
 
   // Masaüstünde paneller sabit; mobilde düğmeyle açılan çekmece.
@@ -212,8 +269,34 @@ export function EditorPage() {
       </header>
 
       <div className="relative flex min-h-0 flex-1">
-        <aside className={cn(drawer, 'left-0 border-r', leftOpen ? 'block' : 'hidden md:block')}>
-          <Catalog onAdd={addAtCenter} />
+        <aside
+          className={cn(
+            drawer,
+            'left-0 flex-col gap-2 border-r',
+            leftOpen ? 'flex' : 'hidden md:flex',
+          )}
+        >
+          <div className="grid grid-cols-2 gap-1" role="tablist">
+            {(['locations', 'catalog'] as const).map((tab) => (
+              <Button
+                key={tab}
+                role="tab"
+                aria-selected={leftTab === tab}
+                size="sm"
+                variant={leftTab === tab ? 'default' : 'outline'}
+                onClick={() => setLeftTab(tab)}
+              >
+                {t(`tabs.${tab}`)}
+              </Button>
+            ))}
+          </div>
+          <div className="min-h-0 flex-1">
+            {leftTab === 'locations' ? (
+              <Locations onAddLocation={addLocation} />
+            ) : (
+              <Catalog onAdd={addAtCenter} />
+            )}
+          </div>
         </aside>
 
         <main
@@ -232,7 +315,7 @@ export function EditorPage() {
           ) : (
             status === 'ready' && (
               <ReactFlow
-                nodes={nodes}
+                nodes={canvasNodes}
                 edges={edges}
                 nodeTypes={nodeTypes}
                 edgeTypes={edgeTypes}
@@ -240,6 +323,7 @@ export function EditorPage() {
                 onEdgesChange={store.onEdgesChange}
                 onConnect={store.connect}
                 isValidConnection={store.canConnect}
+                onNodeDragStop={onNodeDragStop}
                 connectionMode={ConnectionMode.Loose}
                 connectOnClick={false}
                 onInit={(instance) => {
@@ -253,7 +337,7 @@ export function EditorPage() {
                 <Controls />
                 <Legend />
                 <RulesBox />
-                {nodes.length === 0 && (
+                {canvasNodes.length === 0 && (
                   <Panel position="top-center" className="text-sm text-muted-foreground">
                     {t('project.empty')}
                   </Panel>

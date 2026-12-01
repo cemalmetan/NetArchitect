@@ -17,7 +17,7 @@
     "defaultName": "İlk proje",
     "name": "Proje adı",
     "loadError": "Proje yüklenemedi. Sunucunun çalıştığını kontrol edip sayfayı yenileyin.",
-    "empty": "Başlamak için soldaki katalogdan bir cihazı tuvale sürükleyin."
+    "empty": "Başlamak için soldan bir lokasyon ekleyin ya da katalogdan bir cihazı tuvale sürükleyin."
   },
   "save": {
     "saved": "Kaydedildi",
@@ -32,7 +32,8 @@
     "switch": "Switch",
     "ap": "Wi-Fi AP",
     "camera": "Kamera",
-    "phone": "IP telefon"
+    "phone": "IP telefon",
+    "wan": "Fiber WAN"
   },
   "catalog": {
     "title": "Cihaz kataloğu",
@@ -43,7 +44,7 @@
   },
   "panel": {
     "title": "Özellikler",
-    "empty": "Özelliklerini görmek için tuvalden bir cihaz, port veya hat seçin."
+    "empty": "Özelliklerini görmek için bir lokasyon, cihaz, port veya hat seçin."
   },
   "device": {
     "title": "Cihaz",
@@ -53,7 +54,11 @@
     "notePlaceholder": "Hat, sağlayıcı, hız, yapılacak iş…",
     "portHint": "Ayarlamak için porta tıklayın; Shift ile birden fazla port seçin.",
     "selectAll": "Tüm portları seç",
-    "delete": "Cihazı sil"
+    "delete": "Cihazı sil",
+    "vendor": "Marka",
+    "model": "Model",
+    "serial": "Seri no",
+    "vlan": "VLAN"
   },
   "port": {
     "title": "Port",
@@ -104,6 +109,66 @@
     "addRule": "Kural ekle",
     "ruleN": "{{n}}. kural",
     "delete": "Sil"
+  },
+  "tabs": {
+    "locations": "Lokasyonlar",
+    "catalog": "Katalog"
+  },
+  "group": {
+    "modem": "Modem",
+    "wan": "Fiber WAN",
+    "nvr": "NVR",
+    "pbx": "IP santral",
+    "server": "Server",
+    "camera": "Kamera",
+    "pc": "PC",
+    "phone": "IP telefon",
+    "iot": "IoT cihazı",
+    "wifi": "WiFi",
+    "other": "Diğer"
+  },
+  "location": {
+    "title": "Lokasyon",
+    "add": "Lokasyon ekle",
+    "name": "Lokasyon adı",
+    "namePlaceholder": "Yeni lokasyon (ör. Restoran)",
+    "description": "Açıklama",
+    "descriptionPlaceholder": "Adres, kat, dolap, erişim bilgisi…",
+    "empty": "Önce bir lokasyon ekleyin; cihazları lokasyonun içine ekleyeceksiniz.",
+    "delete": "Lokasyonu sil",
+    "confirmDelete": "\"{{name}}\" lokasyonu silinsin mi? İçindeki kutular tuvalde kalır.",
+    "confirmDeleteItems": "\"{{name}}\" lokasyonu ve içindeki {{count}} cihaz kaydı silinsin mi? Switch gibi kutular tuvalde kalır.",
+    "summary": "{{count}} cihaz",
+    "pending": "{{count}} atanmamış"
+  },
+  "inventory": {
+    "title": "Uç cihaz",
+    "group": "Cihaz grubu",
+    "name": "Cihaz adı",
+    "namePlaceholder": "Ad (boşsa {{prefix}}-01)",
+    "count": "Adet",
+    "add": "Cihaz ekle",
+    "empty": "Bu lokasyonda henüz cihaz yok.",
+    "hintItem": "Birden fazla eklerseniz ad numaralanır (KAM-01, KAM-02…). Cihaz bir switch portuna atanır.",
+    "hintNode": "Modem ve Fiber WAN tuvalde kutu olarak eklenir; hatlarını elle çekersiniz.",
+    "auto": "{{count}} cihazı portlara ata",
+    "autoPlan": "Eklenecek switch: {{sizes}} port (son port uplink için ayrılır).",
+    "autoFits": "Mevcut switch'lerdeki boş portlar yetiyor; yeni switch eklenmeyecek.",
+    "unassigned": "atanmamış",
+    "port": "Bağlı olduğu port",
+    "description": "Konum açıklaması",
+    "descriptionPlaceholder": "Ör. Otopark girişi, 3. direk",
+    "delete": "Cihazı sil",
+    "ip": "IP adresi"
+  },
+  "images": {
+    "title": "Resimler",
+    "add": "Resim ekle",
+    "uploading": "Yükleniyor…",
+    "remove": "Resmi kaldır",
+    "open": "Büyük hâlini aç",
+    "failed": "Resim yüklenemedi. JPG, PNG, WebP ya da GIF; en fazla 5 MB.",
+    "tooLarge": "Dosya sunucunun kabul ettiğinden büyük."
   },
   "actions": {
     "logout": "Çıkış",

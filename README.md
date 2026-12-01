@@ -8,8 +8,9 @@ geçtiğini görün.
 firewalls and end devices, connect ports, and see which VLANs travel over each link.*
 
 > Durum: erken geliştirme. Giriş (JWT + 3 hatalı girişte 3 saat kilit), katalogdan cihaz ekleme,
-> porttan porta hat çekme, VLAN tanımlama ve portlara atama, iş akışı (adımlar ve kurallar),
-> otomatik kayıt çalışıyor. Lokasyon bölgeleri, dışa aktarma ve çoklu proje henüz yok.
+> porttan porta hat çekme, VLAN tanımlama ve portlara atama, lokasyonlar ve cihaz envanteri,
+> cihaz sayısına göre otomatik switch ve port ataması, resim ekleme, iş akışı (adımlar ve
+> kurallar), otomatik kayıt çalışıyor. Dışa aktarma ve çoklu proje henüz yok.
 
 ## Yapı
 
@@ -22,6 +23,7 @@ Tek bir Laravel 12 projesidir; arayüz Laravel'in içinde React ile yazılmışt
 | `resources/js/pages`, `components` | Ekranlar ve bileşenler (tasarım değişiklikleri burada yapılır) |
 | `resources/js/locales` | Türkçe ve İngilizce metinler |
 | `resources/views/app.blade.php` | React uygulamasını yükleyen tek Blade sayfası |
+| `public/uploads/` | Yüklenen cihaz ve lokasyon fotoğrafları (depoya girmez; adresi bilen görebilir) |
 | `database/data/device-models.json` | Ortak cihaz kataloğu (yeni model eklemek için bu dosyayı düzenleyin) |
 
 ## Gereksinimler
