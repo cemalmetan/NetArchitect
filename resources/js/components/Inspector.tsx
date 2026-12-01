@@ -1,4 +1,4 @@
-import { FileText, ListChecks, Plus, Tags, Trash2 } from 'lucide-react'
+import { FileText, ListChecks, MonitorSmartphone, Plus, Tags, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -116,7 +116,7 @@ function ItemEditor({ item }: { item: InventoryItem }) {
   const nodes = useTopology((s) => s.nodes)
   const items = useTopology((s) => s.items)
   const edges = useTopology((s) => s.edges)
-  const { updateItem, removeItem, assignItem, updatePorts } = useTopology.getState()
+  const { updateItem, removeItem, assignItem } = useTopology.getState()
 
   // Atanabilecek portlar: switch'lerin boş bakır portları (bu cihazın kendi portu dahil).
   const used = new Set<string>()
@@ -139,13 +139,11 @@ function ItemEditor({ item }: { item: InventoryItem }) {
     }))
     .filter((s) => s.ports.length > 0)
 
-  function setVlan(vlan: number | null) {
-    updateItem(item.id, { vlan })
-    // Porta bağlıysa port da aynı VLAN'da access olur.
-    if (vlan !== null && item.nodeId && item.portId) {
-      updatePorts(item.nodeId, [item.portId], { mode: 'access', vlans: [vlan] })
-    }
-  }
+  // Porta bağlıysa port da aynı VLAN'da access olur (depo bunu kendisi yapar).
+  const setVlan = (vlan: number | null) => updateItem(item.id, { vlan })
+  const detailCount =
+    [item.vendor, item.serial, item.mac, item.username, item.password].filter(Boolean).length +
+    item.images.length
 
   return (
     <Section title={t('inventory.title')}>
@@ -197,12 +195,8 @@ function ItemEditor({ item }: { item: InventoryItem }) {
       <Field label={t('port.vlan')}>
         <VlanSelect value={item.vlan} onChange={setVlan} />
       </Field>
-      <Field label={t('device.serial')}>
-        <Input
-          value={item.serial}
-          className="font-mono"
-          onChange={(e) => updateItem(item.id, { serial: e.target.value })}
-        />
+      <Field label={t('device.model')}>
+        <Input value={item.model} onChange={(e) => updateItem(item.id, { model: e.target.value })} />
       </Field>
       <Field label={t('inventory.description')}>
         <textarea
@@ -213,11 +207,31 @@ function ItemEditor({ item }: { item: InventoryItem }) {
           onChange={(e) => updateItem(item.id, { description: e.target.value })}
         />
       </Field>
-      <ImageList images={item.images} onChange={(images) => updateItem(item.id, { images })} />
-      <Button variant="destructive" size="sm" onClick={() => removeItem(item.id)}>
-        <Trash2 />
-        {t('inventory.delete')}
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-full"
+        onClick={() => useUi.getState().open({ type: 'item', itemId: item.id })}
+      >
+        <FileText />
+        {t('device.details')}
+        {detailCount > 0 && <span className="font-mono text-muted-foreground">({detailCount})</span>}
       </Button>
+      <p className="text-[11px] text-muted-foreground">{t('inventory.detailsHint')}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => useUi.getState().open({ type: 'clients', locationId: item.locationId })}
+        >
+          <MonitorSmartphone />
+          {t('clients.openTable')}
+        </Button>
+        <Button variant="destructive" size="sm" onClick={() => removeItem(item.id)}>
+          <Trash2 />
+          {t('inventory.delete')}
+        </Button>
+      </div>
     </Section>
   )
 }

@@ -176,7 +176,13 @@ export interface InventoryItem {
   name: string
   ip: string
   vlan: number | null
+  vendor: string
+  model: string
   serial: string
+  mac: string
+  /** Cihazın yönetim arayüzü giriş bilgileri (not amaçlı; proje verisi veritabanında şifreli). */
+  username: string
+  password: string
   /** Cihazın lokasyon içindeki yeri (ör. "Otopark girişi, direk 3"). */
   description: string
   images: string[]

@@ -231,7 +231,9 @@
     "sfpPorts": "SFP",
     "sfpSpeed": "SFP hızı",
     "vlan": "Cihazların VLAN’ı",
-    "vlanDefault": "Varsayılan (VLAN 1)"
+    "vlanDefault": "Varsayılan (VLAN 1)",
+    "mac": "MAC adresi",
+    "detailsHint": "Marka, seri no, MAC, kullanıcı adı / şifre ve resimler."
   },
   "images": {
     "title": "Resimler",
@@ -250,6 +252,52 @@
     "ports": "port",
     "vlanNetworks": "VLAN’lar ve IP ağları",
     "noSubnet": "IP ağı girilmemiş"
+  },
+  "clients": {
+    "title": "Client cihazları tablosu",
+    "short": "Client’lar",
+    "openTable": "Tabloda düzenle",
+    "allLocations": "Tüm lokasyonlar",
+    "allGroups": "Tüm gruplar",
+    "search": "Ad, IP, model, port ara",
+    "sort": "Sıralama",
+    "sortBy": {
+      "location": "Lokasyon / grup / port",
+      "port": "Switch / port",
+      "name": "Ad",
+      "ip": "IP"
+    },
+    "showPasswords": "Şifreleri göster",
+    "hidePasswords": "Şifreleri gizle",
+    "count": "{{shown}} / {{total}} cihaz",
+    "targetSelected": "{{count}} seçili satıra",
+    "targetAll": "Seçim yok: görünen {{count}} satırın hepsine",
+    "bulkField": "Toplu doldurulacak alan",
+    "bulkValue": "Değer",
+    "bulkApply": "Hepsine yaz",
+    "bulkDone": "{{count}} satır güncellendi.",
+    "startIp": "Başlangıç IP’si (sıralı verilir)",
+    "ipApply": "IP’leri sırayla ver",
+    "ipInvalid": "Başlangıç IP’si geçerli bir IPv4 adresi olmalı (ör. 192.168.3.11).",
+    "ipDone": "{{count}} cihaza {{first}} – {{last}} arası IP verildi (sonu .0 ve .255 olanlar atlandı).",
+    "ipClash": "Dikkat: {{ip}} başka bir cihazda da kullanılıyor.",
+    "empty": "Bu süzgeçle eşleşen client cihazı yok.",
+    "selectAll": "Tümünü seç",
+    "hint": "Hücreye tıklayıp yazın; Tab sağa, Enter aşağıya geçer (Shift+Enter yukarı). Toplu işlemler seçili satırlara, seçim yoksa görünen tüm satırlara uygulanır; IP’ler tablodaki sıraya göre verilir. Kırmızı IP: iki cihazda aynı, geçersiz ya da VLAN’ının ağının dışında.",
+    "col": {
+      "name": "Ad",
+      "port": "Switch · Port",
+      "ip": "IP",
+      "vendor": "Marka",
+      "model": "Model",
+      "serial": "Seri no",
+      "mac": "MAC",
+      "username": "Kullanıcı",
+      "password": "Şifre",
+      "description": "Konum açıklaması",
+      "vlan": "VLAN"
+    },
+    "ipOutside": "Dikkat: {{count}} cihazın IP’si VLAN’ının ağının dışında kaldı (ilk: {{first}}); kırmızı IP’leri kontrol edin."
   },
   "actions": {
     "logout": "Çıkış",

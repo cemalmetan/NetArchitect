@@ -1,7 +1,15 @@
 import { create } from 'zustand'
 
 /** Açık olan pencere. Cihaz ayrıntıları için hangi cihazın açıldığı da tutulur. */
-export type Dialog = { type: 'vlans' } | { type: 'workflow' } | { type: 'device'; nodeId: string } | null
+export type Dialog =
+  | { type: 'vlans' }
+  | { type: 'workflow' }
+  | { type: 'device'; nodeId: string }
+  /** `back` verilirse pencere kapanınca oraya dönülür (ör. client tablosu). */
+  | { type: 'item'; itemId: string; back?: { type: 'clients'; locationId?: string } }
+  /** Client tablosu; isteğe bağlı olarak bir lokasyona süzülmüş açılır. */
+  | { type: 'clients'; locationId?: string }
+  | null
 
 /** Tuvalin üstünde birkaç saniye görünen bildirim; metin çeviri anahtarı olarak taşınır. */
 export interface Notice {

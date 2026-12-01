@@ -231,7 +231,9 @@
     "sfpPorts": "SFP",
     "sfpSpeed": "SFP speed",
     "vlan": "VLAN of the devices",
-    "vlanDefault": "Default (VLAN 1)"
+    "vlanDefault": "Default (VLAN 1)",
+    "mac": "MAC address",
+    "detailsHint": "Vendor, serial no., MAC, username / password and images."
   },
   "images": {
     "title": "Images",
@@ -250,6 +252,52 @@
     "ports": "port",
     "vlanNetworks": "VLANs and IP networks",
     "noSubnet": "no IP network set"
+  },
+  "clients": {
+    "title": "Client devices table",
+    "short": "Clients",
+    "openTable": "Edit in table",
+    "allLocations": "All locations",
+    "allGroups": "All groups",
+    "search": "Search name, IP, model, port",
+    "sort": "Sort",
+    "sortBy": {
+      "location": "Location / group / port",
+      "port": "Switch / port",
+      "name": "Name",
+      "ip": "IP"
+    },
+    "showPasswords": "Show passwords",
+    "hidePasswords": "Hide passwords",
+    "count": "{{shown}} / {{total}} devices",
+    "targetSelected": "To {{count}} selected rows",
+    "targetAll": "No selection: to all {{count}} visible rows",
+    "bulkField": "Field to fill",
+    "bulkValue": "Value",
+    "bulkApply": "Write to all",
+    "bulkDone": "{{count}} rows updated.",
+    "startIp": "Start IP (assigned in order)",
+    "ipApply": "Assign IPs in order",
+    "ipInvalid": "The start IP must be a valid IPv4 address (e.g. 192.168.3.11).",
+    "ipDone": "Assigned {{first}} – {{last}} to {{count}} devices (addresses ending in .0 and .255 skipped).",
+    "ipClash": "Warning: {{ip}} is also used by another device.",
+    "empty": "No client devices match this filter.",
+    "selectAll": "Select all",
+    "hint": "Click a cell and type; Tab moves right, Enter moves down (Shift+Enter up). Bulk actions apply to the selected rows, or to all visible rows when nothing is selected; IPs follow the table order. A red IP is used twice, invalid, or outside its VLAN network.",
+    "col": {
+      "name": "Name",
+      "port": "Switch · Port",
+      "ip": "IP",
+      "vendor": "Vendor",
+      "model": "Model",
+      "serial": "Serial no.",
+      "mac": "MAC",
+      "username": "Username",
+      "password": "Password",
+      "description": "Where it is",
+      "vlan": "VLAN"
+    },
+    "ipOutside": "Warning: the IP of {{count}} devices falls outside their VLAN network (first: {{first}}); check the IPs in red."
   },
   "actions": {
     "logout": "Sign out",

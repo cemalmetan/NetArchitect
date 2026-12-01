@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { useTopology } from '@/stores/topology'
+import { useUi } from '@/stores/ui'
 import { CLIENT_GROUPS, GROUP_COLORS, planSwitches } from '@/topology/types'
 import type { LocationNode } from '@/topology/types'
 
@@ -134,8 +135,15 @@ function LocationDevices({ location }: { location: LocationNode }) {
       )}
 
       {items.length > 0 && (
-        <h3 className="border-b pb-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-          {t('inventory.clients')} <span className="font-mono font-normal">{items.length}</span>
+        <h3 className="flex items-center border-b pb-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+          {t('inventory.clients')} <span className="ml-1 font-mono font-normal">{items.length}</span>
+          <button
+            type="button"
+            onClick={() => useUi.getState().open({ type: 'clients', locationId: location.id })}
+            className="ml-auto rounded px-1 text-[10px] font-medium tracking-normal normal-case text-primary hover:bg-accent"
+          >
+            {t('clients.openTable')}
+          </button>
         </h3>
       )}
       {CLIENT_GROUPS.map((group) => {

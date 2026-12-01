@@ -1,12 +1,14 @@
 import { Background, ConnectionMode, Controls, Panel, ReactFlow } from '@xyflow/react'
 import type { FinalConnectionState, ReactFlowInstance, XYPosition } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { ListChecks, LogOut, Network, PanelLeft, PanelRight, Pencil, Tags } from 'lucide-react'
+import { ListChecks, LogOut, MonitorSmartphone, Network, PanelLeft, PanelRight, Pencil, Tags } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Catalog, MODEL_MIME } from '@/components/Catalog'
+import { ClientTable } from '@/components/ClientTable'
 import { DeviceDialog } from '@/components/DeviceDialog'
+import { ItemDialog } from '@/components/ItemDialog'
 import { DeviceNodeView } from '@/components/DeviceNodeView'
 import { Inspector } from '@/components/Inspector'
 import { LinkEdgeView } from '@/components/LinkEdgeView'
@@ -118,6 +120,16 @@ function Dialogs() {
 
   if (dialog?.type === 'vlans') return <VlanDialog onClose={close} />
   if (dialog?.type === 'device') return <DeviceDialog nodeId={dialog.nodeId} onClose={close} />
+  if (dialog?.type === 'clients') return <ClientTable locationId={dialog.locationId} onClose={close} />
+  if (dialog?.type === 'item') {
+    const back = dialog.back
+    return (
+      <ItemDialog
+        itemId={dialog.itemId}
+        onClose={() => (back ? useUi.getState().open(back) : close())}
+      />
+    )
+  }
   if (dialog?.type === 'workflow') {
     return (
       <Modal title={t('workflow.title')} onClose={close} className="max-w-3xl">
@@ -329,6 +341,16 @@ export function EditorPage() {
         >
           <Tags />
           <span className="hidden xl:inline">{t('vlan.title')}</span>
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          title={t('clients.title')}
+          aria-label={t('clients.title')}
+          onClick={() => useUi.getState().open({ type: 'clients' })}
+        >
+          <MonitorSmartphone />
+          <span className="hidden xl:inline">{t('clients.short')}</span>
         </Button>
         <Button
           variant="ghost"

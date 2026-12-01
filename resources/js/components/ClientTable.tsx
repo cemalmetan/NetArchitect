@@ -1,0 +1,491 @@
+import { Eye, EyeOff, FileText, ListOrdered, Wand2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Modal } from '@/components/Modal'
+import { SecretInput } from '@/components/SecretInput'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/utils'
+import { useTopology } from '@/stores/topology'
+import { useUi } from '@/stores/ui'
+import { compareIp, inSubnet, ipSequence, parseIpv4 } from '@/topology/ip'
+import { CLIENT_GROUPS, GROUP_COLORS } from '@/topology/types'
+import type { InventoryItem, ItemGroup } from '@/topology/types'
+
+const selectClass =
+  'h-8 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+const cellInput = 'h-7 rounded-sm border-transparent bg-transparent px-1.5 text-xs shadow-none hover:border-border focus-visible:border-ring'
+
+/** Metin olarak düzenlenen sütunlar; sırası tablodaki sıradır. */
+const TEXT_COLUMNS = ['name', 'ip', 'vendor', 'model', 'serial', 'mac', 'username', 'password', 'description'] as const
+type TextColumn = (typeof TEXT_COLUMNS)[number]
+
+/** Toplu doldurmada aynı değerin yazılabildiği alanlar. */
+const BULK_FIELDS = ['vendor', 'model', 'username', 'password', 'vlan', 'description'] as const
+type BulkField = (typeof BULK_FIELDS)[number]
+
+type SortKey = 'location' | 'port' | 'name' | 'ip'
+
+/**
+ * Enter: aynı sütunda bir alt satıra geç (Shift+Enter yukarı). Tab zaten soldan sağa gider.
+ * Hücreler data-row / data-col ile işaretlidir.
+ */
+function moveOnEnter(event: KeyboardEvent<HTMLElement>) {
+  if (event.key !== 'Enter') return
+  const target = event.target as HTMLElement
+  const row = Number(target.dataset.row)
+  const col = target.dataset.col
+  if (Number.isNaN(row) || !col) return
+  event.preventDefault()
+  const next = document.querySelector<HTMLInputElement>(
+    `[data-row="${row + (event.shiftKey ? -1 : 1)}"][data-col="${col}"]`,
+  )
+  next?.focus()
+  next?.select?.()
+}
+
+function Th({ children, className }: { children?: ReactNode; className?: string }) {
+  return (
+    <th
+      className={cn(
+        'sticky top-0 z-10 border-b bg-card px-1.5 py-1.5 text-left text-[11px] font-semibold whitespace-nowrap text-muted-foreground',
+        className,
+      )}
+    >
+      {children}
+    </th>
+  )
+}
+
+/**
+ * Tüm client cihazları tek tabloda: yerinde düzenleme, süzme, sıralama, seçili satırlara toplu
+ * değer yazma ve sıralı IP verme. Kamera, PC gibi çok sayıda cihazın bilgisini girmenin asıl yeri.
+ */
+export function ClientTable({ locationId, onClose }: { locationId?: string; onClose: () => void }) {
+  const { t } = useTranslation()
+  const items = useTopology((s) => s.items)
+  const nodes = useTopology((s) => s.nodes)
+  const locations = useTopology((s) => s.locations)
+  const vlans = useTopology((s) => s.vlans)
+  const updateItems = useTopology((s) => s.updateItems)
+
+  const [location, setLocation] = useState(locationId ?? '')
+  const [group, setGroup] = useState<ItemGroup | ''>('')
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<SortKey>('location')
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [reveal, setReveal] = useState(false)
+
+  const [bulkField, setBulkField] = useState<BulkField>('model')
+  const [bulkValue, setBulkValue] = useState('')
+  const [startIp, setStartIp] = useState('')
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
+
+  const locationName = useMemo(
+    () => new Map(locations.map((l) => [l.id, l.data.name])),
+    [locations],
+  )
+  /** Kaydın bağlı olduğu switch ve port; sıralamada port numarası sayısal karşılaştırılır. */
+  const portOf = useMemo(() => {
+    const map = new Map<string, { label: string; node: string; index: number }>()
+    for (const item of items) {
+      const node = nodes.find((n) => n.id === item.nodeId)
+      const index = node?.data.ports.findIndex((p) => p.id === item.portId) ?? -1
+      if (node && index >= 0) {
+        map.set(item.id, {
+          label: `${node.data.name} · ${node.data.ports[index].name}`,
+          node: node.data.name,
+          index,
+        })
+      }
+    }
+    return map
+  }, [items, nodes])
+
+  const rows = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase('tr')
+    const list = items.filter(
+      (i) =>
+        (!location || i.locationId === location) &&
+        (!group || i.group === group) &&
+        (!needle ||
+          [i.name, i.ip, i.vendor, i.model, i.serial, i.mac, i.username, i.description, portOf.get(i.id)?.label]
+            .join(' ')
+            .toLocaleLowerCase('tr')
+            .includes(needle)),
+    )
+    const byPort = (a: InventoryItem, b: InventoryItem) => {
+      const pa = portOf.get(a.id)
+      const pb = portOf.get(b.id)
+      if (!pa || !pb) return pa ? -1 : pb ? 1 : 0
+      return pa.node.localeCompare(pb.node, 'tr', { numeric: true }) || pa.index - pb.index
+    }
+    const compare: Record<SortKey, (a: InventoryItem, b: InventoryItem) => number> = {
+      location: (a, b) =>
+        (locationName.get(a.locationId) ?? '').localeCompare(locationName.get(b.locationId) ?? '', 'tr') ||
+        a.group.localeCompare(b.group) ||
+        byPort(a, b) ||
+        a.name.localeCompare(b.name, 'tr', { numeric: true }),
+      port: (a, b) => byPort(a, b) || a.name.localeCompare(b.name, 'tr', { numeric: true }),
+      name: (a, b) => a.name.localeCompare(b.name, 'tr', { numeric: true }),
+      ip: (a, b) => compareIp(a.ip, b.ip),
+    }
+    return [...list].sort(compare[sort])
+  }, [items, location, group, query, sort, portOf, locationName])
+
+  // Seçim yalnızca görünen satırlar için geçerli; süzgeç değişince görünmeyenler sayılmaz.
+  const visibleSelected = rows.filter((r) => selected.has(r.id))
+  const allSelected = rows.length > 0 && visibleSelected.length === rows.length
+
+  function toggle(id: string) {
+    setSelected((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  function toggleAll() {
+    setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.id)))
+  }
+
+  /** Toplu işlemin uygulanacağı satırlar: seçili olanlar, hiç seçim yoksa görünen tüm satırlar. */
+  const targets = visibleSelected.length ? visibleSelected : rows
+
+  function applyBulk() {
+    if (targets.length === 0) return
+    const value = bulkValue.trim()
+    const patch =
+      bulkField === 'vlan'
+        ? { vlan: value ? Number(value) : null }
+        : { [bulkField]: bulkField === 'password' ? bulkValue : value }
+    updateItems(targets.map((r) => ({ id: r.id, patch })))
+    setMessage({ text: t('clients.bulkDone', { count: targets.length }), error: false })
+  }
+
+  function applyIps() {
+    const sequence = ipSequence(startIp, targets.length)
+    if (!sequence) {
+      setMessage({ text: t('clients.ipInvalid'), error: true })
+      return
+    }
+    // Aynı IP'nin başka bir kayıtta (bu işlemin dışında) kullanılıp kullanılmadığı.
+    const others = new Set(
+      items.filter((i) => !targets.some((r) => r.id === i.id) && i.ip).map((i) => parseIpv4(i.ip)),
+    )
+    const clash = sequence.find((ip) => others.has(parseIpv4(ip)))
+    // VLAN'ının IP ağı girilmişse, verilen IP o ağın dışına taşıyor mu? (ör. .254'ten başlayıp .4.x'e geçmek)
+    const outside = targets.filter((r, index) => {
+      const subnet = vlans.find((v) => v.id === r.vlan)?.subnet ?? ''
+      return inSubnet(sequence[index], subnet) === false
+    })
+    updateItems(targets.map((r, index) => ({ id: r.id, patch: { ip: sequence[index] } })))
+    const done = t('clients.ipDone', { count: targets.length, first: sequence[0], last: sequence[sequence.length - 1] })
+    const problems = [
+      clash && t('clients.ipClash', { ip: clash }),
+      outside.length > 0 && t('clients.ipOutside', { count: outside.length, first: outside[0].name }),
+    ].filter(Boolean)
+    setMessage({ text: [done, ...problems].join(' '), error: problems.length > 0 })
+  }
+
+  // Aynı IP birden çok kayıtta varsa hücre kırmızı çerçeveyle işaretlenir.
+  const duplicateIps = useMemo(() => {
+    const seen = new Map<string, number>()
+    for (const i of items) if (i.ip.trim()) seen.set(i.ip.trim(), (seen.get(i.ip.trim()) ?? 0) + 1)
+    return new Set([...seen].filter(([, n]) => n > 1).map(([ip]) => ip))
+  }, [items])
+
+  const vlanOf = (id: number | null) => vlans.find((v) => v.id === id)
+
+  return (
+    <Modal title={t('clients.title')} onClose={onClose} className="max-w-[min(96vw,1400px)]">
+      <div className="space-y-3">
+        {/* Süzgeçler */}
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            aria-label={t('location.title')}
+            className={selectClass}
+          >
+            <option value="">{t('clients.allLocations')}</option>
+            {locations.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.data.name}
+              </option>
+            ))}
+          </select>
+          <select
+            value={group}
+            onChange={(e) => setGroup(e.target.value as ItemGroup | '')}
+            aria-label={t('inventory.group')}
+            className={selectClass}
+          >
+            <option value="">{t('clients.allGroups')}</option>
+            {CLIENT_GROUPS.map((g) => (
+              <option key={g} value={g}>
+                {t(`group.${g}`)}
+              </option>
+            ))}
+          </select>
+          <Input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('clients.search')}
+            aria-label={t('clients.search')}
+            className="h-8 w-56"
+          />
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortKey)}
+            aria-label={t('clients.sort')}
+            className={selectClass}
+          >
+            {(['location', 'port', 'name', 'ip'] as const).map((key) => (
+              <option key={key} value={key}>
+                {t(`clients.sortBy.${key}`)}
+              </option>
+            ))}
+          </select>
+          <Button variant="outline" size="sm" onClick={() => setReveal((v) => !v)}>
+            {reveal ? <EyeOff /> : <Eye />}
+            {t(reveal ? 'clients.hidePasswords' : 'clients.showPasswords')}
+          </Button>
+          <span className="ml-auto text-xs text-muted-foreground">
+            {t('clients.count', { shown: rows.length, total: items.length })}
+          </span>
+        </div>
+
+        {/* Toplu işlemler */}
+        <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 p-2 text-xs">
+          <span className="font-medium">
+            {visibleSelected.length
+              ? t('clients.targetSelected', { count: visibleSelected.length })
+              : t('clients.targetAll', { count: rows.length })}
+          </span>
+          <span className="text-muted-foreground">·</span>
+          <select
+            value={bulkField}
+            onChange={(e) => {
+              setBulkField(e.target.value as BulkField)
+              setBulkValue('')
+            }}
+            aria-label={t('clients.bulkField')}
+            className={selectClass}
+          >
+            {BULK_FIELDS.map((f) => (
+              <option key={f} value={f}>
+                {t(`clients.col.${f}`)}
+              </option>
+            ))}
+          </select>
+          {bulkField === 'vlan' ? (
+            <select
+              value={bulkValue}
+              onChange={(e) => setBulkValue(e.target.value)}
+              aria-label={t('clients.bulkValue')}
+              className={selectClass}
+            >
+              <option value="">—</option>
+              {vlans.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.id} · {v.name}
+                </option>
+              ))}
+            </select>
+          ) : bulkField === 'password' ? (
+            <SecretInput
+              value={bulkValue}
+              onChange={setBulkValue}
+              revealed={reveal}
+              aria-label={t('clients.bulkValue')}
+              className="h-8 w-44"
+            />
+          ) : (
+            <Input
+              value={bulkValue}
+              onChange={(e) => setBulkValue(e.target.value)}
+              placeholder={t('clients.bulkValue')}
+              aria-label={t('clients.bulkValue')}
+              className="h-8 w-44"
+            />
+          )}
+          <Button size="sm" onClick={applyBulk} disabled={targets.length === 0}>
+            <Wand2 />
+            {t('clients.bulkApply')}
+          </Button>
+          <span className="text-muted-foreground">·</span>
+          <Input
+            value={startIp}
+            onChange={(e) => setStartIp(e.target.value)}
+            placeholder="192.168.3.11"
+            aria-label={t('clients.startIp')}
+            title={t('clients.startIp')}
+            className="h-8 w-36 font-mono"
+          />
+          <Button size="sm" variant="outline" onClick={applyIps} disabled={targets.length === 0}>
+            <ListOrdered />
+            {t('clients.ipApply')}
+          </Button>
+        </div>
+        {message && (
+          <p role="status" className={cn('text-xs', message.error ? 'text-destructive' : 'text-muted-foreground')}>
+            {message.text}
+          </p>
+        )}
+
+        {/* Tablo */}
+        <div className="max-h-[60vh] overflow-auto rounded-md border">
+          {rows.length === 0 ? (
+            <p className="p-6 text-center text-sm text-muted-foreground">{t('clients.empty')}</p>
+          ) : (
+            <table className="w-full border-collapse text-xs">
+              <thead>
+                <tr>
+                  <Th className="w-8">
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={toggleAll}
+                      aria-label={t('clients.selectAll')}
+                    />
+                  </Th>
+                  <Th>{t('clients.col.name')}</Th>
+                  <Th>{t('inventory.group')}</Th>
+                  <Th>{t('location.title')}</Th>
+                  <Th>{t('clients.col.port')}</Th>
+                  <Th>{t('clients.col.ip')}</Th>
+                  <Th>VLAN</Th>
+                  <Th>{t('clients.col.vendor')}</Th>
+                  <Th>{t('clients.col.model')}</Th>
+                  <Th>{t('clients.col.serial')}</Th>
+                  <Th>MAC</Th>
+                  <Th>{t('clients.col.username')}</Th>
+                  <Th>{t('clients.col.password')}</Th>
+                  <Th>{t('clients.col.description')}</Th>
+                  <Th />
+                </tr>
+              </thead>
+              <tbody onKeyDown={moveOnEnter}>
+                {rows.map((item, row) => {
+                  const set = (patch: Partial<InventoryItem>) => updateItems([{ id: item.id, patch }])
+                  const text = (col: TextColumn, className = '') => (
+                    <Input
+                      value={item[col]}
+                      data-row={row}
+                      data-col={col}
+                      aria-label={`${item.name} · ${t(`clients.col.${col}`)}`}
+                      autoComplete="off"
+                      spellCheck={false}
+                      className={cn(cellInput, className)}
+                      onChange={(e) => set({ [col]: e.target.value })}
+                    />
+                  )
+                  const vlan = vlanOf(item.vlan)
+                  return (
+                    <tr
+                      key={item.id}
+                      className={cn('border-b last:border-b-0 hover:bg-muted/40', selected.has(item.id) && 'bg-accent/50')}
+                    >
+                      <td className="px-1.5">
+                        <input
+                          type="checkbox"
+                          checked={selected.has(item.id)}
+                          onChange={() => toggle(item.id)}
+                          aria-label={item.name}
+                        />
+                      </td>
+                      <td className="min-w-28">{text('name', 'font-mono font-medium')}</td>
+                      <td className="px-1.5 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1">
+                          <span className="size-2.5 rounded-sm" style={{ background: GROUP_COLORS[item.group] }} />
+                          {t(`group.${item.group}`)}
+                        </span>
+                      </td>
+                      <td className="px-1.5 whitespace-nowrap text-muted-foreground">
+                        {locationName.get(item.locationId)}
+                      </td>
+                      <td
+                        className={cn(
+                          'px-1.5 font-mono whitespace-nowrap',
+                          portOf.get(item.id) ? '' : 'text-destructive',
+                        )}
+                      >
+                        {portOf.get(item.id)?.label ?? t('inventory.unassigned')}
+                      </td>
+                      <td className="min-w-32">
+                        {text(
+                          'ip',
+                          cn(
+                            'font-mono',
+                            item.ip.trim() && duplicateIps.has(item.ip.trim()) && 'border-destructive text-destructive',
+                            item.ip.trim() && parseIpv4(item.ip) === null && 'text-destructive',
+                            item.ip.trim() && inSubnet(item.ip, vlanOf(item.vlan)?.subnet ?? '') === false && 'border-destructive text-destructive',
+                          ),
+                        )}
+                      </td>
+                      <td className="min-w-28 px-0.5">
+                        <select
+                          value={item.vlan ?? ''}
+                          data-row={row}
+                          data-col="vlan"
+                          aria-label={`${item.name} · VLAN`}
+                          onChange={(e) => set({ vlan: e.target.value ? Number(e.target.value) : null })}
+                          className="h-7 w-full rounded-sm border border-transparent bg-transparent px-1 text-xs hover:border-border"
+                          style={vlan ? { boxShadow: `inset 3px 0 0 ${vlan.color}` } : undefined}
+                        >
+                          <option value="">—</option>
+                          {vlans.map((v) => (
+                            <option key={v.id} value={v.id}>
+                              {v.id} · {v.name}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="min-w-24">{text('vendor')}</td>
+                      <td className="min-w-28">{text('model')}</td>
+                      <td className="min-w-24">{text('serial', 'font-mono')}</td>
+                      <td className="min-w-32">{text('mac', 'font-mono')}</td>
+                      <td className="min-w-24">{text('username', 'font-mono')}</td>
+                      <td className="min-w-28">
+                        <SecretInput
+                          value={item.password}
+                          onChange={(password) => set({ password })}
+                          revealed={reveal}
+                          aria-label={`${item.name} · ${t('clients.col.password')}`}
+                          className={cellInput}
+                        />
+                      </td>
+                      <td className="min-w-44">{text('description')}</td>
+                      <td className="px-1">
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          aria-label={t('device.details')}
+                          title={t('device.details')}
+                          onClick={() =>
+                            useUi.getState().open({
+                              type: 'item',
+                              itemId: item.id,
+                              back: { type: 'clients', locationId: location || undefined },
+                            })
+                          }
+                        >
+                          <FileText />
+                        </Button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+        <p className="text-[11px] text-muted-foreground">{t('clients.hint')}</p>
+      </div>
+    </Modal>
+  )
+}

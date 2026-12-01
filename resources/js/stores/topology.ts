@@ -131,6 +131,8 @@ interface TopologyState {
   /** Açık projeyi siler; başka proje varsa onu açar, yoksa boş bir tane oluşturur. */
   deleteProject: (fallbackName: string) => Promise<void>
   updateItem: (id: string, patch: Partial<Omit<InventoryItem, 'id'>>) => void
+  /** Birden çok kaydı tek adımda günceller (tablodaki toplu doldurma). */
+  updateItems: (changes: { id: string; patch: Partial<Omit<InventoryItem, 'id'>> }[]) => void
   removeItem: (id: string) => void
   selectItem: (id: string | null) => void
   /** Cihazı bir switch portuna bağlar; `nodeId` null ise bağlantıyı kaldırır. */
@@ -330,7 +332,12 @@ function normalize(doc: ProjectDoc) {
         name: text(i.name),
         ip: text(i.ip),
         vlan: i.vlan ?? null,
+        vendor: text(i.vendor),
+        model: text(i.model),
         serial: text(i.serial),
+        mac: text(i.mac),
+        username: text(i.username),
+        password: text(i.password),
         description: text(i.description),
         images: i.images ?? [],
         nodeId: attached ? i.nodeId : null,
@@ -861,7 +868,12 @@ export const useTopology = create<TopologyState>((set, get) => ({
         name: itemName,
         ip: '',
         vlan,
+        vendor: '',
+        model: '',
         serial: '',
+        mac: '',
+        username: '',
+        password: '',
         description: '',
         images: [],
         nodeId: null,
@@ -870,8 +882,21 @@ export const useTopology = create<TopologyState>((set, get) => ({
       return { items: [...state.items, ...created] }
     }),
 
-  updateItem: (id, patch) =>
-    set((state) => ({ items: state.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) })),
+  updateItem: (id, patch) => get().updateItems([{ id, patch }]),
+
+  updateItems: (changes) =>
+    set((state) => {
+      const byId = new Map(changes.map((c) => [c.id, c.patch]))
+      const items = state.items.map((i) => {
+        const patch = byId.get(i.id)
+        return patch ? { ...i, ...patch } : i
+      })
+      // VLAN'ı değişen ve bir porta bağlı cihazların portu o VLAN'da access olur.
+      const retagged = items
+        .filter((i) => byId.get(i.id)?.vlan !== undefined && i.nodeId && i.portId)
+        .map((i) => ({ nodeId: i.nodeId as string, portId: i.portId as string, vlan: i.vlan }))
+      return { items, nodes: applyVlans(state.nodes, retagged) }
+    }),
 
   removeItem: (id) =>
     set((state) => ({
@@ -1076,6 +1101,10 @@ function takeOver(
             data: {
               ...n.data,
               ip: n.data.ip || item.ip,
+              vendor: n.data.vendor || item.vendor,
+              model: n.data.model || item.model,
+              username: n.data.username || item.username,
+              password: n.data.password || item.password,
               vlan: n.data.vlan ?? item.vlan,
               serial: n.data.serial || item.serial,
               note: n.data.note || item.description,
