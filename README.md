@@ -51,3 +51,7 @@ npm run dev                  # http://localhost:5173  (/api istekleri 8000'e yö
 cd backend && php artisan test
 cd frontend && npm run build && npm run lint
 ```
+
+## Lisans
+
+[MIT](LICENSE)

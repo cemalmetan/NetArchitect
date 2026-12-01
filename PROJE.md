@@ -80,7 +80,7 @@ Görsel geldikten sonra birlikte karara bağlanacak:
 4. Bir kullanıcının birden fazla proje / lokasyon şeması olacak mı.
 5. Dışa aktarma formatı (PNG, PDF, SVG, JSON).
 6. Cihaz kataloğunun ilk içeriği: hangi markalarla başlanacak, veriler nasıl girilecek (elle / JSON içe aktarma).
-7. Açık kaynak lisansı (MIT, GPL, Apache 2.0).
+7. ~~Açık kaynak lisansı~~ → MIT.
 8. Trunk / access port ayrımı, native VLAN, LACP / port-channel, PoE gibi ayrıntıların kapsamı.
 
 ## 7. Hedef Çıktı (örnek şemadan)
