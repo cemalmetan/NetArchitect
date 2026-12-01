@@ -1,5 +1,7 @@
 import { FolderPlus, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { NewProjectDialog } from '@/components/NewProjectDialog'
 import { Button } from '@/components/ui/button'
 import { useTopology } from '@/stores/topology'
 
@@ -10,12 +12,8 @@ export function ProjectBar() {
   const projectId = useTopology((s) => s.projectId)
   const projectName = useTopology((s) => s.projectName)
   const busy = useTopology((s) => s.status !== 'ready')
-  const { openProject, createProject, deleteProject, setProjectName } = useTopology.getState()
-
-  function create() {
-    const name = window.prompt(t('project.newPrompt'), t('project.newDefault'))?.trim()
-    if (name) void createProject(name)
-  }
+  const { openProject, deleteProject, setProjectName } = useTopology.getState()
+  const [creating, setCreating] = useState(false)
 
   function remove() {
     if (window.confirm(t('project.confirmDelete', { name: projectName }))) {
@@ -55,7 +53,7 @@ export function ProjectBar() {
         disabled={busy}
         aria-label={t('project.new')}
         title={t('project.new')}
-        onClick={create}
+        onClick={() => setCreating(true)}
       >
         <FolderPlus />
       </Button>
@@ -69,6 +67,7 @@ export function ProjectBar() {
       >
         <Trash2 />
       </Button>
+      {creating && <NewProjectDialog onClose={() => setCreating(false)} />}
     </div>
   )
 }

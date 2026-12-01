@@ -20,10 +20,25 @@
     "empty": "Başlamak için soldan bir lokasyon ekleyin ya da katalogdan bir cihazı tuvale sürükleyin.",
     "switch": "Proje değiştir",
     "new": "Yeni proje",
-    "newPrompt": "Yeni projenin adı:",
     "newDefault": "Yeni proje",
     "delete": "Projeyi sil",
-    "confirmDelete": "\"{{name}}\" projesi tüm lokasyon, cihaz ve hatlarıyla silinsin mi? Bu işlem geri alınamaz."
+    "confirmDelete": "\"{{name}}\" projesi tüm lokasyon, cihaz ve hatlarıyla silinsin mi? Bu işlem geri alınamaz.",
+    "vlanList": "VLAN listesi",
+    "vlanHint": "Bu VLAN’lar projeyle birlikte oluşturulur; sonradan sağ panelden ekleyip silebilirsiniz.",
+    "loadSuggested": "Önerilen liste",
+    "copyCurrent": "Açık projeden kopyala",
+    "clearVlans": "Temizle",
+    "create": "Projeyi oluştur",
+    "vlanRange": "VLAN numarası 1 ile 4094 arasında bir tam sayı olmalı.",
+    "vlanDuplicate": "Aynı VLAN numarası birden fazla kez yazılmış.",
+    "suggested": {
+      "management": "Yönetim",
+      "server": "Server",
+      "camera": "Kamera",
+      "phone": "IP telefon",
+      "wifi": "WiFi",
+      "guest": "Misafir"
+    }
   },
   "save": {
     "saved": "Kaydedildi",
@@ -214,6 +229,7 @@
     "theme": "Temayı değiştir",
     "language": "Dili değiştir",
     "toggleMenu": "Kataloğu aç/kapat",
-    "togglePanel": "Özellik panelini aç/kapat"
+    "togglePanel": "Özellik panelini aç/kapat",
+    "cancel": "Vazgeç"
   }
 }

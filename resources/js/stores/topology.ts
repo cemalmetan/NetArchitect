@@ -115,7 +115,8 @@ interface TopologyState {
   /** Kullanıcının projeleri (üst çubuktaki seçici). */
   projects: { id: number; name: string }[]
   openProject: (id: number) => Promise<void>
-  createProject: (name: string) => Promise<void>
+  /** Yeni proje oluşturup açar; `vlans` projeye baştan eklenecek VLAN listesidir. */
+  createProject: (name: string, vlans?: Vlan[]) => Promise<void>
   /** Açık projeyi siler; başka proje varsa onu açar, yoksa boş bir tane oluşturur. */
   deleteProject: (fallbackName: string) => Promise<void>
   updateItem: (id: string, patch: Partial<Omit<InventoryItem, 'id'>>) => void
@@ -361,12 +362,15 @@ export const useTopology = create<TopologyState>((set, get) => ({
     }
   },
 
-  createProject: async (name) => {
+  createProject: async (name, vlans = []) => {
     clearTimeout(timer)
     await flush()
     set({ status: 'loading' })
     try {
-      const { data } = await api.post<ProjectResponse>('/projects', { name })
+      const { data } = await api.post<ProjectResponse>('/projects', {
+        name,
+        data: { vlans, nodes: [], edges: [] },
+      })
       set((state) => ({ projects: [...state.projects, { id: data.id, name: data.name }] }))
       show(data)
     } catch {

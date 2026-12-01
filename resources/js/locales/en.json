@@ -20,10 +20,25 @@
     "empty": "Add a location on the left, or drag a device from the catalog onto the canvas, to get started.",
     "switch": "Switch project",
     "new": "New project",
-    "newPrompt": "Name of the new project:",
     "newDefault": "New project",
     "delete": "Delete project",
-    "confirmDelete": "Delete project \"{{name}}\" with all its locations, devices and links? This cannot be undone."
+    "confirmDelete": "Delete project \"{{name}}\" with all its locations, devices and links? This cannot be undone.",
+    "vlanList": "VLAN list",
+    "vlanHint": "These VLANs are created with the project; you can add or remove them later in the right panel.",
+    "loadSuggested": "Suggested list",
+    "copyCurrent": "Copy from open project",
+    "clearVlans": "Clear",
+    "create": "Create project",
+    "vlanRange": "A VLAN ID must be a whole number between 1 and 4094.",
+    "vlanDuplicate": "The same VLAN ID appears more than once.",
+    "suggested": {
+      "management": "Management",
+      "server": "Server",
+      "camera": "Camera",
+      "phone": "IP phone",
+      "wifi": "WiFi",
+      "guest": "Guest"
+    }
   },
   "save": {
     "saved": "Saved",
@@ -214,6 +229,7 @@
     "theme": "Toggle theme",
     "language": "Change language",
     "toggleMenu": "Toggle catalog",
-    "togglePanel": "Toggle properties panel"
+    "togglePanel": "Toggle properties panel",
+    "cancel": "Cancel"
   }
 }
