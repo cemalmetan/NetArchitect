@@ -277,7 +277,9 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
     const carried = port && port.mode !== 'unset' ? [...port.vlans].sort((a, b) => a - b) : []
     return (
       <div key={`${link.portId}-${index}`} className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-        <span className="rounded border px-1 font-mono text-[10px] font-bold">{port?.name ?? '?'}</span>
+        <span className="rounded border px-1 font-mono text-[10px] font-bold">
+          {data.name} · {port?.name ?? '?'}
+        </span>
         <span className="text-muted-foreground">{link.direction === 'in' ? '←' : '→'}</span>
         <span className="font-mono text-[10px] font-semibold">
           {link.remoteName} · {link.remotePort}

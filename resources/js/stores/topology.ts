@@ -11,6 +11,7 @@ import {
   isNodeGroup,
   newId,
   planSwitches,
+  renumberSwitchSfps,
 } from '@/topology/types'
 import type {
   CanvasNode,
@@ -311,7 +312,7 @@ function normalize(doc: ProjectDoc) {
         password: text(n.data.password),
         note: text(n.data.note),
         images: (n.data.images as string[] | undefined) ?? [],
-        ports: (n.data.ports ?? []).map((p) => {
+        ports: renumberSwitchSfps(n.data.kind, (n.data.ports ?? []).map((p) => {
           const { speed, ...port } = p
           return {
             ...port,
@@ -320,7 +321,7 @@ function normalize(doc: ProjectDoc) {
             vlans: p.vlans ?? [],
             ...(speed ? { speed } : {}),
           }
-        }),
+        })),
       },
     }
   })
@@ -619,7 +620,12 @@ export const useTopology = create<TopologyState>((set, get) => ({
         const isSfp = (p: Port) => p.kind === 'sfp' || p.kind === 'sfp+'
         const sameKind = (p: Port) => (kind === 'sfp' ? isSfp(p) : p.kind === kind)
         const taken = new Set(n.data.ports.map((p) => p.name))
-        let number = n.data.ports.filter(sameKind).length + 1
+        // Switch'te SFP numarası bakır portların devamıdır: 24 LAN + 2 SFP varken yeni SFP → SFP27.
+        const copper = n.data.ports.filter((p) => p.kind === 'rj45').length
+        let number =
+          n.data.ports.filter(sameKind).length +
+          1 +
+          (kind === 'sfp' && n.data.kind === 'switch' ? copper : 0)
         while (taken.has(`${prefix}${number}`)) number++
         const port: Port = {
           id: `p${newId()}`,

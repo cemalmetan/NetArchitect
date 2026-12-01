@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Plus, Wand2 } from 'lucide-react'
+import { ChevronDown, ChevronRight, Pencil, Plus, Wand2 } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -164,8 +164,9 @@ function LocationDevices({ location }: { location: LocationNode }) {
                     <button
                       type="button"
                       onClick={() => selectItem(item.id)}
+                      title={t('inventory.edit')}
                       className={cn(
-                        'flex w-full items-baseline gap-2 rounded px-1.5 py-1 text-left text-sm hover:bg-accent',
+                        'group flex w-full items-center gap-2 rounded px-1.5 py-1 text-left text-sm hover:bg-accent',
                         item.id === selectedItemId && 'bg-accent',
                       )}
                     >
@@ -178,6 +179,10 @@ function LocationDevices({ location }: { location: LocationNode }) {
                       >
                         {port ?? t('inventory.unassigned')}
                       </span>
+                      <Pencil
+                        aria-hidden="true"
+                        className="size-3 shrink-0 text-muted-foreground opacity-40 group-hover:opacity-100"
+                      />
                     </button>
                   </li>
                 )

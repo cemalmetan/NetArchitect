@@ -164,7 +164,8 @@ export function buildPorts(kind: DeviceKind, counts: PortCounts): Port[] {
     ...Array.from({ length: counts.wan }, (_, i) => make(`w${i}`, `WAN${i + 1}`, 'wan')),
     ...Array.from({ length: counts.lan }, (_, i) => make(`p${i}`, `${lanPrefix}${i + 1}`, 'rj45')),
     ...Array.from({ length: counts.sfp }, (_, i) =>
-      make(`s${i}`, `SFP${i + 1}`, 'sfp', counts.speed),
+      // Switch'te SFP'ler bakır portların devamı olarak numaralanır: 24 LAN → SFP25, SFP26…
+      make(`s${i}`, `SFP${(kind === 'switch' ? counts.lan : 0) + i + 1}`, 'sfp', counts.speed),
     ),
   ]
 }
@@ -323,6 +324,21 @@ export function expandPorts(groups: PortGroup[]): Port[] {
       note: '',
     })),
   )
+}
+
+/**
+ * Eski kayıtlardaki switch SFP adlarını yeni numaralamaya çevirir: bakır portlardan sonra devam.
+ * Yalnızca SFP'ler hâlâ varsayılan adlarıyla (SFP1, SFP2… sırayla) duruyorsa uygulanır; kullanıcının
+ * kendi verdiği adlara dokunulmaz. Port kimlikleri değişmez, hatlar ve atamalar korunur.
+ */
+export function renumberSwitchSfps(kind: DeviceKind, ports: Port[]): Port[] {
+  if (kind !== 'switch') return ports
+  const copper = ports.filter((p) => p.kind === 'rj45').length
+  const sfps = ports.filter((p) => p.kind === 'sfp' || p.kind === 'sfp+')
+  if (copper === 0 || sfps.length === 0) return ports
+  if (!sfps.every((p, i) => p.name === `SFP${i + 1}`)) return ports
+  const renamed = new Map(sfps.map((p, i) => [p.id, `SFP${copper + i + 1}`]))
+  return ports.map((p) => (renamed.has(p.id) ? { ...p, name: renamed.get(p.id) as string } : p))
 }
 
 /** "access 1022", "trunk 1,1023" ya da yapılandırılmamışsa boş metin. */

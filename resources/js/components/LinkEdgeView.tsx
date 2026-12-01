@@ -203,8 +203,13 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   // Hız: iki uçta da yazıyorsa düşük olan geçerlidir; yalnızca birinde yazıyorsa o gösterilir.
   const speeds = [from?.speed, to?.speed].filter(Boolean) as string[]
   const speed = speeds.sort((x, y) => parseInt(x) - parseInt(y))[0]
+  // Etiket: "SW-01 · SFP25 → SW-03 · SFP25 · 1G". Kullanıcının yazdığı etiket varsa o kullanılır.
+  const fromDevice = useTopology((s) => s.nodes.find((n) => n.id === source)?.data.name ?? '?')
+  const toDevice = useTopology((s) => s.nodes.find((n) => n.id === target)?.data.name ?? '?')
   const title =
-    (data?.label || (from?.name ?? '?') + ' → ' + (to?.name ?? '?')) + (speed ? ' · ' + speed : '')
+    (data?.label ||
+      `${fromDevice} · ${from?.name ?? '?'} → ${toDevice} · ${to?.name ?? '?'}`) +
+    (speed ? ' · ' + speed : '')
   const a = describePort(from)
   const b = describePort(to)
   // İki ucun VLAN ayarı farklıysa hat çalışmaz ya da VLAN sızdırır; görünür şekilde uyar.

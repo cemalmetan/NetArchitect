@@ -1,4 +1,4 @@
-import { FileText, ListChecks, MonitorSmartphone, Plus, Tags, Trash2 } from 'lucide-react'
+import { FileText, ListChecks, MonitorSmartphone, Pencil, Plus, Tags, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -388,7 +388,8 @@ function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) 
         <button
           type="button"
           onClick={() => selectItem(attached.id)}
-          className="flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left text-sm hover:bg-accent"
+          title={t('inventory.edit')}
+          className="group flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left text-sm hover:border-ring hover:bg-accent"
         >
           <span
             className="size-3 shrink-0 rounded-sm"
@@ -396,6 +397,10 @@ function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) 
           />
           <span className="min-w-0 flex-1 truncate font-mono">{attached.name}</span>
           <span className="text-xs text-muted-foreground">{t(`group.${attached.group}`)}</span>
+          <Pencil
+            aria-label={t('inventory.edit')}
+            className="size-3.5 shrink-0 text-muted-foreground group-hover:text-foreground"
+          />
         </button>
       )}
 

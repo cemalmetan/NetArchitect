@@ -233,7 +233,8 @@
     "vlan": "Cihazların VLAN’ı",
     "vlanDefault": "Varsayılan (VLAN 1)",
     "mac": "MAC adresi",
-    "detailsHint": "Marka, seri no, MAC, kullanıcı adı / şifre ve resimler."
+    "detailsHint": "Marka, seri no, MAC, kullanıcı adı / şifre ve resimler.",
+    "edit": "Düzenle"
   },
   "images": {
     "title": "Resimler",

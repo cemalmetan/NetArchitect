@@ -233,7 +233,8 @@
     "vlan": "VLAN of the devices",
     "vlanDefault": "Default (VLAN 1)",
     "mac": "MAC address",
-    "detailsHint": "Vendor, serial no., MAC, username / password and images."
+    "detailsHint": "Vendor, serial no., MAC, username / password and images.",
+    "edit": "Edit"
   },
   "images": {
     "title": "Images",
