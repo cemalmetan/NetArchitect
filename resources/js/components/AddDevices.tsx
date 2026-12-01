@@ -70,6 +70,10 @@ export function AddDevices({ locationId }: { locationId: string }) {
   const [wan, setWan] = useState(String(DEFAULT_PORTS.switch.wan))
   const [sfp, setSfp] = useState(String(DEFAULT_PORTS.switch.sfp))
   const [speed, setSpeed] = useState<PortSpeed>(DEFAULT_PORTS.switch.speed)
+  const vlans = useTopology((s) => s.vlans)
+  const [vlan, setVlan] = useState('')
+  // Seçili VLAN sonradan silindiyse yok say.
+  const vlanId = vlans.some((v) => String(v.id) === vlan) ? Number(vlan) : null
 
   const box = isNodeGroup(group) || asBox
 
@@ -80,6 +84,8 @@ export function AddDevices({ locationId }: { locationId: string }) {
     setWan(String(defaults.wan))
     setSfp(String(defaults.sfp))
     setSpeed(defaults.speed)
+    // VLAN gruba özgüdür; kamera VLAN'ı yanlışlıkla sonraki gruba taşınmasın.
+    setVlan('')
   }
 
   function changeSection(next: Section) {
@@ -95,6 +101,7 @@ export function AddDevices({ locationId }: { locationId: string }) {
       name,
       Number(count),
       box ? { lan: Number(lan), wan: Number(wan), sfp: Number(sfp), speed, model } : null,
+      section === 'clients' ? vlanId : null,
     )
     setName('')
     setCount('1')
@@ -150,6 +157,25 @@ export function AddDevices({ locationId }: { locationId: string }) {
           className="h-8 w-16 font-mono"
         />
       </div>
+
+      {section === 'clients' && (
+        <label className="flex items-center gap-2 text-[11px] text-muted-foreground">
+          <span className="shrink-0">VLAN</span>
+          <select
+            value={vlanId === null ? '' : vlan}
+            onChange={(e) => setVlan(e.target.value)}
+            aria-label={t('inventory.vlan')}
+            className={cn(fieldClass, 'min-w-0 flex-1')}
+          >
+            <option value="">{t('inventory.vlanDefault')}</option>
+            {vlans.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.id} · {v.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       {section === 'clients' && (
         <label className="flex items-center gap-2 text-xs">

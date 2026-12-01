@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { useTopology } from '@/stores/topology'
-import { GROUP_COLORS, describePort } from '@/topology/types'
+import { DEFAULT_VLAN, GROUP_COLORS, describePort } from '@/topology/types'
 import type { DeviceKind, DeviceNode, InventoryItem, ItemGroup, Port, Vlan } from '@/topology/types'
 
 const HEADER: Record<DeviceKind, string> = {
@@ -129,12 +129,20 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
   const twoRows = !labeled
 
   // Rozetler: takılı cihazlar gruba göre ("Kamera ×14"); cihaz kaydı olmayan access portlar VLAN'a göre.
-  const groupCounts = new Map<ItemGroup, number>()
+  // Aynı gruptaki cihazlar farklı VLAN'lardaysa ayrı rozet olur: "Kamera ×10 · VLAN 20".
+  // VLAN'ı verilmemiş cihaz varsayılan VLAN 1'de sayılır.
+  const groupCounts = new Map<string, { group: ItemGroup; vlan: number; count: number }>()
   const vlanCounts = new Map<number, number>()
   for (const port of data.ports) {
     const item = itemByPort.get(port.id)
-    if (item) groupCounts.set(item.group, (groupCounts.get(item.group) ?? 0) + 1)
-    else if (port.mode === 'access' && port.vlans.length) {
+    if (item) {
+      const vlan =
+        item.vlan ?? (port.mode === 'access' && port.vlans.length ? port.vlans[0] : DEFAULT_VLAN)
+      const key = `${item.group}/${vlan}`
+      const entry = groupCounts.get(key) ?? { group: item.group, vlan, count: 0 }
+      entry.count++
+      groupCounts.set(key, entry)
+    } else if (port.mode === 'access' && port.vlans.length) {
       vlanCounts.set(port.vlans[0], (vlanCounts.get(port.vlans[0]) ?? 0) + 1)
     }
   }
@@ -225,13 +233,22 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
         <div className="space-y-1 border-t px-2.5 py-1.5">
           {hasBadges && (
             <div className="flex max-w-72 flex-wrap gap-1">
-              {[...groupCounts].map(([group, count]) => (
+              {[...groupCounts].map(([key, { group, vlan, count }]) => (
+                // İki parçalı rozet: solda grup ve adet, sağda VLAN (kendi renginde).
                 <span
-                  key={group}
-                  className="rounded px-1.5 py-px text-[10px] font-semibold text-white"
-                  style={{ background: GROUP_COLORS[group] }}
+                  key={key}
+                  className="flex overflow-hidden rounded text-[10px] font-semibold text-white"
+                  title={vlans.get(vlan)?.name ? `VLAN ${vlan} · ${vlans.get(vlan)?.name}` : `VLAN ${vlan}`}
                 >
-                  {t(`group.${group}`)} ×{count}
+                  <span className="px-1.5 py-px" style={{ background: GROUP_COLORS[group] }}>
+                    {t(`group.${group}`)} ×{count}
+                  </span>
+                  <span
+                    className="px-1.5 py-px font-mono"
+                    style={{ background: vlans.get(vlan)?.color ?? 'var(--muted-foreground)' }}
+                  >
+                    VLAN {vlan}
+                  </span>
                 </span>
               ))}
               {[...vlanCounts].map(([vlanId, count]) => (

@@ -128,7 +128,9 @@
     "label": "Etiket",
     "labelPlaceholder": "Boş bırakılırsa port adları yazılır",
     "delete": "Hattı sil",
-    "legend": "Hatlar"
+    "legend": "Hatlar",
+    "reset": "Yolu sıfırla",
+    "routeHint": "Hat seçiliyken üzerindeki + noktasını sürükleyerek kırılma noktası ekleyin; noktaları sürükleyip taşıyın, çift tıklayınca silinir."
   },
   "vlan": {
     "title": "VLAN'lar",
@@ -220,7 +222,9 @@
     "clients": "Client cihazları",
     "modelPlaceholder": "Model (ör. RG-NBS3200-24SFP)",
     "sfpPorts": "SFP",
-    "sfpSpeed": "SFP hızı"
+    "sfpSpeed": "SFP hızı",
+    "vlan": "Cihazların VLAN’ı",
+    "vlanDefault": "Varsayılan (VLAN 1)"
   },
   "images": {
     "title": "Resimler",

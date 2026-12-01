@@ -128,3 +128,10 @@
     @apply font-sans;
     }
 }
+/*
+ * Hatlar kutuların üstünde çizilir (bkz. stores/topology.ts, EDGE_Z). Hat etiketleri ve yol
+ * düzenleme tutamaçları da hatların üstünde kalmalı; aksi hâlde tutamaca tıklanamaz.
+ */
+.react-flow__edgelabel-renderer {
+  z-index: 3000;
+}

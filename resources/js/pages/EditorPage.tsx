@@ -224,14 +224,21 @@ export function EditorPage() {
     setLeftOpen(false)
   }
 
-  // Yeni lokasyon: ilki tuvalin ortasına, sonrakiler en sağdaki çerçevenin yanına.
+  // Yeni lokasyon: tuval boşsa ortaya, değilse en sağdaki çerçevenin ya da kutunun yanına.
   function addLocation(name: string) {
     const center = canvasCenter()
     if (!center) return
-    const position = locations.length
+    // Tuvalde zaten duran her şey: çerçeveler ve lokasyonsuz kutular.
+    const occupied = [
+      ...locations.map((l) => ({ ...l.position, width: sizeOf(l).width })),
+      ...nodes
+        .filter((n) => !n.parentId)
+        .map((n) => ({ ...n.position, width: n.measured?.width ?? 220 })),
+    ]
+    const position = occupied.length
       ? {
-          x: Math.max(...locations.map((l) => l.position.x + sizeOf(l).width)) + 60,
-          y: Math.min(...locations.map((l) => l.position.y)),
+          x: Math.max(...occupied.map((o) => o.x + o.width)) + 60,
+          y: Math.min(...occupied.map((o) => o.y)),
         }
       : { x: center.x - LOCATION_FALLBACK.width / 2, y: center.y - 80 }
     store.addLocation(name, position)

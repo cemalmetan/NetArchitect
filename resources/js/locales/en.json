@@ -128,7 +128,9 @@
     "label": "Label",
     "labelPlaceholder": "Leave empty to show port names",
     "delete": "Delete link",
-    "legend": "Links"
+    "legend": "Links",
+    "reset": "Reset route",
+    "routeHint": "With the link selected, drag a + point on it to add a bend; drag bends to move them, double-click one to remove it."
   },
   "vlan": {
     "title": "VLANs",
@@ -220,7 +222,9 @@
     "clients": "Client devices",
     "modelPlaceholder": "Model (e.g. RG-NBS3200-24SFP)",
     "sfpPorts": "SFP",
-    "sfpSpeed": "SFP speed"
+    "sfpSpeed": "SFP speed",
+    "vlan": "VLAN of the devices",
+    "vlanDefault": "Default (VLAN 1)"
   },
   "images": {
     "title": "Images",

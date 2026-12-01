@@ -606,10 +606,18 @@ function LinkEditor({ edge }: { edge: LinkEdge }) {
           onChange={(e) => updateEdge(edge.id, { label: e.target.value })}
         />
       </Field>
-      <Button variant="destructive" size="sm" onClick={removeSelected}>
-        <Trash2 />
-        {t('link.delete')}
-      </Button>
+      <p className="text-[11px] text-muted-foreground">{t('link.routeHint')}</p>
+      <div className="flex flex-wrap gap-2">
+        {(edge.data?.points?.length ?? 0) > 0 && (
+          <Button variant="outline" size="sm" onClick={() => updateEdge(edge.id, { points: [] })}>
+            {t('link.reset')}
+          </Button>
+        )}
+        <Button variant="destructive" size="sm" onClick={removeSelected}>
+          <Trash2 />
+          {t('link.delete')}
+        </Button>
+      </div>
     </Section>
   )
 }

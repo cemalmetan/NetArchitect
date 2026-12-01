@@ -97,6 +97,8 @@ interface TopologyState {
     name: string,
     count: number,
     ports?: (PortCounts & { model?: string }) | null,
+    /** Eklenen cihazların VLAN'ı; atandıkları port bu VLAN'da access olur. */
+    vlan?: number | null,
   ) => void
   /** Cihaza sonradan LAN, WAN ya da (hızıyla birlikte) SFP portu ekler. */
   addPort: (nodeId: string, kind: 'rj45' | 'wan' | 'sfp', speed?: PortSpeed) => void
@@ -174,6 +176,12 @@ const NAME_PREFIX: Record<DeviceData['kind'], string> = {
 }
 
 const PROJECT_KEY = 'na.project'
+
+/**
+ * Hatlar kutuların üstünde çizilir; aksi hâlde üst sıradaki portlardan çıkan ya da başka bir
+ * kutunun arkasından geçen hat görünmez. Seçili düğümler +1000 yükseldiği için daha büyük.
+ */
+const EDGE_Z = 2000
 
 const LOCATION_SIZE = { width: 480, height: 320 }
 const SLOT = { x: 24, top: 48, height: 110, gap: 18 }
@@ -297,7 +305,7 @@ function normalize(doc: ProjectDoc) {
     vlans: doc.vlans ?? [],
     locations,
     nodes,
-    edges: doc.edges ?? [],
+    edges: (doc.edges ?? []).map((e) => ({ ...e, zIndex: EDGE_Z })),
     items,
     rules: doc.rules ?? [],
     tasks: doc.tasks ?? [],
@@ -452,6 +460,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
       target: connection.target,
       sourceHandle: connection.sourceHandle,
       targetHandle: connection.targetHandle,
+      zIndex: EDGE_Z,
       data: { linkType: 'primary', label: '' },
     }
     set((state) => ({ edges: [...state.edges, edge] }))
@@ -595,8 +604,11 @@ export const useTopology = create<TopologyState>((set, get) => ({
         target: target.nodeId,
         sourceHandle: portId,
         targetHandle: target.portId,
-        // Hedef değiştirilirken hat tipi ve etiketi korunur.
-        data: previous?.data ?? { linkType: 'primary', label: '' },
+        zIndex: EDGE_Z,
+        // Hedef değiştirilirken hat tipi ve etiketi korunur; kırılma noktaları eski yola aitti.
+        data: previous?.data
+          ? { ...previous.data, points: [] }
+          : { linkType: 'primary', label: '' },
       }
       return { edges: [...edges, edge] }
     }),
@@ -745,7 +757,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
           },
     ),
 
-  addInventory: (locationId, group, name, count, ports = null) =>
+  addInventory: (locationId, group, name, count, ports = null, vlan = null) =>
     set((state) => {
       if (!state.locations.some((l) => l.id === locationId)) return state
       const quantity = Math.max(1, Math.min(200, Math.floor(count) || 1))
@@ -785,7 +797,12 @@ export const useTopology = create<TopologyState>((set, get) => ({
             locationId,
           ),
         )
-        return { nodes: [...state.nodes, ...created] }
+        return {
+          nodes: [
+            ...state.nodes,
+            ...created.map((n) => (vlan === null ? n : { ...n, data: { ...n.data, vlan } })),
+          ],
+        }
       }
 
       const created: InventoryItem[] = names.map((itemName) => ({
@@ -794,7 +811,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
         group,
         name: itemName,
         ip: '',
-        vlan: null,
+        vlan,
         serial: '',
         description: '',
         images: [],

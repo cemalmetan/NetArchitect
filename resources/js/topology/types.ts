@@ -23,6 +23,9 @@ export type DeviceKind = (typeof DEVICE_KINDS)[number]
 export type PortKind = 'rj45' | 'sfp' | 'sfp+' | 'wan'
 export type PortMode = 'unset' | 'access' | 'trunk'
 
+/** VLAN'ı belirtilmemiş cihazların sayıldığı varsayılan VLAN. */
+export const DEFAULT_VLAN = 1
+
 /** Port hızı; boş metin "belirtilmedi" demektir. */
 export const PORT_SPEEDS = ['1G', '10G', '40G'] as const
 export type PortSpeed = (typeof PORT_SPEEDS)[number] | ''
@@ -229,6 +232,11 @@ export type LinkData = {
   linkType: LinkType
   /** Boşsa etiket port adlarından üretilir. */
   label: string
+  /**
+   * Kullanıcının eklediği kırılma noktaları (tuval koordinatı). Boşsa hat otomatik çizilir;
+   * doluysa sırayla bu noktalardan geçer.
+   */
+  points?: { x: number; y: number }[]
 }
 export type LinkEdge = Edge<LinkData, 'link'>
 
