@@ -40,9 +40,12 @@ const ALIASES: Record<CsvColumn, string[]> = {
   description: ['konum açıklaması', 'açıklama', 'konum', 'description', 'where it is', 'not'],
 }
 
+// Turkish lower-casing turns "I" into dotless "ı" ("IP" → "ıp"), English into "i"; treat both as
+// the same letter so "IP", "Ip" and "ip" all match.
 const normalize = (text: string) =>
   text
     .toLocaleLowerCase('tr')
+    .replace(/ı/g, 'i')
     .replace(/[._\-:]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -125,7 +128,7 @@ export function planImport(
   headerRow.forEach((raw, index) => {
     const name = normalize(raw)
     const column = CSV_COLUMNS.find(
-      (c) => ALIASES[c].includes(name) || normalize(t(`csv.col.${c}`)) === name,
+      (c) => ALIASES[c].some((alias) => normalize(alias) === name) || normalize(t(`csv.col.${c}`)) === name,
     )
     if (column && ![...columnAt.values()].includes(column)) columnAt.set(index, column)
     else if (raw.trim()) ignored.push(raw.trim())

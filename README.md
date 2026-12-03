@@ -248,6 +248,16 @@ and a list of every end device.
   and scripts cannot run in the upload folder.
 - Users only see their own projects and private products.
 
+**Known limitations**
+
+- **Uploaded photos and logos are public by link.** They are served as static files from
+  `public/uploads/` under long random names, so they cannot be guessed or listed — but anyone who
+  has the exact link can open them without signing in. Do not upload images that must stay secret.
+- **The access token is kept in the browser's `localStorage`.** This keeps the app simple and
+  works without cookies, but if malicious script ever ran on the page it could read the token.
+  The app sets no third-party scripts; keep it that way, serve it over HTTPS, and sign out on
+  shared computers. Tokens expire after an hour unless refreshed.
+
 ---
 
 ## Project structure

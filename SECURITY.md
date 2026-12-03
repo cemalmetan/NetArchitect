@@ -29,4 +29,6 @@ security advisory and credit you, unless you prefer to stay anonymous.
 - Back up `APP_KEY` and `JWT_SECRET` and keep them private — project data, including device
   credentials, is encrypted with `APP_KEY`.
 - Behind a reverse proxy set `TRUSTED_PROXIES` so failed-login limits see the real client IP.
+- Uploaded photos are public to anyone with the link, and the access token is kept in
+  `localStorage`; see "Known limitations" in the README.
 - The development account `test@example.com` is created only when `APP_ENV=local`.

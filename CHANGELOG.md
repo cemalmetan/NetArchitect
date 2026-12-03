@@ -25,7 +25,7 @@ First public release.
 ### End devices and catalog
 
 - End devices (clients) with VLAN, IP, credentials and bulk editing; automatic switch planning.
-- Excel / CSV import and export of the client table.
+- Excel / CSV import and export of the client table (Turkish and English headers).
 - Product catalog with a shared main list, user products, sections, search and brand logos
   (including MikroTik and Ruijie products).
 
@@ -46,7 +46,8 @@ First public release.
 
 ### Project
 
-- MIT license, README, contributing guide, security policy, code of conduct.
+- MIT license, README (with known security limitations), contributing guide, security policy,
+  code of conduct.
 - GitHub Actions CI (PHP tests and code style, front-end tests, lint, build, Docker image).
 - Docker image and `docker-compose.yml` with MySQL.
 
