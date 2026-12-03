@@ -4,16 +4,26 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Katalogdaki bir ürün. `user_id` boşsa ana listedir (herkes görür, yalnızca yönetici düzenler);
+ * doluysa o kullanıcının kendi eklediği üründür (yalnızca kendisi görür ve düzenler).
+ */
 class DeviceModel extends Model
 {
-    public const KINDS = ['switch', 'firewall', 'router', 'modem', 'wan', 'ap', 'camera', 'phone'];
+    /** Katalog bölümleri. */
+    public const KINDS = [
+        'switch', 'router', 'firewall', 'modem', 'wan',
+        'ap', 'camera', 'nvr', 'phone', 'pbx', 'server', 'pc', 'iot', 'other',
+    ];
 
     public const PORT_KINDS = ['rj45', 'sfp', 'sfp+', 'wan'];
 
-    protected $fillable = ['kind', 'vendor', 'model', 'ports'];
+    public const PORT_SPEEDS = ['100M', '1G', '2.5G', '10G', '25G', '40G'];
+
+    protected $fillable = ['kind', 'vendor', 'model', 'description', 'ports', 'poe_budget', 'datasheet_url', 'image'];
 
     protected function casts(): array
     {
-        return ['ports' => 'array'];
+        return ['ports' => 'array', 'poe_budget' => 'integer'];
     }
 }

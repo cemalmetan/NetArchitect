@@ -1,54 +1,1401 @@
 [
-  { "kind": "modem", "vendor": "Generic", "model": "Modem", "ports": [
-    { "prefix": "LAN", "count": 1, "kind": "rj45" }
-  ] },
-  { "kind": "firewall", "vendor": "Generic", "model": "Firewall 6 port", "ports": [
-    { "prefix": "ETH", "count": 6, "kind": "rj45" }
-  ] },
-  { "kind": "router", "vendor": "Generic", "model": "Router 5 port", "ports": [
-    { "prefix": "WAN", "count": 1, "kind": "wan" },
-    { "prefix": "LAN", "count": 4, "kind": "rj45" }
-  ] },
-  { "kind": "switch", "vendor": "Generic", "model": "Switch 8 port", "ports": [
-    { "prefix": "", "count": 8, "kind": "rj45" }
-  ] },
-  { "kind": "switch", "vendor": "Generic", "model": "Switch 24 port + 4 SFP", "ports": [
-    { "prefix": "", "count": 24, "kind": "rj45" },
-    { "prefix": "SFP", "count": 4, "kind": "sfp", "start": 25 }
-  ] },
-  { "kind": "switch", "vendor": "Generic", "model": "Switch 48 port + 4 SFP+", "ports": [
-    { "prefix": "", "count": 48, "kind": "rj45" },
-    { "prefix": "SFP", "count": 4, "kind": "sfp+", "start": 49 }
-  ] },
-  { "kind": "switch", "vendor": "Ruijie", "model": "RG-NBS3200-24SFP/8GT4XS", "ports": [
-    { "prefix": "SFP", "count": 24, "kind": "sfp" },
-    { "prefix": "", "count": 8, "kind": "rj45", "start": 1 },
-    { "prefix": "SFP", "count": 4, "kind": "sfp+", "start": 25 }
-  ] },
-  { "kind": "switch", "vendor": "Ruijie", "model": "RG-NBS3100-24GT4SFP-P", "ports": [
-    { "prefix": "", "count": 24, "kind": "rj45" },
-    { "prefix": "SFP", "count": 4, "kind": "sfp", "start": 25 }
-  ] },
-  { "kind": "switch", "vendor": "Ruijie", "model": "RG-ES226GC-P", "ports": [
-    { "prefix": "", "count": 24, "kind": "rj45" },
-    { "prefix": "SFP", "count": 2, "kind": "sfp", "start": 25 }
-  ] },
-  { "kind": "switch", "vendor": "Ruijie", "model": "RG-ES218GC-P", "ports": [
-    { "prefix": "", "count": 16, "kind": "rj45" },
-    { "prefix": "SFP", "count": 2, "kind": "sfp", "start": 17 }
-  ] },
-  { "kind": "switch", "vendor": "Ruijie", "model": "RG-ES220GS-P", "ports": [
-    { "prefix": "", "count": 18, "kind": "rj45" },
-    { "prefix": "SFP", "count": 2, "kind": "sfp", "start": 19 }
-  ] },
-  { "kind": "ap", "vendor": "Generic", "model": "Wi-Fi AP", "ports": [
-    { "prefix": "ETH", "count": 1, "kind": "rj45" }
-  ] },
-  { "kind": "camera", "vendor": "Generic", "model": "IP Camera", "ports": [
-    { "prefix": "ETH", "count": 1, "kind": "rj45" }
-  ] },
-  { "kind": "phone", "vendor": "Generic", "model": "IP Phone", "ports": [
-    { "prefix": "LAN", "count": 1, "kind": "rj45" },
-    { "prefix": "PC", "count": 1, "kind": "rj45" }
-  ] }
+  {
+    "kind": "switch",
+    "vendor": "Generic",
+    "model": "Switch 8 port",
+    "description": "8 port gigabit, yönetilmeyen.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Generic",
+    "model": "Switch 8 port PoE + 2 SFP",
+    "description": "8 port PoE+ ve 2 SFP uplink.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp",
+        "start": 9,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Generic",
+    "model": "Switch 16 port PoE + 2 SFP",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 16,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp",
+        "start": 17,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Generic",
+    "model": "Switch 24 port + 4 SFP",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Generic",
+    "model": "Switch 24 port PoE + 4 SFP",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Generic",
+    "model": "Switch 48 port + 4 SFP+",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Generic",
+    "model": "Switch 48 port PoE + 4 SFP+",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Generic",
+    "model": "Aggregation 24 SFP+",
+    "description": "Omurga / toplama switch’i: 24 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 24,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Cisco",
+    "model": "CBS350-24P-4G",
+    "description": "Yönetilen L3 lite, 24 PoE+, 4 SFP.",
+    "poe_budget": 195,
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Cisco",
+    "model": "CBS350-48P-4G",
+    "description": "Yönetilen L3 lite, 48 PoE+, 4 SFP.",
+    "poe_budget": 370,
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 49,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Cisco",
+    "model": "Catalyst C9200L-24P-4G",
+    "description": "24 PoE+, 4 × 1G SFP uplink.",
+    "poe_budget": 370,
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Cisco",
+    "model": "Catalyst C9200L-48P-4X",
+    "description": "48 PoE+, 4 × 10G SFP+ uplink.",
+    "poe_budget": 740,
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "HPE Aruba",
+    "model": "2930F-24G-PoE+-4SFP+ (JL255A)",
+    "poe_budget": 370,
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "HPE Aruba",
+    "model": "Instant On 1930 24G PoE 4SFP/SFP+ (JL684A)",
+    "poe_budget": 370,
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "TP-Link",
+    "model": "TL-SG2210MP",
+    "description": "Omada, 8 PoE+, 2 SFP.",
+    "poe_budget": 150,
+    "ports": [
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp",
+        "start": 9,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "TP-Link",
+    "model": "TL-SG3428MP",
+    "description": "Omada L2+, 24 PoE+, 4 SFP.",
+    "poe_budget": 384,
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "TP-Link",
+    "model": "TL-SG3452P",
+    "description": "Omada L2+, 48 PoE+, 4 SFP.",
+    "poe_budget": 384,
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 49,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ubiquiti",
+    "model": "USW-Lite-8-PoE",
+    "description": "8 port, 4’ü PoE+.",
+    "poe_budget": 52,
+    "ports": [
+      {
+        "prefix": "",
+        "count": 4,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "",
+        "count": 4,
+        "kind": "rj45",
+        "speed": "1G",
+        "start": 5
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ubiquiti",
+    "model": "USW-24-PoE",
+    "description": "24 port, 16’sı PoE+, 2 SFP.",
+    "poe_budget": 95,
+    "ports": [
+      {
+        "prefix": "",
+        "count": 16,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "start": 17
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ubiquiti",
+    "model": "USW-Pro-24-PoE",
+    "description": "24 PoE (16 PoE+, 8 PoE++), 2 × 10G SFP+.",
+    "poe_budget": 400,
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ubiquiti",
+    "model": "USW-Pro-48-PoE",
+    "description": "48 PoE, 4 × 10G SFP+.",
+    "poe_budget": 600,
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS326-24G-2S+RM",
+    "description": "24 gigabit, 2 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS328-24P-4S+RM",
+    "description": "24 PoE, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-NBS3200-24SFP/8GT4XS",
+    "description": "Omurga: 24 SFP, 8 bakır (kombo), 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 24,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "start": 25,
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 33,
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-NBS3100-24GT4SFP-P",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-ES226GC-P",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-ES218GC-P",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 16,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp",
+        "start": 17,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-ES220GS-P",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 16,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "",
+        "count": 2,
+        "kind": "rj45",
+        "speed": "1G",
+        "start": 17
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp",
+        "start": 19,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "router",
+    "vendor": "Generic",
+    "model": "Router 5 port",
+    "ports": [
+      {
+        "prefix": "WAN",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "LAN",
+        "count": 4,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hEX RB750Gr3",
+    "description": "5 gigabit port; ether1 genelde WAN.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "RB5009UG+S+IN",
+    "description": "ether1 2.5G, ether2–8 gigabit, 1 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "2.5G"
+      },
+      {
+        "prefix": "ether",
+        "count": 7,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 1,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "CCR2004-16G-2S+",
+    "description": "16 gigabit, 2 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 15,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "router",
+    "vendor": "TP-Link",
+    "model": "ER7206",
+    "description": "Omada VPN router: 1 SFP WAN, 1 WAN, 2 WAN/LAN, 2 LAN.",
+    "ports": [
+      {
+        "prefix": "WAN",
+        "count": 2,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "LAN",
+        "count": 4,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "router",
+    "vendor": "Ubiquiti",
+    "model": "UniFi Dream Machine Pro",
+    "description": "1 WAN, 8 LAN, 1 SFP+ WAN, 1 SFP+ LAN.",
+    "ports": [
+      {
+        "prefix": "WAN",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "LAN",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ]
+  },
+  {
+    "kind": "firewall",
+    "vendor": "Generic",
+    "model": "Firewall 6 port",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 6,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "firewall",
+    "vendor": "Generic",
+    "model": "pfSense / OPNsense 4 × 2.5G",
+    "description": "Mini PC tabanlı güvenlik duvarı.",
+    "ports": [
+      {
+        "prefix": "igc",
+        "count": 1,
+        "kind": "wan",
+        "start": 0,
+        "speed": "2.5G"
+      },
+      {
+        "prefix": "igc",
+        "count": 3,
+        "kind": "rj45",
+        "start": 1,
+        "speed": "2.5G"
+      }
+    ]
+  },
+  {
+    "kind": "firewall",
+    "vendor": "Netgate",
+    "model": "4200",
+    "description": "pfSense Plus, 4 × 2.5G.",
+    "ports": [
+      {
+        "prefix": "WAN",
+        "count": 1,
+        "kind": "wan",
+        "speed": "2.5G"
+      },
+      {
+        "prefix": "LAN",
+        "count": 3,
+        "kind": "rj45",
+        "speed": "2.5G"
+      }
+    ]
+  },
+  {
+    "kind": "firewall",
+    "vendor": "Fortinet",
+    "model": "FortiGate 40F",
+    "description": "1 WAN, 4 internal.",
+    "ports": [
+      {
+        "prefix": "WAN",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "lan",
+        "count": 4,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "firewall",
+    "vendor": "Fortinet",
+    "model": "FortiGate 60F",
+    "description": "2 WAN, 1 DMZ, 7 internal.",
+    "ports": [
+      {
+        "prefix": "WAN",
+        "count": 2,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "DMZ",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "internal",
+        "count": 7,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "modem",
+    "vendor": "Generic",
+    "model": "VDSL modem 4 LAN",
+    "ports": [
+      {
+        "prefix": "DSL",
+        "count": 1,
+        "kind": "wan"
+      },
+      {
+        "prefix": "LAN",
+        "count": 4,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "modem",
+    "vendor": "Generic",
+    "model": "Fiber ONT (GPON) 4 LAN",
+    "ports": [
+      {
+        "prefix": "PON",
+        "count": 1,
+        "kind": "wan"
+      },
+      {
+        "prefix": "LAN",
+        "count": 4,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "modem",
+    "vendor": "Generic",
+    "model": "4G / 5G router 2 LAN",
+    "ports": [
+      {
+        "prefix": "LTE",
+        "count": 1,
+        "kind": "wan"
+      },
+      {
+        "prefix": "LAN",
+        "count": 2,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "wan",
+    "vendor": "Generic",
+    "model": "Metro Ethernet / fiber hat",
+    "description": "Sağlayıcıdan gelen fiber ya da metro ethernet hattı.",
+    "ports": [
+      {
+        "prefix": "WAN",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "ap",
+    "vendor": "Generic",
+    "model": "Wi-Fi AP",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "ap",
+    "vendor": "Ubiquiti",
+    "model": "U6-Lite",
+    "description": "WiFi 6, tavan tipi, PoE ile beslenir.",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "ap",
+    "vendor": "Ubiquiti",
+    "model": "U6-Pro",
+    "description": "WiFi 6, yoğun kullanım.",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "ap",
+    "vendor": "Ubiquiti",
+    "model": "U7 Pro",
+    "description": "WiFi 7, 2.5G uplink.",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "2.5G",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "ap",
+    "vendor": "TP-Link",
+    "model": "EAP245",
+    "description": "Omada, WiFi 5, 2 gigabit port.",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 2,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "ap",
+    "vendor": "TP-Link",
+    "model": "EAP650",
+    "description": "Omada, WiFi 6.",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "ap",
+    "vendor": "HPE Aruba",
+    "model": "AP-505",
+    "description": "WiFi 6, kurumsal.",
+    "ports": [
+      {
+        "prefix": "E",
+        "count": 1,
+        "kind": "rj45",
+        "start": 0,
+        "speed": "1G",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "camera",
+    "vendor": "Generic",
+    "model": "IP Camera",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "camera",
+    "vendor": "Hikvision",
+    "model": "DS-2CD2143G2-I",
+    "description": "4 MP dome, IR.",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "camera",
+    "vendor": "Hikvision",
+    "model": "DS-2CD2043G2-I",
+    "description": "4 MP bullet, IR.",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "camera",
+    "vendor": "Dahua",
+    "model": "IPC-HDW2431T-AS-S2",
+    "description": "4 MP eyeball.",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "camera",
+    "vendor": "Dahua",
+    "model": "IPC-HFW2431S-S-S2",
+    "description": "4 MP bullet.",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "nvr",
+    "vendor": "Generic",
+    "model": "NVR 1 LAN",
+    "ports": [
+      {
+        "prefix": "LAN",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "nvr",
+    "vendor": "Hikvision",
+    "model": "DS-7608NI-K2/8P",
+    "description": "8 kanal, 8 PoE kamera portu, 1 gigabit LAN.",
+    "ports": [
+      {
+        "prefix": "LAN",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "PoE",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "100M",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "nvr",
+    "vendor": "Hikvision",
+    "model": "DS-7616NI-K2/16P",
+    "description": "16 kanal, 16 PoE kamera portu, 1 gigabit LAN.",
+    "ports": [
+      {
+        "prefix": "LAN",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "PoE",
+        "count": 16,
+        "kind": "rj45",
+        "speed": "100M",
+        "poe": true
+      }
+    ]
+  },
+  {
+    "kind": "phone",
+    "vendor": "Generic",
+    "model": "IP Phone",
+    "ports": [
+      {
+        "prefix": "LAN",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M",
+        "poe": true
+      },
+      {
+        "prefix": "PC",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      }
+    ]
+  },
+  {
+    "kind": "phone",
+    "vendor": "Yealink",
+    "model": "SIP-T31P",
+    "ports": [
+      {
+        "prefix": "LAN",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M",
+        "poe": true
+      },
+      {
+        "prefix": "PC",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      }
+    ]
+  },
+  {
+    "kind": "phone",
+    "vendor": "Yealink",
+    "model": "SIP-T46U",
+    "ports": [
+      {
+        "prefix": "LAN",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "PC",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "phone",
+    "vendor": "Grandstream",
+    "model": "GRP2612P",
+    "ports": [
+      {
+        "prefix": "LAN",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M",
+        "poe": true
+      },
+      {
+        "prefix": "PC",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      }
+    ]
+  },
+  {
+    "kind": "pbx",
+    "vendor": "Generic",
+    "model": "IP santral 1 LAN",
+    "ports": [
+      {
+        "prefix": "LAN",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "pbx",
+    "vendor": "Grandstream",
+    "model": "UCM6302",
+    "description": "IP santral, WAN + LAN.",
+    "ports": [
+      {
+        "prefix": "WAN",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "LAN",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "server",
+    "vendor": "Generic",
+    "model": "Rack sunucu 2 × 1G + 2 × 10G + IPMI",
+    "description": "Tipik rack sunucu: 2 gigabit, 2 × 10G SFP+, yönetim portu.",
+    "ports": [
+      {
+        "prefix": "NIC",
+        "count": 2,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "IPMI",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "server",
+    "vendor": "Generic",
+    "model": "Tower sunucu 2 × 1G",
+    "ports": [
+      {
+        "prefix": "NIC",
+        "count": 2,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "server",
+    "vendor": "Synology",
+    "model": "DS923+",
+    "description": "NAS, 2 gigabit port.",
+    "ports": [
+      {
+        "prefix": "LAN",
+        "count": 2,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "pc",
+    "vendor": "Generic",
+    "model": "Masaüstü PC",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "iot",
+    "vendor": "Generic",
+    "model": "IoT cihazı",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      }
+    ]
+  },
+  {
+    "kind": "other",
+    "vendor": "Generic",
+    "model": "Ağ yazıcısı",
+    "ports": [
+      {
+        "prefix": "ETH",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ]
+  },
+  {
+    "kind": "other",
+    "vendor": "Generic",
+    "model": "Patch panel 24",
+    "description": "Dolap patch paneli; kablo numaralarını izlemek için.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45"
+      }
+    ]
+  },
+  {
+    "kind": "other",
+    "vendor": "Generic",
+    "model": "Patch panel 48",
+    "description": "Dolap patch paneli.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45"
+      }
+    ]
+  }
 ]

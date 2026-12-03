@@ -27,15 +27,17 @@ export type PortMode = 'unset' | 'access' | 'trunk'
 export const DEFAULT_VLAN = 1
 
 /** Port hızı; boş metin "belirtilmedi" demektir. */
-export const PORT_SPEEDS = ['1G', '10G', '40G'] as const
+export const PORT_SPEEDS = ['100M', '1G', '2.5G', '10G', '25G', '40G'] as const
 export type PortSpeed = (typeof PORT_SPEEDS)[number] | ''
 
 export interface Port {
   id: string
   name: string
   kind: PortKind
-  /** Özellikle SFP portları için: 1G / 10G / 40G. Eski kayıtlarda bulunmayabilir. */
+  /** Port hızı (100M … 40G). Eski kayıtlarda bulunmayabilir. */
   speed?: PortSpeed
+  /** PoE portu (katalogdan gelir). */
+  poe?: boolean
   mode: PortMode
   /** access: tek VLAN; trunk: taşınan VLAN listesi */
   vlans: number[]
@@ -261,15 +263,34 @@ export interface PortGroup {
   count: number
   kind: PortKind
   start?: number
+  speed?: PortSpeed
+  /** Bu gruptaki portlar PoE verir (switch) ya da PoE ile beslenir (AP, kamera, telefon). */
+  poe?: boolean
 }
 
+/** Katalogdaki ürün. `user_id` boşsa ana liste ürünüdür. */
 export interface DeviceModel {
   id: number
   user_id: number | null
   kind: DeviceKind
   vendor: string
   model: string
+  description: string | null
   ports: PortGroup[]
+  /** Toplam PoE gücü (W). */
+  poe_budget: number | null
+  datasheet_url: string | null
+  image: string | null
+}
+
+/** Katalog ürünü kısa port özeti: "24× 1G PoE · 4× SFP+ 10G". */
+export function portSummary(groups: PortGroup[]): string {
+  const label: Record<PortKind, string> = { rj45: '', sfp: 'SFP', 'sfp+': 'SFP+', wan: 'WAN' }
+  return groups
+    .map((g) =>
+      [`${g.count}×`, label[g.kind], g.speed, g.poe ? 'PoE' : ''].filter(Boolean).join(' '),
+    )
+    .join(' · ')
 }
 
 // ---- İş akışı ---------------------------------------------------------------
@@ -324,6 +345,8 @@ export function expandPorts(groups: PortGroup[]): Port[] {
       id: `p${index++}`,
       name: `${group.prefix ?? ''}${(group.start ?? 1) + i}`,
       kind: group.kind,
+      ...(group.speed ? { speed: group.speed } : {}),
+      ...(group.poe ? { poe: true } : {}),
       mode: 'unset' as const,
       vlans: [],
       note: '',
@@ -375,3 +398,8 @@ export function newId(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(4))
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 }
+
+/** Katalog bölümlerinin gösterim sırası. */
+export const CATALOG_SECTIONS: readonly DeviceKind[] = [
+  'switch', 'router', 'firewall', 'modem', 'wan', 'ap', 'camera', 'nvr', 'phone', 'pbx', 'server', 'pc', 'iot', 'other',
+]

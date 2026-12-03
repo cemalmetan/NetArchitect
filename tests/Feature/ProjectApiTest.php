@@ -124,12 +124,12 @@ class ProjectApiTest extends TestCase
         $this->getJson('/api/device-models')->assertJsonCount($shared + 1);
     }
 
-    public function test_shared_catalog_models_cannot_be_deleted(): void
+    public function test_shared_catalog_models_cannot_be_deleted_by_regular_users(): void
     {
         $this->seed(DeviceModelSeeder::class);
         $this->actingAs(User::factory()->create(), 'api');
 
-        $this->deleteJson('/api/device-models/'.DeviceModel::first()->id)->assertNotFound();
+        $this->deleteJson('/api/device-models/'.DeviceModel::first()->id)->assertForbidden();
     }
 
     public function test_seeder_is_idempotent(): void

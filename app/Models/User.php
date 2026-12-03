@@ -71,6 +71,7 @@ class User extends Authenticatable implements JWTSubject
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'locked_until' => 'datetime',
+            'is_admin' => 'boolean',
         ];
     }
 }

@@ -5,7 +5,11 @@ namespace Database\Seeders;
 use App\Models\DeviceModel;
 use Illuminate\Database\Seeder;
 
-/** Ortak cihaz kataloğunu database/data/device-models.json dosyasından yükler; tekrar çalıştırılabilir. */
+/**
+ * Ana listeyi (ortak katalog) database/data/device-models.json dosyasından yükler. Tekrar
+ * çalıştırılabilir: aynı marka + modelli ana liste ürünü güncellenir, yenisi eklenir. Arayüzden
+ * eklenmiş ana liste ürünlerine ve kullanıcı ürünlerine dokunulmaz.
+ */
 class DeviceModelSeeder extends Seeder
 {
     public function run(): void
@@ -22,7 +26,13 @@ class DeviceModelSeeder extends Seeder
                 'vendor' => $row['vendor'],
                 'model' => $row['model'],
             ]);
-            $model->fill(['kind' => $row['kind'], 'ports' => $row['ports']])->save();
+            $model->fill([
+                'kind' => $row['kind'],
+                'ports' => $row['ports'],
+                'description' => $row['description'] ?? null,
+                'poe_budget' => $row['poe_budget'] ?? null,
+                'datasheet_url' => $row['datasheet_url'] ?? null,
+            ])->save();
         }
     }
 }

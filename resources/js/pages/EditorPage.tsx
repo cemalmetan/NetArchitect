@@ -2,6 +2,7 @@ import { Background, ConnectionMode, Controls, Panel, ReactFlow } from '@xyflow/
 import type { FinalConnectionState, ReactFlowInstance, XYPosition } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import {
+  BookOpen,
   ListChecks,
   LogOut,
   MonitorSmartphone,
@@ -16,6 +17,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Catalog, MODEL_MIME } from '@/components/Catalog'
+import { CatalogDialog } from '@/components/CatalogDialog'
 import { ClientTable } from '@/components/ClientTable'
 import { DeviceDialog } from '@/components/DeviceDialog'
 import { ExportDialog } from '@/components/ExportDialog'
@@ -132,6 +134,7 @@ function Dialogs() {
   if (dialog?.type === 'vlans') return <VlanDialog onClose={close} />
   if (dialog?.type === 'device') return <DeviceDialog nodeId={dialog.nodeId} onClose={close} />
   if (dialog?.type === 'export') return <ExportDialog onClose={close} />
+  if (dialog?.type === 'catalog') return <CatalogDialog kind={dialog.kind} onClose={close} />
   if (dialog?.type === 'clients') return <ClientTable locationId={dialog.locationId} onClose={close} />
   if (dialog?.type === 'item') {
     const back = dialog.back
@@ -328,7 +331,7 @@ export function EditorPage() {
 
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">
-      <header className="flex h-12 shrink-0 items-center gap-1 border-b px-2">
+      <header className="flex h-12 shrink-0 items-center gap-0.5 border-b px-1.5 sm:gap-1 sm:px-2">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -373,6 +376,17 @@ export function EditorPage() {
         >
           <MonitorSmartphone />
           <span className="hidden xl:inline">{t('clients.short')}</span>
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="hidden sm:inline-flex"
+          title={t('catalog.title')}
+          aria-label={t('catalog.title')}
+          onClick={() => useUi.getState().open({ type: 'catalog' })}
+        >
+          <BookOpen />
+          <span className="hidden xl:inline">{t('catalog.short')}</span>
         </Button>
         <Button
           variant="ghost"

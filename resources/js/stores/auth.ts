@@ -4,6 +4,8 @@ export interface User {
   id: number
   name: string
   email: string
+  /** Ana listeyi (ortak katalog) düzenleyebilir. */
+  is_admin?: boolean
 }
 
 const KEY = 'na.token'

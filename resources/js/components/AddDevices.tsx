@@ -12,7 +12,9 @@ import {
   DEVICE_GROUPS,
   GROUP_PREFIX,
   PORT_SPEEDS,
+  groupKind,
   isNodeGroup,
+  portSummary,
 } from '@/topology/types'
 import type { ItemGroup, PortSpeed } from '@/topology/types'
 
@@ -71,11 +73,18 @@ export function AddDevices({ locationId }: { locationId: string }) {
   const [sfp, setSfp] = useState(String(DEFAULT_PORTS.switch.sfp))
   const [speed, setSpeed] = useState<PortSpeed>(DEFAULT_PORTS.switch.speed)
   const vlans = useTopology((s) => s.vlans)
+  const catalog = useTopology((s) => s.catalog)
+  const [productId, setProductId] = useState('')
   const [vlan, setVlan] = useState('')
   // Seçili VLAN sonradan silindiyse yok say.
   const vlanId = vlans.some((v) => String(v.id) === vlan) ? Number(vlan) : null
 
   const box = isNodeGroup(group) || asBox
+  // Seçilen gruba uyan katalog ürünleri (ör. Kamera → kamera bölümü).
+  const products = catalog
+    .filter((m) => m.kind === groupKind(group))
+    .sort((a, b) => a.vendor.localeCompare(b.vendor, 'tr') || a.model.localeCompare(b.model, 'tr', { numeric: true }))
+  const product = products.find((m) => String(m.id) === productId) ?? null
 
   function changeGroup(next: ItemGroup) {
     const defaults = DEFAULT_PORTS[next]
@@ -84,6 +93,7 @@ export function AddDevices({ locationId }: { locationId: string }) {
     setWan(String(defaults.wan))
     setSfp(String(defaults.sfp))
     setSpeed(defaults.speed)
+    setProductId('')
     // VLAN gruba özgüdür; kamera VLAN'ı yanlışlıkla sonraki gruba taşınmasın.
     setVlan('')
   }
@@ -102,6 +112,7 @@ export function AddDevices({ locationId }: { locationId: string }) {
       Number(count),
       box ? { lan: Number(lan), wan: Number(wan), sfp: Number(sfp), speed, model } : null,
       section === 'clients' ? vlanId : null,
+      product,
     )
     setName('')
     setCount('1')
@@ -189,7 +200,27 @@ export function AddDevices({ locationId }: { locationId: string }) {
         </label>
       )}
 
-      {box && (
+      {products.length > 0 && (
+        <select
+          value={product ? productId : ''}
+          onChange={(e) => setProductId(e.target.value)}
+          aria-label={t('catalog.pick')}
+          title={t('catalog.pick')}
+          className={cn(fieldClass, 'w-full')}
+        >
+          <option value="">{t('catalog.pickNone')}</option>
+          {products.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.vendor === 'Generic' ? t('catalog.generic') : m.vendor} {m.model}
+            </option>
+          ))}
+        </select>
+      )}
+      {box && product && (
+        <p className="font-mono text-[11px] text-muted-foreground">{portSummary(product.ports)}</p>
+      )}
+
+      {box && !product && (
         <>
           <Input
             value={model}

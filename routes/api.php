@@ -19,7 +19,7 @@ Route::prefix('auth')->group(function () {
 
 Route::middleware('auth:api')->group(function () {
     Route::apiResource('projects', ProjectController::class);
-    Route::apiResource('device-models', DeviceModelController::class)->only(['index', 'store', 'destroy']);
+    Route::apiResource('device-models', DeviceModelController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::post('uploads', [UploadController::class, 'store'])->middleware('throttle:60,1');
     Route::delete('uploads/{file}', [UploadController::class, 'destroy']);

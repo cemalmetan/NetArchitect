@@ -1,42 +1,80 @@
+import { BookOpen } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTopology } from '@/stores/topology'
-import { DEVICE_KINDS } from '@/topology/types'
-import type { DeviceModel } from '@/topology/types'
+import { useUi } from '@/stores/ui'
+import { CATALOG_SECTIONS, portSummary } from '@/topology/types'
+import type { DeviceKind, DeviceModel } from '@/topology/types'
 
 export const MODEL_MIME = 'application/x-netarchitect-model'
+
+/** Katalog araması: her kelime marka, model ya da açıklamada geçmeli ("cisco 24p" gibi). */
+function matchesQuery(model: DeviceModel, query: string): boolean {
+  const text = `${model.vendor} ${model.model} ${model.description ?? ''}`.toLocaleLowerCase('tr')
+  return query
+    .toLocaleLowerCase('tr')
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((word) => text.includes(word))
+}
 
 export function Catalog({ onAdd }: { onAdd: (model: DeviceModel) => void }) {
   const { t } = useTranslation()
   const catalog = useTopology((s) => s.catalog)
   const [query, setQuery] = useState('')
+  const [section, setSection] = useState<DeviceKind | ''>('')
 
-  const needle = query.trim().toLowerCase()
-  const matches = catalog.filter((m) => `${m.vendor} ${m.model}`.toLowerCase().includes(needle))
+  const matches = catalog
+    .filter((m) => (section === '' || m.kind === section) && matchesQuery(m, query))
+    .sort((a, b) => a.vendor.localeCompare(b.vendor, 'tr') || a.model.localeCompare(b.model, 'tr', { numeric: true }))
 
   return (
     <div className="flex h-full flex-col gap-2">
-      <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        {t('catalog.title')}
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{t('catalog.title')}</h2>
+        <Button
+          variant="outline"
+          size="xs"
+          onClick={() => useUi.getState().open({ type: 'catalog', kind: section || undefined })}
+        >
+          <BookOpen />
+          {t('catalog.manage')}
+        </Button>
+      </div>
       <Input
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder={t('catalog.search')}
+        placeholder={t('catalog.searchHint')}
         aria-label={t('catalog.search')}
       />
+      <select
+        value={section}
+        onChange={(e) => setSection(e.target.value as DeviceKind | '')}
+        aria-label={t('catalog.sections')}
+        className="h-8 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <option value="">{t('catalog.all')}</option>
+        {CATALOG_SECTIONS.map((kind) => (
+          <option key={kind} value={kind}>
+            {t(`kind.${kind}`)}
+          </option>
+        ))}
+      </select>
       <p className="text-xs text-muted-foreground">{t('catalog.hint')}</p>
 
       <div className="-mx-1 min-h-0 flex-1 space-y-3 overflow-y-auto px-1">
         {matches.length === 0 && <p className="text-sm text-muted-foreground">{t('catalog.none')}</p>}
-        {DEVICE_KINDS.map((kind) => {
+        {CATALOG_SECTIONS.map((kind) => {
           const models = matches.filter((m) => m.kind === kind)
           if (models.length === 0) return null
           return (
             <section key={kind}>
-              <h3 className="mb-1 text-xs font-semibold">{t(`kind.${kind}`)}</h3>
+              <h3 className="mb-1 text-xs font-semibold">
+                {t(`kind.${kind}`)} <span className="font-normal text-muted-foreground">({models.length})</span>
+              </h3>
               <ul className="space-y-1">
                 {models.map((model) => (
                   <li key={model.id}>
@@ -45,6 +83,7 @@ export function Catalog({ onAdd }: { onAdd: (model: DeviceModel) => void }) {
                       role="button"
                       tabIndex={0}
                       draggable
+                      title={model.description ?? undefined}
                       onDragStart={(event) => {
                         event.dataTransfer.setData(MODEL_MIME, String(model.id))
                         event.dataTransfer.effectAllowed = 'copy'
@@ -58,12 +97,18 @@ export function Catalog({ onAdd }: { onAdd: (model: DeviceModel) => void }) {
                       }}
                       className="w-full cursor-grab select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-md border bg-background px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground active:cursor-grabbing"
                     >
-                      <span className="block truncate font-medium">{model.model}</span>
-                      <span className="block text-xs text-muted-foreground">
-                        {model.vendor} ·{' '}
-                        {t('catalog.ports', {
-                          count: model.ports.reduce((sum, g) => sum + g.count, 0),
-                        })}
+                      <span className="block truncate font-medium">
+                        {model.vendor === 'Generic' ? '' : `${model.vendor} `}
+                        {model.model}
+                        {model.user_id !== null && (
+                          <span className="ml-1 rounded bg-primary/10 px-1 text-[10px] font-normal text-primary">
+                            {t('catalog.mine')}
+                          </span>
+                        )}
+                      </span>
+                      <span className="block truncate font-mono text-[11px] text-muted-foreground">
+                        {portSummary(model.ports)}
+                        {model.poe_budget ? ` · ${model.poe_budget} W` : ''}
                       </span>
                     </div>
                   </li>

@@ -109,7 +109,12 @@ interface TopologyState {
     ports?: (PortCounts & { model?: string }) | null,
     /** Eklenen cihazların VLAN'ı; atandıkları port bu VLAN'da access olur. */
     vlan?: number | null,
+    /** Katalogdan seçilen ürün: marka / model ondan gelir; kutuysa portları ürünün port dizilimidir. */
+    product?: DeviceModel | null,
   ) => void
+  /** Katalog ürününü kaydeder (id varsa günceller). `shared`: yeni ürünü ana listeye ekle (yönetici). */
+  saveProduct: (product: Omit<DeviceModel, 'id' | 'user_id'> & { id?: number }, shared: boolean) => Promise<DeviceModel>
+  removeProduct: (id: number) => Promise<void>
   /** Cihaza sonradan LAN, WAN ya da (hızıyla birlikte) SFP portu ekler. */
   addPort: (nodeId: string, kind: 'rj45' | 'wan' | 'sfp', speed?: PortSpeed) => void
   /**
@@ -447,6 +452,24 @@ export const useTopology = create<TopologyState>((set, get) => ({
     } catch {
       set({ status: 'error' })
     }
+  },
+
+  saveProduct: async (product, shared) => {
+    const { id, ...body } = product
+    const { data } = id
+      ? await api.put<DeviceModel>(`/device-models/${id}`, body)
+      : await api.post<DeviceModel>('/device-models', { ...body, shared })
+    set((state) => ({
+      catalog: id
+        ? state.catalog.map((m) => (m.id === id ? data : m))
+        : [...state.catalog, data],
+    }))
+    return data
+  },
+
+  removeProduct: async (id) => {
+    await api.delete(`/device-models/${id}`)
+    set((state) => ({ catalog: state.catalog.filter((m) => m.id !== id) }))
   },
 
   importProject: async (name, doc) => {
@@ -851,7 +874,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
           },
     ),
 
-  addInventory: (locationId, group, name, count, ports = null, vlan = null) =>
+  addInventory: (locationId, group, name, count, ports = null, vlan = null, product = null) =>
     set((state) => {
       if (!state.locations.some((l) => l.id === locationId)) return state
       const quantity = Math.max(1, Math.min(200, Math.floor(count) || 1))
@@ -866,6 +889,28 @@ export const useTopology = create<TopologyState>((set, get) => ({
 
       // Port sayısı verildiyse (ya da grup her zaman kutuysa) tuvalde portlu kutu olur.
       const boxPorts = ports ?? (isNodeGroup(group) ? DEFAULT_PORTS[group] : null)
+      if (boxPorts && product) {
+        // Katalog ürünü: portlar ürünün kendi dizilimiyle (adlar, hızlar, PoE) oluşturulur.
+        const kind = groupKind(group)
+        const created = names.map((deviceName, i) =>
+          makeDevice(
+            {
+              kind,
+              name: deviceName,
+              vendor: product.vendor,
+              model: product.model,
+              ports: expandPorts(product.ports),
+            },
+            nextSlot(state.nodes, locationId, i),
+            locationId,
+          ),
+        )
+        const nodes = [
+          ...state.nodes,
+          ...created.map((n) => (vlan === null ? n : { ...n, data: { ...n.data, vlan } })),
+        ]
+        return { nodes, locations: growToFit(state.locations, nodes) }
+      }
       if (boxPorts) {
         const clamp = (value: number, max: number) => Math.max(0, Math.min(max, Math.floor(value) || 0))
         const lan = clamp(boxPorts.lan, 96)
@@ -905,8 +950,8 @@ export const useTopology = create<TopologyState>((set, get) => ({
         name: itemName,
         ip: '',
         vlan,
-        vendor: '',
-        model: '',
+        vendor: product?.vendor ?? '',
+        model: product?.model ?? '',
         serial: '',
         mac: '',
         username: '',
