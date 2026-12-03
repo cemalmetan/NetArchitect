@@ -58,6 +58,10 @@
       "guest": "Guest"
     }
   },
+  "history": {
+    "undo": "Undo (Ctrl+Z)",
+    "redo": "Redo (Ctrl+Y)"
+  },
   "save": {
     "saved": "Saved",
     "dirty": "Unsaved",

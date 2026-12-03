@@ -75,6 +75,10 @@ and a list of every end device.
   delete them. The last opened project is remembered.
 - Everything (devices, links, VLANs, locations, end devices, workflow) belongs to a project and is
   **saved automatically** a moment after every change.
+- **Undo / redo:** Ctrl+Z and Ctrl+Y (or Ctrl+Shift+Z; Cmd on macOS), or the arrow buttons next to
+  the project name. Covers every change to the drawing and lists — deleting, moving, editing,
+  importing — up to 100 steps per project; a whole drag or a typed word is one step. Inside a text
+  field Ctrl+Z still undoes typing.
 - **New project dialog:** project name and an initial VLAN list. Start from a suggested list
   (1 Management, 10 Server, 20 Camera, 30 IP Phone, 40 Wi-Fi, 50 Guest), copy the VLANs of the open
   project, or start empty.

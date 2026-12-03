@@ -13,6 +13,7 @@ import {
   planSwitches,
   renumberSwitchSfps,
 } from '@/topology/types'
+import { History } from '@/topology/history'
 import { planModelChange } from '@/topology/modelChange'
 import type {
   CanvasNode,
@@ -74,6 +75,11 @@ export interface TopologyState {
   /** Sol panelde açık olan lokasyon. */
   activeLocationId: string | null
 
+  /** Undo / redo of document changes (see the history section at the end of this file). */
+  canUndo: boolean
+  canRedo: boolean
+  undo: () => void
+  redo: () => void
   load: (defaultName: string) => Promise<void>
   reset: () => void
   setProjectName: (name: string) => void
@@ -191,6 +197,8 @@ const EMPTY = {
   selectedPorts: null,
   selectedItemId: null,
   activeLocationId: null,
+  canUndo: false,
+  canRedo: false,
 }
 
 const NAME_PREFIX: Record<DeviceData['kind'], string> = {
@@ -429,8 +437,12 @@ export const useTopology = create<TopologyState>((set, get) => ({
   reset: () => {
     clearTimeout(timer)
     lastSaved = ''
+    resetHistory()
     set(EMPTY)
   },
+
+  undo: () => step('undo'),
+  redo: () => step('redo'),
 
   setProjectName: (projectName) =>
     set((state) => ({
@@ -1391,6 +1403,7 @@ function followMoves(
 function show(project: ProjectResponse) {
   const doc = normalize(project.data)
   lastSaved = serialize({ projectName: project.name, ...doc })
+  resetHistory()
   localStorage.setItem(PROJECT_KEY, String(project.id))
   useTopology.setState({
     ...doc,
@@ -1510,4 +1523,106 @@ useTopology.subscribe((state, previous) => {
   if (state.saveState !== 'dirty') useTopology.setState({ saveState: 'dirty' })
   clearTimeout(timer)
   timer = setTimeout(() => void flush(), 700)
+})
+
+// ---- Undo / redo ------------------------------------------------------------
+
+type Doc = Pick<TopologyState, 'vlans' | 'locations' | 'nodes' | 'edges' | 'items' | 'rules' | 'tasks'>
+
+/** Changes that follow each other within this time (a drag, typing a word) form one undo step. */
+const SETTLE_MS = 500
+/** Right after a project opens, React Flow measures boxes and frames grow to fit; that is not a user change. */
+const OPEN_GRACE_MS = 1500
+
+const history = new History<Doc>(100)
+/** The last settled document; the next settled change records it as an undo step. */
+let baseline: { doc: Doc; key: string } | null = null
+let settleTimer: ReturnType<typeof setTimeout> | undefined
+let graceUntil = 0
+let applying = false
+
+const pickDoc = (state: TopologyState): Doc => ({
+  vlans: state.vlans,
+  locations: state.locations,
+  nodes: state.nodes,
+  edges: state.edges,
+  items: state.items,
+  rules: state.rules,
+  tasks: state.tasks,
+})
+
+/** Comparison key: only what is saved (no selection, measurements or the project name). */
+const keyOf = (doc: Doc) => serialize({ projectName: '', ...doc })
+
+function syncFlags() {
+  const { canUndo, canRedo } = useTopology.getState()
+  if (canUndo !== history.canUndo || canRedo !== history.canRedo) {
+    useTopology.setState({ canUndo: history.canUndo, canRedo: history.canRedo })
+  }
+}
+
+function resetHistory() {
+  clearTimeout(settleTimer)
+  history.clear()
+  baseline = null
+  graceUntil = Date.now() + OPEN_GRACE_MS
+  syncFlags()
+}
+
+/** Turns pending changes into an undo step. While a box is being dragged it waits for the drop. */
+function settle(force = false) {
+  clearTimeout(settleTimer)
+  const state = useTopology.getState()
+  if (state.status !== 'ready') return
+  const dragging = state.nodes.some((n) => n.dragging) || state.locations.some((n) => n.dragging)
+  if (dragging && !force) {
+    settleTimer = setTimeout(() => settle(), SETTLE_MS)
+    return
+  }
+  const doc = pickDoc(state)
+  const key = keyOf(doc)
+  if (baseline && key !== baseline.key && Date.now() >= graceUntil) history.record(baseline.doc)
+  baseline = { doc, key }
+  syncFlags()
+}
+
+function step(direction: 'undo' | 'redo') {
+  const state = useTopology.getState()
+  if (state.status !== 'ready') return
+  settle(true)
+  const current = pickDoc(useTopology.getState())
+  const target = direction === 'undo' ? history.undo(current) : history.redo(current)
+  if (!target) return
+  const unselect = <N extends { selected?: boolean }>(list: N[]) =>
+    list.map((n) => (n.selected ? { ...n, selected: false } : n))
+  applying = true
+  useTopology.setState({
+    ...target,
+    nodes: unselect(target.nodes),
+    locations: unselect(target.locations),
+    edges: unselect(target.edges),
+    selectedPorts: null,
+    selectedItemId: null,
+  })
+  applying = false
+  const restored = pickDoc(useTopology.getState())
+  baseline = { doc: restored, key: keyOf(restored) }
+  syncFlags()
+}
+
+useTopology.subscribe((state, previous) => {
+  if (applying || state.status !== 'ready') return
+  if (
+    state.nodes === previous.nodes &&
+    state.locations === previous.locations &&
+    state.edges === previous.edges &&
+    state.items === previous.items &&
+    state.vlans === previous.vlans &&
+    state.rules === previous.rules &&
+    state.tasks === previous.tasks
+  ) {
+    return
+  }
+  clearTimeout(settleTimer)
+  settleTimer = setTimeout(() => settle(), SETTLE_MS)
 })

@@ -58,6 +58,10 @@
       "guest": "Misafir"
     }
   },
+  "history": {
+    "undo": "Geri al (Ctrl+Z)",
+    "redo": "Yinele (Ctrl+Y)"
+  },
   "save": {
     "saved": "Kaydedildi",
     "dirty": "Kaydedilmedi",

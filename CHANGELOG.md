@@ -8,6 +8,8 @@ All notable changes to NetArchitect are documented here. The format follows
 
 ### Added
 
+- Undo / redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z and toolbar buttons) for every change to a project,
+  up to 100 steps; drags and typing are grouped into single steps.
 - Screenshots of a fictional demo project in the README.
 
 ### Changed
