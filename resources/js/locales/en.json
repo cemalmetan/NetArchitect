@@ -210,7 +210,9 @@
       "item": "{{device}} · port {{port}} is taken: {{by}} is assigned to it. Only a real client box (AP, camera…) can take its place; pick a free port for devices such as switches.",
       "link": "{{device}} · port {{port}} already has a link to {{by}}. A port takes one link; delete that link first."
     },
-    "replaced": "The record \"{{item}}\" on {{device}} · port {{port}} was replaced by the box {{box}}. The port keeps its VLAN setting."
+    "replaced": "The record \"{{item}}\" on {{device}} · port {{port}} was replaced by the box {{box}}. The port keeps its VLAN setting.",
+    "flowOn": "Turn data flow animation on",
+    "flowOff": "Turn data flow animation off"
   },
   "vlan": {
     "title": "VLANs",

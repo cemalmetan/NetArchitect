@@ -1,7 +1,8 @@
-import { Background, ConnectionMode, Controls, Panel, ReactFlow } from '@xyflow/react'
+import { Background, ConnectionMode, ControlButton, Controls, Panel, ReactFlow } from '@xyflow/react'
 import type { FinalConnectionState, ReactFlowInstance, XYPosition } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import {
+  Activity,
   BookOpen,
   ListChecks,
   LogOut,
@@ -223,6 +224,8 @@ export function EditorPage() {
   const [leftTab, setLeftTab] = useState<'locations' | 'catalog'>('locations')
   // Kurulamayan bağlantının nedeni; birkaç saniye sonra kendiliğinden kaybolur.
   const notice = useUi((s) => s.notice)
+  const flowOn = useUi((s) => s.flow)
+  const toggleFlow = useUi((s) => s.toggleFlow)
   useEffect(() => {
     if (!notice) return
     const timer = setTimeout(() => useUi.getState().clearNotice(), 8000)
@@ -517,7 +520,18 @@ export function EditorPage() {
                 fitViewOptions={{ maxZoom: 1, padding: 0.2 }}
               >
                 <Background />
-                <Controls />
+                <Controls>
+                  {/* Hatlarda veri akışı animasyonunu açar / kapatır. */}
+                  <ControlButton
+                    onClick={toggleFlow}
+                    title={t(flowOn ? 'link.flowOff' : 'link.flowOn')}
+                    aria-label={t(flowOn ? 'link.flowOff' : 'link.flowOn')}
+                    aria-pressed={flowOn}
+                    className={flowOn ? 'text-primary' : 'opacity-60'}
+                  >
+                    <Activity />
+                  </ControlButton>
+                </Controls>
                 <Legend />
                 <RulesBox />
                 {notice && (

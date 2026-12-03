@@ -135,3 +135,18 @@
 .react-flow__edgelabel-renderer {
   z-index: 3000;
 }
+
+/* Hatlarda veri akışı: noktalar yol boyunca kaynaktan hedefe kayar (bkz. LinkEdgeView). */
+@keyframes link-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+.link-flow {
+  animation: link-flow 0.9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .link-flow {
+    display: none;
+  }
+}

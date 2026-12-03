@@ -5,6 +5,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/utils'
 import { nodeRect, useTopology } from '@/stores/topology'
+import { useUi } from '@/stores/ui'
 import { autoRoute, crossesRect, manualRoute, roundedPath } from '@/topology/route'
 import type { End } from '@/topology/route'
 import { LINK_STYLES, describePort } from '@/topology/types'
@@ -16,6 +17,18 @@ const STRIPE = 12
 const ALIGN = 8
 /** Bu sayıdan fazla portu olan kutular portlarını iki sıralı ızgarada gösterir (bkz. DeviceNodeView). */
 const LABELED_MAX = 8
+
+/** Veri akışı noktalarının aralığı (px); animasyon bir turda noktaları bu kadar ilerletir. */
+const FLOW_GAP = 18
+
+/** Akış hızı: hızlı bağlantıda noktalar daha hızlı akar (bir turun süresi, saniye). */
+function flowDuration(speed: string | undefined): number {
+  const mbps = !speed ? 1000 : speed.endsWith('M') ? parseFloat(speed) : parseFloat(speed) * 1000
+  if (mbps >= 10000) return 0.45
+  if (mbps >= 2500) return 0.65
+  if (mbps >= 1000) return 0.9
+  return 1.4
+}
 
 /** Kendi VLAN'ı hatta yansımayan türler: bunlarda cihaz VLAN'ı yönetim VLAN'ıdır. */
 const NETWORK_KINDS: readonly DeviceKind[] = ['switch', 'router', 'firewall', 'modem', 'wan']
@@ -216,6 +229,9 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   const mismatch = a !== '' && b !== '' && a !== b
 
   const width = style.width + (selected ? 1 : 0)
+  // Veri akışı: rezerve (boşta bekleyen) hat dışında, iki ucu da bağlı hatlarda noktalar akar.
+  const flowOn = useUi((s) => s.flow)
+  const flowing = flowOn && data?.linkType !== 'reserve' && !!from && !!to
 
   function selectThis() {
     useTopology.setState((state) => ({
@@ -378,6 +394,22 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
             />
           ))}
         </>
+      )}
+
+      {flowing && (
+        // Hattın üstünde, kaynaktan hedefe akan noktalar (bkz. index.css .link-flow).
+        <path
+          d={path}
+          fill="none"
+          className="link-flow"
+          stroke="var(--background)"
+          strokeOpacity={0.9}
+          strokeWidth={Math.max(2, width - 0.5)}
+          strokeLinecap="round"
+          strokeDasharray={`0 ${FLOW_GAP}`}
+          pointerEvents="none"
+          style={{ animationDuration: `${flowDuration(speed)}s` }}
+        />
       )}
 
       <EdgeLabelRenderer>

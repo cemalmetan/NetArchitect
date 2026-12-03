@@ -21,6 +21,8 @@ export interface Notice {
   tone: 'info' | 'error'
 }
 
+const FLOW_KEY = 'netarchitect:flow'
+
 interface UiState {
   dialog: Dialog
   open: (dialog: Exclude<Dialog, null>) => void
@@ -28,6 +30,9 @@ interface UiState {
   notice: Notice | null
   notify: (notice: Notice) => void
   clearNotice: () => void
+  /** Hatlarda veri akışı animasyonu (tarayıcıda hatırlanır). */
+  flow: boolean
+  toggleFlow: () => void
 }
 
 export const useUi = create<UiState>((set) => ({
@@ -37,4 +42,10 @@ export const useUi = create<UiState>((set) => ({
   notice: null,
   notify: (notice) => set({ notice }),
   clearNotice: () => set({ notice: null }),
+  flow: localStorage.getItem(FLOW_KEY) !== 'off',
+  toggleFlow: () =>
+    set((state) => {
+      localStorage.setItem(FLOW_KEY, state.flow ? 'off' : 'on')
+      return { flow: !state.flow }
+    }),
 }))

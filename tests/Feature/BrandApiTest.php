@@ -18,6 +18,11 @@ class BrandApiTest extends TestCase
         $this->seed([DeviceModelSeeder::class, BrandSeeder::class]);
 
         $this->assertTrue(Brand::where('name', 'MikroTik')->where('website', 'https://mikrotik.com')->exists());
+        // Her markanın hazır logosu var ve dosyası gerçekten public/images/brands altında.
+        $this->assertSame(0, Brand::whereNull('logo')->count());
+        foreach (Brand::pluck('logo') as $logo) {
+            $this->assertFileExists(public_path(ltrim($logo, '/')));
+        }
         $this->assertFalse(Brand::where('name', 'Generic')->exists());
     }
 
@@ -42,6 +47,8 @@ class BrandApiTest extends TestCase
         $this->postJson('/api/brands', ['name' => 'Acme'])->assertUnprocessable();
 
         $this->putJson("/api/brands/$id", ['name' => 'Acme', 'logo' => 'https://evil.test/x.png'])->assertUnprocessable();
+        $this->putJson("/api/brands/$id", ['name' => 'Acme', 'logo' => '/images/brands/../x.png'])->assertUnprocessable();
+        $this->putJson("/api/brands/$id", ['name' => 'Acme', 'logo' => '/images/brands/cisco.png'])->assertOk();
         $this->putJson("/api/brands/$id", ['name' => 'Acme', 'logo' => null])->assertOk()->assertJsonPath('logo', null);
         $this->deleteJson("/api/brands/$id")->assertNoContent();
     }

@@ -52,8 +52,9 @@ class BrandController extends Controller
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:80', Rule::unique('brands', 'name')->ignore($brand?->id)],
-            // Yalnızca bu uygulamaya yüklenmiş resimler (bkz. UploadController).
-            'logo' => ['nullable', 'string', 'max:300', 'regex:#^/uploads/\d+/[A-Za-z0-9]+\.[a-z0-9]+$#'],
+            // Yalnızca bu uygulamaya yüklenmiş resimler (bkz. UploadController) ya da uygulamayla
+            // gelen hazır marka logoları (public/images/brands).
+            'logo' => ['nullable', 'string', 'max:300', 'regex:#^(/uploads/\d+/[A-Za-z0-9]+\.[a-z0-9]+|/images/brands/[a-z0-9-]+\.(png|svg))$#'],
             'website' => ['nullable', 'url:http,https', 'max:300'],
         ]);
     }

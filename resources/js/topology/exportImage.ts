@@ -98,7 +98,12 @@ function captureOptions(bounds: { x: number; y: number; width: number; height: n
     },
     // Ekrandaki düzenleme yardımcıları çıktıya girmez.
     filter: (node: HTMLElement) =>
-      !(node.classList?.contains('react-flow__resize-control') || node.getAttribute?.('aria-label') === '+'),
+      !(
+        node.classList?.contains('react-flow__resize-control') ||
+        // Akış animasyonu çıktıda donmuş nokta olarak görünmesin.
+        node.classList?.contains('link-flow') ||
+        node.getAttribute?.('aria-label') === '+'
+      ),
   }
 }
 
