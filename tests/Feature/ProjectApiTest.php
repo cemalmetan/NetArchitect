@@ -76,7 +76,7 @@ class ProjectApiTest extends TestCase
 
         $id = $this->postJson('/api/projects', ['name' => 'Otel', 'data' => $data])->assertCreated()->json('id');
 
-        // Boş metin null'a çevrilmemeli, baştaki / sondaki boşluk kırpılmamalı.
+        // Empty strings must not become null, and leading / trailing whitespace must not be trimmed.
         $this->getJson("/api/projects/$id")
             ->assertJsonPath('data.nodes.0.data.note', '')
             ->assertJsonPath('data.nodes.0.data.ip', '')

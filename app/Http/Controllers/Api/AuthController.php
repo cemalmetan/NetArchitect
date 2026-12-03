@@ -64,7 +64,7 @@ class AuthController extends Controller
         return response()->json(auth('api')->user());
     }
 
-    /** Süresi dolmuş erişim token'ını, yenileme süresi (JWT_REFRESH_TTL) içindeyse yenisiyle değiştirir. */
+    /** Replaces an expired access token with a new one if still within the refresh window (JWT_REFRESH_TTL). */
     public function refresh(): JsonResponse
     {
         try {
@@ -73,11 +73,11 @@ class AuthController extends Controller
             return response()->json(['error' => 'token_invalid'], 401);
         }
 
-        // Guard hâlâ istekteki eski token'ı tutuyor; kullanıcıyı yenisiyle çöz.
+        // The guard still holds the old token from the request; resolve the user with the new one.
         auth('api')->setToken($token);
 
-        // Kullanıcısı silinmiş token yenilenmez: aksi halde istemci her yeni token'la /me'den
-        // yine 401 alıp sonsuz yenileme döngüsüne girer.
+        // A token whose user was deleted is not refreshed: otherwise the client gets 401 from /me
+        // with every new token and loops on refreshing forever.
         // A disabled account cannot extend its session either.
         if (! auth('api')->user() || auth('api')->user()->isDisabled()) {
             auth('api')->invalidate();

@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('name');
-            // Topoloji belgesi: { vlans: [], nodes: [], edges: [] }
+            // Topology document: { vlans: [], nodes: [], edges: [] }
             $table->json('data');
             $table->timestamps();
         });

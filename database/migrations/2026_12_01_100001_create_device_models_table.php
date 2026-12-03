@@ -10,12 +10,12 @@ return new class extends Migration
     {
         Schema::create('device_models', function (Blueprint $table) {
             $table->id();
-            // null: ortak katalog kaydı; dolu: kullanıcının kendi tanımladığı model
+            // null: shared catalog entry; set: model defined by the user themselves
             $table->foreignId('user_id')->nullable()->constrained()->cascadeOnDelete();
             $table->string('kind', 20);
             $table->string('vendor', 80);
             $table->string('model', 120);
-            // Port grupları: [{ prefix, count, kind, start? }]
+            // Port groups: [{ prefix, count, kind, start? }]
             $table->json('ports');
             $table->timestamps();
 

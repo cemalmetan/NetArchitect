@@ -14,7 +14,7 @@ import type { User } from '@/stores/auth'
 
 type Tab = 'user' | 'company' | 'password' | 'users'
 
-/** Formda tüm alanlar düz metin; boş metin kaydederken null olur. */
+/** All fields are plain text in the form; empty text becomes null on save. */
 type Form = Record<Exclude<keyof User, 'id' | 'is_admin'>, string>
 
 const toForm = (user: User | null): Form => ({
@@ -40,13 +40,13 @@ function Field({ label, children, className }: { label: string; children: ReactN
   )
 }
 
-/** Doğrulama hatalarını tek satır metne çevirir. */
+/** Turns validation errors into a single line of text. */
 function errorText(err: unknown, fallback: string): string {
   const errors = axios.isAxiosError(err) ? (err.response?.data?.errors as Record<string, string[]> | undefined) : undefined
   return errors ? Object.values(errors).flat().join(' ') : fallback
 }
 
-/** Kullanıcı bilgileri, çıktılarda kullanılan firma bilgileri / logo ve parola değiştirme. */
+/** User details, company details / logo used in outputs, and password change. */
 export function ProfileDialog({ onClose, onLogout }: { onClose: () => void; onLogout: () => void }) {
   const { t } = useTranslation()
   const user = useAuth((s) => s.user)

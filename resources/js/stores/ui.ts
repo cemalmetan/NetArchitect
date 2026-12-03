@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-/** Açık olan pencere. Cihaz ayrıntıları için hangi cihazın açıldığı da tutulur. */
+/** The open window. For device details, which device was opened is kept too. */
 export type Dialog =
   | { type: 'vlans' }
   | { type: 'workflow' }
@@ -8,15 +8,15 @@ export type Dialog =
   | { type: 'profile' }
   | { type: 'catalog'; kind?: string }
   | { type: 'device'; nodeId: string }
-  /** Cihazın modelini katalogdaki başka bir ürünle değiştirme. */
+  /** Replacing the device's model with another product from the catalog. */
   | { type: 'model'; nodeId: string }
-  /** `back` verilirse pencere kapanınca oraya dönülür (ör. client tablosu). */
+  /** If `back` is given, closing the window returns there (e.g. the client table). */
   | { type: 'item'; itemId: string; back?: { type: 'clients'; locationId?: string } }
-  /** Client tablosu; isteğe bağlı olarak bir lokasyona süzülmüş açılır. */
+  /** Client table; optionally opened filtered to one location. */
   | { type: 'clients'; locationId?: string }
   | null
 
-/** Tuvalin üstünde birkaç saniye görünen bildirim; metin çeviri anahtarı olarak taşınır. */
+/** Notice shown over the canvas for a few seconds; the text is carried as a translation key. */
 export interface Notice {
   key: string
   params?: Record<string, string>
@@ -32,7 +32,7 @@ interface UiState {
   notice: Notice | null
   notify: (notice: Notice) => void
   clearNotice: () => void
-  /** Hatlarda veri akışı animasyonu (tarayıcıda hatırlanır). */
+  /** Data-flow animation on links (remembered in the browser). */
   flow: boolean
   toggleFlow: () => void
 }

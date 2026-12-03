@@ -6,7 +6,7 @@
     <title>{{ config('app.name', 'NetArchitect') }}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
-    {{-- Arayüzün tamamı React ile resources/js altında yazılıdır; giriş noktası main.tsx. --}}
+    {{-- The whole UI is written in React under resources/js; the entry point is main.tsx. --}}
     @viteReactRefresh
     @vite('resources/js/main.tsx')
 </head>

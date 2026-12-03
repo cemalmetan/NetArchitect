@@ -47,7 +47,7 @@ return [
             'report' => false,
         ],
 
-        // Cihaz ve lokasyon fotoğrafları: doğrudan public/uploads altında, sembolik bağ gerektirmez.
+        // Device and location photos: directly under public/uploads, no symbolic link needed.
         'uploads' => [
             'driver' => 'local',
             'root' => public_path('uploads'),

@@ -55,9 +55,10 @@ function Count({
 }
 
 /**
- * Lokasyona cihaz ekleme formu. İki bölüm:
- * - Cihazlar: router, modem, firewall, switch, fiber WAN. Model ve port sayılarıyla tuvalde kutu olur.
- * - Client cihazları: kamera, PC, telefon… Listeye eklenir; istenirse portlu kutu olarak eklenir.
+ * Form for adding devices to a location. Two sections:
+ * - Devices: router, modem, firewall, switch, fiber WAN. They become boxes on the canvas, with the
+ *   given model and port counts.
+ * - Client devices: camera, PC, phone… They are added to the list; optionally also as a box with ports.
  */
 export function AddDevices({ locationId }: { locationId: string }) {
   const { t } = useTranslation()
@@ -76,11 +77,11 @@ export function AddDevices({ locationId }: { locationId: string }) {
   const catalog = useTopology((s) => s.catalog)
   const [productId, setProductId] = useState('')
   const [vlan, setVlan] = useState('')
-  // Seçili VLAN sonradan silindiyse yok say.
+  // Ignore the selected VLAN if it was deleted later.
   const vlanId = vlans.some((v) => String(v.id) === vlan) ? Number(vlan) : null
 
   const box = isNodeGroup(group) || asBox
-  // Seçilen gruba uyan katalog ürünleri (ör. Kamera → kamera bölümü).
+  // Catalog products matching the selected group (e.g. Camera → camera section).
   const products = catalog
     .filter((m) => m.kind === groupKind(group))
     .sort((a, b) => a.vendor.localeCompare(b.vendor, 'tr') || a.model.localeCompare(b.model, 'tr', { numeric: true }))
@@ -94,7 +95,7 @@ export function AddDevices({ locationId }: { locationId: string }) {
     setSfp(String(defaults.sfp))
     setSpeed(defaults.speed)
     setProductId('')
-    // VLAN gruba özgüdür; kamera VLAN'ı yanlışlıkla sonraki gruba taşınmasın.
+    // The VLAN is group-specific; keep the camera VLAN from carrying over to the next group by mistake.
     setVlan('')
   }
 

@@ -3,24 +3,24 @@ import { nodeRect, useTopology } from '@/stores/topology'
 import { LINK_STYLES, LINK_TYPES } from '@/topology/types'
 import type { LinkType, Rule, Vlan } from '@/topology/types'
 
-/** Tarayıcıların güvenle çizebildiği en büyük tuval kenarı (px). */
+/** Largest canvas edge browsers can safely draw (px). */
 const MAX_CANVAS = 16000
-/** Diyagramın çevresinde bırakılan boşluk (tuval birimi). */
+/** Space left around the diagram (canvas units). */
 const PAD = 40
 
 export interface ExportOptions {
-  /** Açık temada (beyaz zemin) çiz; koyu temadaysa geçici olarak açığa geçilir. */
+  /** Draw in the light theme (white background); with the dark theme it switches to light temporarily. */
   light: boolean
-  /** Arka planı saydam bırak (yalnızca PNG / SVG için anlamlı). */
+  /** Leave the background transparent (only meaningful for PNG / SVG). */
   transparent: boolean
-  /** Çözünürlük çarpanı: 1 ekran, 2 baskı, 3 büyük baskı. */
+  /** Resolution multiplier: 1 screen, 2 print, 3 large print. */
   scale: number
-  /** Üstte proje adı ve tarih, sağda VLAN / hat lejantı ve kurallar. */
+  /** Project name and date on top, VLAN / link legend and rules on the right. */
   legend: boolean
 }
 
 export interface LegendText {
-  /** Başlık şeridinde logo ve firma adı. */
+  /** Logo and company name in the title strip. */
   company?: { logo: string; name: string }
   title: string
   date: string
@@ -30,7 +30,7 @@ export interface LegendText {
   linkNames: Record<LinkType, string>
 }
 
-/** Tüm çerçeve ve kutuları kapsayan dikdörtgen (tuval koordinatı). */
+/** Rectangle covering all frames and boxes (canvas coordinates). */
 function diagramBounds() {
   const state = useTopology.getState()
   const rects = [
@@ -47,15 +47,15 @@ function diagramBounds() {
   const minY = Math.min(...rects.map((r) => r.y))
   const maxX = Math.max(...rects.map((r) => r.x + r.width))
   const maxY = Math.max(...rects.map((r) => r.y + r.height))
-  // Hatlar kutuların biraz dışından dolaşabilir; kenarlara pay bırakılır.
+  // Links may route a bit outside the boxes; leave a margin at the edges.
   return { x: minX - PAD * 2, y: minY - PAD * 2, width: maxX - minX + PAD * 4, height: maxY - minY + PAD * 4 }
 }
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
 
 /**
- * Çizimden önce: seçimleri kaldırır (seçim halkası ve hat tutamaçları çıktıya girmesin) ve
- * istenirse açık temaya geçer. Dönen işlev eski duruma getirir.
+ * Before drawing: clears selections (so the selection ring and link handles do not appear in the output)
+ * and switches to the light theme if requested. The returned function restores the previous state.
  */
 async function prepare(light: boolean): Promise<() => void> {
   const store = useTopology
@@ -90,24 +90,24 @@ function captureOptions(bounds: { x: number; y: number; width: number; height: n
     height: bounds.height,
     pixelRatio,
     backgroundColor: background,
-    // Görünümün o anki kaydırma / yakınlaştırması yerine tüm diyagram 1:1 çizilir.
+    // The whole diagram is drawn 1:1 instead of the view's current pan / zoom.
     style: {
       width: `${bounds.width}px`,
       height: `${bounds.height}px`,
       transform: `translate(${-bounds.x}px, ${-bounds.y}px) scale(1)`,
     },
-    // Ekrandaki düzenleme yardımcıları çıktıya girmez.
+    // On-screen editing helpers stay out of the output.
     filter: (node: HTMLElement) =>
       !(
         node.classList?.contains('react-flow__resize-control') ||
-        // Akış animasyonu çıktıda donmuş nokta olarak görünmesin.
+        // So the flow animation does not appear as a frozen dot in the output.
         node.classList?.contains('link-flow') ||
         node.getAttribute?.('aria-label') === '+'
       ),
   }
 }
 
-/** Diyagramı SVG olarak üretir (lejant yok; vektör, büyütülünce bozulmaz). */
+/** Produces the diagram as SVG (no legend; vector, does not degrade when scaled up). */
 export async function renderSvg(options: ExportOptions): Promise<string> {
   const restore = await prepare(options.light)
   try {
@@ -119,13 +119,13 @@ export async function renderSvg(options: ExportOptions): Promise<string> {
   }
 }
 
-/** Diyagramı (istenirse başlık ve lejantla) PNG veri adresi olarak üretir. */
+/** Produces the diagram (with title and legend if requested) as a PNG data URL. */
 export async function renderPng(options: ExportOptions, text: LegendText): Promise<string> {
   const restore = await prepare(options.light)
   try {
     const { viewport, bounds } = captureTarget()
     const background = options.transparent && !options.legend ? undefined : options.light ? '#ffffff' : '#0a0a0a'
-    // Tuval sınırını aşmasın: çok büyük diyagramlarda çözünürlük kendiliğinden düşürülür.
+    // Do not exceed the canvas limit: for very large diagrams the resolution is lowered automatically.
     const ratio = Math.max(0.5, Math.min(options.scale, MAX_CANVAS / Math.max(bounds.width, bounds.height)))
     const diagram = await toPng(viewport, captureOptions(bounds, background, ratio))
     if (!options.legend) return diagram
@@ -145,7 +145,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   })
 }
 
-/** Metni verilen genişliğe sığacak satırlara böler. */
+/** Splits the text into lines that fit the given width. */
 function wrap(context: CanvasRenderingContext2D, text: string, width: number): string[] {
   const lines: string[] = []
   let line = ''
@@ -163,8 +163,8 @@ function wrap(context: CanvasRenderingContext2D, text: string, width: number): s
 }
 
 /**
- * Diyagram resmini başlık şeridi ve sağ kenar lejantıyla birleştirir: proje adı ve tarih; VLAN'lar
- * (renk, numara, ad, IP ağı); hat tipleri; kurallar.
+ * Combines the diagram image with a title strip and a right-side legend: project name and date; VLANs
+ * (color, number, name, IP network); link types; rules.
  */
 async function compose(
   diagramUrl: string,
@@ -175,9 +175,9 @@ async function compose(
   rules: Rule[],
 ): Promise<string> {
   const diagram = await loadImage(diagramUrl)
-  // Logo yüklenemezse başlık logosuz çizilir.
+  // If the logo fails to load, the title is drawn without a logo.
   const logo = text.company?.logo ? await loadImage(text.company.logo).catch(() => null) : null
-  const u = ratio // ölçek birimi: lejant da diyagramla aynı çözünürlükte çizilir
+  const u = ratio // scale unit: the legend is drawn at the same resolution as the diagram
   const colors = light
     ? { bg: '#ffffff', fg: '#111111', muted: '#6b7280', line: '#e5e7eb', strong: '#111111' }
     : { bg: '#0a0a0a', fg: '#f5f5f5', muted: '#a3a3a3', line: '#262626', strong: '#f5f5f5' }
@@ -188,7 +188,7 @@ async function compose(
   const side = 300 * u
   const gap = 16 * u
 
-  // Lejant yüksekliğini önce ölç; diyagramdan uzunsa resim lejanta göre uzar.
+  // Measure the legend height first; if it is taller than the diagram, the image grows to fit the legend.
   const measure = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D
   measure.font = font(12)
   let legendHeight = 24 * u
@@ -206,7 +206,7 @@ async function compose(
   c.fillStyle = colors.bg
   c.fillRect(0, 0, canvas.width, canvas.height)
 
-  // Başlık
+  // Title
   c.fillStyle = colors.strong
   c.font = font(20, 700)
   c.textBaseline = 'middle'
@@ -233,10 +233,10 @@ async function compose(
   c.fillStyle = colors.line
   c.fillRect(0, header - u, canvas.width, u)
 
-  // Diyagram
+  // Diagram
   c.drawImage(diagram, 0, header)
 
-  // Lejant
+  // Legend
   const x0 = diagram.width + 20 * u
   c.fillStyle = colors.line
   c.fillRect(diagram.width, header, u, canvas.height - header)

@@ -50,7 +50,7 @@ function LocationDevices({ location }: { location: LocationNode }) {
   const items = allItems.filter((i) => i.locationId === location.id)
   const pending = items.filter((i) => !i.nodeId).length
 
-  // Mevcut switch'lerdeki boş portlar düşüldükten sonra eklenecek switch'ler.
+  // Switches to add after subtracting the free ports on existing switches.
   const used = new Set(allItems.filter((i) => i.nodeId).map((i) => `${i.nodeId}/${i.portId}`))
   const edges = useTopology.getState().edges
   for (const e of edges) {
@@ -195,7 +195,7 @@ function LocationDevices({ location }: { location: LocationNode }) {
   )
 }
 
-/** Sol panel: lokasyonlar ve her lokasyondaki cihaz listesi. */
+/** Left panel: locations and the device list in each location. */
 export function Locations({ onAddLocation }: { onAddLocation: (name: string) => void }) {
   const { t } = useTranslation()
   const locations = useTopology((s) => s.locations)

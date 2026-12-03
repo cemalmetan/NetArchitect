@@ -11,7 +11,7 @@ import type { DeviceKind, DeviceModel } from '@/topology/types'
 
 export const MODEL_MIME = 'application/x-netarchitect-model'
 
-/** Katalog araması: her kelime marka, model ya da açıklamada geçmeli ("cisco 24p" gibi). */
+/** Catalog search: every word must appear in the brand, model or description (e.g. "cisco 24p"). */
 function matchesQuery(model: DeviceModel, query: string): boolean {
   const text = `${model.vendor} ${model.model} ${model.description ?? ''}`.toLocaleLowerCase('tr')
   return query
@@ -79,7 +79,7 @@ export function Catalog({ onAdd }: { onAdd: (model: DeviceModel) => void }) {
               <ul className="space-y-1">
                 {models.map((model) => (
                   <li key={model.id}>
-                    {/* <button> değil: Firefox, button öğelerinde sürüklemeyi başlatmaz. */}
+                    {/* Not a <button>: Firefox does not start a drag on button elements. */}
                     <div
                       role="button"
                       tabIndex={0}

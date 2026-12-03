@@ -7,8 +7,9 @@ use App\Models\DeviceModel;
 use Illuminate\Database\Seeder;
 
 /**
- * Ana listedeki her marka için bir marka kaydı açar; bilinen web adreslerini ve uygulamayla gelen
- * logoları doldurur. Tekrar çalıştırılabilir; yönetici tarafından girilmiş logo ve adreslere dokunmaz.
+ * Creates a brand record for every brand in the main list; fills in known websites and the logos
+ * shipped with the application. Safe to run again; leaves logos and addresses entered by an
+ * administrator untouched.
  */
 class BrandSeeder extends Seeder
 {
@@ -28,7 +29,7 @@ class BrandSeeder extends Seeder
         'Yealink' => 'https://www.yealink.com',
     ];
 
-    /** Uygulamayla gelen logolar (public/images/brands; kaynakları oradaki README'de). */
+    /** Logos shipped with the application (public/images/brands; their sources are in the README there). */
     private const LOGOS = [
         'Cisco' => 'cisco.png',
         'Dahua' => 'dahua.png',

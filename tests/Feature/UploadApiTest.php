@@ -44,7 +44,7 @@ class UploadApiTest extends TestCase
         $php = UploadedFile::fake()->createWithContent('shell.php', '<?php echo 1;');
         $this->postJson('/api/uploads', ['image' => $php])->assertUnprocessable();
 
-        // Uzantısı resim ama içeriği değil.
+        // The extension says image but the content is not.
         $fake = UploadedFile::fake()->createWithContent('shell.jpg', '<?php echo 1;');
         $this->postJson('/api/uploads', ['image' => $fake])->assertUnprocessable();
 
@@ -73,7 +73,7 @@ class UploadApiTest extends TestCase
     {
         $this->actingAs(User::factory()->create(), 'api');
 
-        // Kodlanmış eğik çizgi rotaya hiç uymaz; çift nokta içeren ad ise denetleyicide reddedilir.
+        // An encoded slash never matches the route; a name with a double dot is rejected in the controller.
         $this->assertGreaterThanOrEqual(400, $this->deleteJson('/api/uploads/..%2F..%2F.env')->status());
         $this->deleteJson('/api/uploads/..env')->assertNotFound();
         $this->deleteJson('/api/uploads/a..b.jpg')->assertNotFound();

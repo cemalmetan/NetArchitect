@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Markalar: katalogdaki ürünlerin üreticileri; logo ve web adresiyle. Ürünler markaya adıyla
- * (device_models.vendor) bağlanır. Ana listedeki mevcut markalar baştan eklenir.
+ * Brands: the manufacturers of catalog products, with logo and website. Products are linked to a
+ * brand by name (device_models.vendor). Existing brands in the main list are added up front.
  */
 return new class extends Migration
 {

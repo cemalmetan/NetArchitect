@@ -6,11 +6,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Ürün kataloğu ayrıntıları ve yönetici rolü.
- * - device_models: açıklama, PoE bütçesi, veri sayfası bağlantısı, resim. Port grupları (JSON)
- *   artık hız ve PoE bilgisini de taşır.
- * - users.is_admin: ana listeyi (ortak katalog) yalnızca yöneticiler düzenler. Var olan en eski
- *   kullanıcı yönetici yapılır; böylece kurulumu yapan kişi ana listeyi düzenleyebilir.
+ * Product catalog details and the administrator role.
+ * - device_models: description, PoE budget, datasheet link, image. Port groups (JSON)
+ *   now also carry speed and PoE information.
+ * - users.is_admin: only administrators edit the main list (shared catalog). The oldest existing
+ *   user is made an administrator, so whoever set up the installation can edit the main list.
  */
 return new class extends Migration
 {

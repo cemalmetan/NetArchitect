@@ -15,7 +15,7 @@ export default function App() {
   const [resetting, setResetting] = useState(() => window.location.pathname === '/reset-password')
   const [notice, setNotice] = useState<string | null>(null)
 
-  // Sayfa yenilendiğinde saklı token ile kullanıcıyı geri yükle.
+  // On page reload, restore the user with the stored token.
   useEffect(() => {
     if (!token || user) return
     api

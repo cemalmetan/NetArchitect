@@ -37,7 +37,7 @@ function useEditShortcuts() {
   }, [])
 }
 
-/** Üst çubuk: proje seçme, yeniden adlandırma, geri al / yinele, yeni proje ve silme. */
+/** Top bar: project selection, renaming, undo / redo, new project and deletion. */
 export function ProjectBar() {
   const { t } = useTranslation()
   const projects = useTopology((s) => s.projects)

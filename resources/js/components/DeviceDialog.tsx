@@ -22,8 +22,8 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /**
- * Cihazın nadiren girilen ayrıntıları: marka, model, seri no, giriş bilgileri, not ve resimler.
- * Sık değişen alanlar (ad, IP, VLAN, portlar) sağ panelde kalır.
+ * Rarely entered device details: brand, model, serial number, login credentials, note and images.
+ * Frequently changed fields (name, IP, VLAN, ports) stay in the right panel.
  */
 export function DeviceDialog({ nodeId, onClose }: { nodeId: string; onClose: () => void }) {
   const { t } = useTranslation()
@@ -31,7 +31,7 @@ export function DeviceDialog({ nodeId, onClose }: { nodeId: string; onClose: () 
   const updateDevice = useTopology((s) => s.updateDevice)
   const [showPassword, setShowPassword] = useState(false)
 
-  // Pencere açıkken cihaz silindiyse gösterecek bir şey kalmaz.
+  // If the device is deleted while the dialog is open, there is nothing left to show.
   if (!node) return null
   const { data } = node
   const set = (patch: Parameters<typeof updateDevice>[1]) => updateDevice(node.id, patch)
@@ -94,7 +94,7 @@ export function DeviceDialog({ nodeId, onClose }: { nodeId: string; onClose: () 
             <Field label={t('device.password')}>
               <div className="flex gap-1">
                 <Input
-                  // type="text" + CSS maskesi: tarayıcının parola kaydetme önerisini tetiklemez.
+                  // type="text" + CSS mask: does not trigger the browser's save-password prompt.
                   type="text"
                   value={data.password}
                   autoComplete="off"

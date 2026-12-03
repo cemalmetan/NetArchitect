@@ -3,7 +3,7 @@ import { parseIpv4 } from '@/topology/ip'
 import { CLIENT_GROUPS, newId } from '@/topology/types'
 import type { DeviceNode, InventoryItem, ItemGroup, LocationNode, Vlan } from '@/topology/types'
 
-/** CSV sütunları; sırası dosyadaki sıradır. */
+/** CSV columns; the order is the order in the file. */
 export const CSV_COLUMNS = [
   'location',
   'group',
@@ -22,7 +22,7 @@ export const CSV_COLUMNS = [
 ] as const
 export type CsvColumn = (typeof CSV_COLUMNS)[number]
 
-/** Başlıkların tanınan adları (Türkçe ve İngilizce); büyük/küçük harf ve noktalama yok sayılır. */
+/** Recognized header names (Turkish and English); case and punctuation are ignored. */
 const ALIASES: Record<CsvColumn, string[]> = {
   location: ['lokasyon', 'location', 'konum yeri'],
   group: ['grup', 'cihaz grubu', 'group', 'tür', 'tip', 'type'],
@@ -50,10 +50,10 @@ const normalize = (text: string) =>
     .replace(/\s+/g, ' ')
     .trim()
 
-/** Satır karşılaştırma anahtarı: lokasyon + cihaz adı. */
+/** Row comparison key: location + device name. */
 const keyOf = (locationId: string, name: string) => `${locationId}/${normalize(name)}`
 
-/** Dışa aktarma: başlık satırı ve tablo satırları. Şifreler istenmezse boş bırakılır. */
+/** Export: header row and table rows. Passwords are left empty unless requested. */
 export function exportRows(
   t: TFunction,
   items: InventoryItem[],
@@ -92,23 +92,23 @@ export interface ImportProblem {
 }
 
 export interface ImportPlan {
-  /** Var olan kayıtlara yazılacak alanlar (yalnızca dosyada dolu olan hücreler). */
+  /** Fields to write to existing records (only cells filled in the file). */
   updates: { id: string; name: string; patch: Partial<InventoryItem>; port: { nodeId: string; portId: string } | null }[]
-  /** Yeni eklenecek kayıtlar. */
+  /** New records to add. */
   creates: InventoryItem[]
   problems: ImportProblem[]
-  /** Dosyada tanınmayan başlıklar (yok sayılır). */
+  /** Headers in the file that were not recognized (ignored). */
   ignored: string[]
-  /** Dosyada bulunan sütunlar. */
+  /** Columns found in the file. */
   columns: CsvColumn[]
 }
 
 /**
- * İçe aktarma planı. Hiçbir şeyi değiştirmez; önizleme bunu gösterir, kullanıcı onaylayınca uygulanır.
- * - Satır, aynı lokasyonda aynı adlı kayıtla eşleşirse o kayıt güncellenir; boş hücreler mevcut
- *   değeri değiştirmez.
- * - Eşleşmezse yeni kayıt olur. Lokasyon sütunu yoksa ya da boşsa `fallbackLocation` kullanılır.
- * - Switch + port verilmişse ve port boşsa cihaz o porta bağlanır.
+ * Import plan. Changes nothing; the preview shows it and it is applied once the user confirms.
+ * - If a row matches a record with the same name in the same location, that record is updated; empty cells
+ *   do not change the existing value.
+ * - Otherwise it becomes a new record. `fallbackLocation` is used if the location column is missing or empty.
+ * - If switch + port are given and the port is free, the device is connected to that port.
  */
 export function planImport(
   t: TFunction,
@@ -142,7 +142,7 @@ export function planImport(
     return plan
   }
 
-  // Grup: anahtar (camera) ya da iki dildeki adı (Kamera / Camera).
+  // Group: key (camera) or its name in either language (Kamera / Camera).
   const groupByName = new Map<string, ItemGroup>()
   for (const g of CLIENT_GROUPS) {
     groupByName.set(g, g)

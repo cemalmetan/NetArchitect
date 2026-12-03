@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/** Markalar: herkes listeler; ekleme, logo / web adresi değiştirme ve silme yalnızca yöneticide. */
+/** Brands: everyone can list them; only administrators add, change the logo / website, or delete. */
 class BrandController extends Controller
 {
     private const COLUMNS = ['id', 'name', 'logo', 'website'];
@@ -52,8 +52,8 @@ class BrandController extends Controller
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:80', Rule::unique('brands', 'name')->ignore($brand?->id)],
-            // Yalnızca bu uygulamaya yüklenmiş resimler (bkz. UploadController) ya da uygulamayla
-            // gelen hazır marka logoları (public/images/brands).
+            // Only images uploaded to this application (see UploadController) or the ready-made
+            // brand logos shipped with it (public/images/brands).
             'logo' => ['nullable', 'string', 'max:300', 'regex:#^(/uploads/\d+/[A-Za-z0-9]+\.[a-z0-9]+|/images/brands/[a-z0-9-]+\.(png|svg))$#'],
             'website' => ['nullable', 'url:http,https', 'max:300'],
         ]);

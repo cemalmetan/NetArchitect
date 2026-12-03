@@ -4,9 +4,9 @@ import { DEFAULT_VLAN, DEVICE_KINDS, GROUP_COLORS, LINK_STYLES, LINK_TYPES } fro
 import type { DeviceNode, InventoryItem, Port, Vlan } from '@/topology/types'
 
 /**
- * Çok sayfalı (paftalı) baskı belgesi: her sayfada başlık şeridi ve antet; şema, VLAN yapısı ve port
- * planları, client cihazları tablosu, uygulama adımları. Tablolar sayfaya sığmazsa sonraki sütuna,
- * o da dolarsa yeni paftaya geçer. Şifre ve kullanıcı adları çıktıya hiç girmez.
+ * Multi-sheet print document: a title strip and letterhead on every page; the diagram, VLAN structure and port
+ * plans, client devices table, implementation steps. A table that does not fit the page goes to the next
+ * column, and when that is full to a new sheet. Passwords and usernames never appear in the output.
  */
 
 export type Paper = 'A3' | 'A4'
@@ -18,11 +18,11 @@ export interface PrintSettings {
   pages: Record<PrintPage, boolean>
   preparer: string
   revision: string
-  /** Şema sayfasının başlığı altındaki açıklama; boşsa sayılardan üretilir. */
+  /** Description under the diagram page title; generated from the counts if empty. */
   description: string
 }
 
-/** Antet için firma bilgisi (logo adresi, ad, iletişim satırları). */
+/** Company info for the letterhead (logo URL, name, contact lines). */
 export interface Company {
   logo: string
   name: string
@@ -39,7 +39,7 @@ interface Block {
   title: string
   sub?: string
   head: string[]
-  /** Sütun genişlikleri (yüzde ya da boş). */
+  /** Column widths (percent or empty). */
   widths?: string[]
   rows: Cell[][]
   empty?: string
@@ -51,7 +51,7 @@ const cell = (text: unknown, className?: string): Cell => ({ html: esc(text), cl
 const raw = (html: string, className?: string): Cell => ({ html, className })
 const natural = (a: string, b: string) => a.localeCompare(b, 'tr', { numeric: true })
 
-/** VLAN listesini ardışık aralıklarla yazar: [1,1022,1023,1024] → "1,1022-1024". */
+/** Writes the VLAN list as consecutive ranges: [1,1022,1023,1024] → "1,1022-1024". */
 export function vlanRanges(vlans: number[]): string {
   const sorted = [...new Set(vlans)].sort((a, b) => a - b)
   const parts: string[] = []
@@ -69,7 +69,7 @@ function chip(vlan: Vlan | undefined, id: number) {
   return `<span class="chip" style="background:${esc(color)}"></span><b class="mono">${id}</b>`
 }
 
-/** Portun karşı ucu: başka bir cihazın portu ya da bu porta atanmış client cihazı. */
+/** The other end of a port: another device's port or the client device assigned to this port. */
 function connections(data: Data, node: DeviceNode, port: Port): string[] {
   const out: string[] = []
   const nodeName = (id: string) => data.nodes.find((n) => n.id === id)?.data.name ?? '?'
@@ -137,7 +137,7 @@ function vlanBlocks(t: TFunction, data: Data): Block[] {
     },
   ]
 
-  // Her ağ cihazının port planı; kullanılmayan ardışık portlar tek satırda "boş" olarak toplanır.
+  // Port plan of each network device; consecutive unused ports are collected in a single "FREE" row.
   for (const node of devices) {
     if (node.data.ports.length === 0) continue
     const rows: Cell[][] = []
@@ -315,7 +315,7 @@ interface SheetText {
   description: string
 }
 
-/** Baskı belgesini hazırlayıp tarayıcının yazdırma penceresini açar. */
+/** Prepares the print document and opens the browser's print dialog. */
 export async function printDocument(
   t: TFunction,
   data: Data,
@@ -364,7 +364,7 @@ export async function printDocument(
     return el
   }
 
-  /** Blokları sütunlara satır satır yerleştirir; sığmayan satır sonraki sütuna / paftaya geçer. */
+  /** Places blocks into columns row by row; a row that does not fit moves to the next column / sheet. */
   function flow(text: SheetText, blocks: Block[], columns: number) {
     let cols: HTMLElement[] = []
     let index = 0
@@ -411,7 +411,7 @@ export async function printDocument(
         tr.remove()
         const empty = wrap.querySelectorAll('tbody tr').length === 0
         if (empty) wrap.remove()
-        // Tek satır bile sığmıyorsa (çok uzun hücre) satır yine de yazılır, kesilir.
+        // If even a single row does not fit (a very long cell) the row is still written, clipped.
         const alone = empty && cols[index].children.length === 0
         if (!alone) nextColumn()
         wrap = start(block, !empty)
@@ -468,7 +468,7 @@ export async function printDocument(
     )
   }
 
-  // Tablolar sütunlara yerleşmeden önce yazı tipleri yüklenmiş olmalı; yoksa ölçüler kayar.
+  // Fonts must be loaded before tables are placed into columns; otherwise measurements drift.
   await doc.fonts?.ready
 
   if (settings.pages.vlans) {
@@ -508,7 +508,7 @@ export async function printDocument(
   )
   frame.contentWindow?.focus()
   frame.contentWindow?.print()
-  // Yazdırma penceresi kapanınca çerçeve kaldırılır (bazı tarayıcılarda print() hemen döner).
+  // The frame is removed when the print window closes (print() returns immediately in some browsers).
   setTimeout(() => frame.remove(), 60_000)
   frame.contentWindow?.addEventListener('afterprint', () => setTimeout(() => frame.remove(), 500))
 }

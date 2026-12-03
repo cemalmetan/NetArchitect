@@ -2,7 +2,7 @@ import { Position } from '@xyflow/react'
 import type { XYPosition } from '@xyflow/react'
 import type { PortKind } from '@/topology/types'
 
-/** Tuval koordinatında bir kutunun dikdörtgeni. */
+/** Rectangle of a box in canvas coordinates. */
 export interface Rect {
   x: number
   y: number
@@ -11,44 +11,44 @@ export interface Rect {
 }
 
 /**
- * Hattın kutudan çıktığı kenar. Kural: hat hiçbir zaman üstten çıkmaz / girmez.
- * - SFP portları kutunun sağında durur: sağdan ya da alttan.
- * - LAN ve WAN portları: soldan ya da alttan.
+ * The edge a link leaves the box from. Rule: a link never leaves / enters from the top.
+ * - SFP ports sit on the right of the box: from the right or the bottom.
+ * - LAN and WAN ports: from the left or the bottom.
  */
 export type Side = 'bottom' | 'left' | 'right'
 
-/** Kutunun altından dolaşırken kenardan uzaklık. */
+/** Distance from the edge when routing around the bottom of a box. */
 const CLEAR = 22
-/** Kutunun yanından dolaşırken bırakılan boşluk. */
+/** Gap left when routing around the side of a box. */
 const MARGIN = 26
-/** Aynı kutuya giren hatlar üst üste binmesin diye şerit aralığı. */
+/** Lane spacing so links entering the same box do not overlap. */
 const LANE = 8
-/** Karşı kutunun "altta / üstte" sayılması için gereken dikey boşluk. */
+/** Vertical gap needed for the other box to count as "below / above". */
 const APART = 10
-/** İki sıralı port ızgarasında alttan çıkan uçların yatay kayması: üst sıra sola, alt sıra sağa. */
+/** Horizontal shift of ends leaving from the bottom on a two-row port grid: top row left, bottom row right. */
 const ROW_OFFSET = 5
 
 export interface End {
-  /** Portun bağlantı noktası: React Flow'un verdiği tutamaç kenarı. */
+  /** The port's connection point: the handle edge given by React Flow. */
   port: XYPosition
-  /** Tutamacın baktığı yön; iki sıralı ızgarada üst sıra portları `Top` ile işaretlidir. */
+  /** The direction the handle faces; on a two-row grid the top row ports are marked `Top`. */
   facing: Position
   kind: PortKind
   rect: Rect
-  /** Portun kutudaki sırası; paralel hatları birbirinden ayırmak için. */
+  /** The port's order in the box; to separate parallel links from each other. */
   lane: number
-  /** Kutu portlarını iki sıralı ızgara olarak mı gösteriyor? */
+  /** Does the box show its ports as a two-row grid? */
   twoRows: boolean
 }
 
 export interface Route {
-  /** Porttan porta, çizilecek tüm noktalar (kutunun içindeki kısım dahil). */
+  /** Port to port, all points to draw (including the part inside the box). */
   points: XYPosition[]
-  /** Kutuların dışında kalan, kullanıcının sürükleyebildiği köşeler. */
+  /** Corners outside the boxes that the user can drag. */
   bends: XYPosition[]
-  /** `points` içinde köşelerden önce gelen sabit nokta sayısı. */
+  /** Number of fixed points in `points` that come before the corners. */
   lead: number
-  /** Kutu kenarından kutu kenarına dış yol; kutu üstünden geçme denetimi bununla yapılır. */
+  /** Outer path from box edge to box edge; the check for passing over a box uses it. */
   outer: XYPosition[]
   label: XYPosition
 }
@@ -60,11 +60,11 @@ const mid = (a: XYPosition, b: XYPosition): XYPosition => ({ x: (a.x + b.x) / 2,
 const lanes = (end: Pick<End, 'lane'>) => (end.lane % 8) * LANE
 
 /**
- * Portun hangi kenardan çıkacağı: karşı kutu nerede ise oraya en yakın, izin verilen kenar.
- * - Karşı kutu aşağıdaysa alttan.
- * - Yukarıdaysa yandan (üstten çıkış yok): SFP sağdan, LAN/WAN soldan.
- * - Yan yanaysa: karşı kutu portun kendi yanındaysa (SFP için sağ, LAN/WAN için sol) yandan,
- *   değilse alttan.
+ * Which edge the port leaves from: the allowed edge closest to where the other box is.
+ * - Other box below: from the bottom.
+ * - Above: from the side (no exit from the top): SFP from the right, LAN/WAN from the left.
+ * - Side by side: from the side if the other box is on the port's own side (right for SFP, left for
+ *   LAN/WAN), otherwise from the bottom.
  */
 export function chooseSide(kind: PortKind, self: Rect, other: Rect): Side {
   const own: Side = kind === 'sfp' || kind === 'sfp+' ? 'right' : 'left'
@@ -74,27 +74,27 @@ export function chooseSide(kind: PortKind, self: Rect, other: Rect): Side {
   return (own === 'right') === otherIsRight ? own : 'bottom'
 }
 
-/** Alttan çıkan ucun yatay kayması: iki sıralı ızgarada üst ve alt sıranın uçları üst üste binmesin. */
+/** Horizontal shift of ends leaving from the bottom, so the top and bottom row ends do not overlap. */
 export function rowOffset(facing: Position, twoRows: boolean): number {
   if (!twoRows) return 0
   return facing === Position.Top ? -ROW_OFFSET : ROW_OFFSET
 }
 
 interface Exit {
-  /** Kutunun içinde, porttan kenara kadar hattın çizdiği noktalar (alttan çıkışta boş: onu kutu çizer). */
+  /** Points the link draws inside the box, from the port to the edge (empty for a bottom exit: the box draws it). */
   inside: XYPosition[]
-  /** Kutu kenarındaki nokta. */
+  /** Point on the box edge. */
   border: XYPosition
-  /** Kenardan dışarı dik çıkılan ilk nokta. */
+  /** First point, perpendicular out from the edge. */
   stub: XYPosition
 }
 
 /**
- * Portun kutudan çıkışı.
- * - Alttan: kutunun alt kenarı, portun hizasında. Port ile kenar arasını kutu çizer ve çizgi alttaki
- *   bölümlerin arkasından geçer; hat yazıları kapatmaz.
- * - Yandan: hat, port sırasının hemen altındaki (üst sıra için üstündeki) boş şeritten yana gider;
- *   port karelerinin ve yazıların üstünden geçmez.
+ * How the port leaves the box.
+ * - Bottom: the bottom edge of the box, level with the port. The box draws the part between port and edge,
+ *   and the line passes behind the sections below; link labels are not covered.
+ * - Side: the link goes sideways through the empty lane just below the port row (above it for the top row);
+ *   it does not pass over port squares or text.
  */
 function exitOf(end: End, side: Side): Exit {
   if (side === 'bottom') {
@@ -102,7 +102,7 @@ function exitOf(end: End, side: Side): Exit {
     return { inside: [], border, stub: { x: border.x, y: border.y + CLEAR + lanes(end) } }
   }
   const up = end.facing === Position.Top
-  // Şerit: alt sıranın altında ~16 px, üst sıranın üstünde ~8 px yer var.
+  // Lane: about 16 px of room below the bottom row, ~8 px above the top row.
   const gutter = up ? end.port.y - 3 - (end.lane % 2) * 3 : end.port.y + 5 + (end.lane % 3) * 4
   const edgeX = side === 'left' ? end.rect.x : rightOf(end.rect)
   const out = MARGIN + lanes(end)
@@ -114,8 +114,8 @@ function exitOf(end: End, side: Side): Exit {
 }
 
 /**
- * Yol, kutunun içinden geçiyor mu? Kenara değmek sayılmaz (hat zaten kenardan başlar);
- * yalnızca kutunun iç kısmına giren parçalar sayılır.
+ * Does the path pass through the box? Touching the edge does not count (the link starts at the edge anyway);
+ * only parts that enter the box's interior count.
  */
 export function crossesRect(points: XYPosition[], rect: Rect, inset = 3): boolean {
   const left = rect.x + inset
@@ -127,7 +127,7 @@ export function crossesRect(points: XYPosition[], rect: Rect, inset = 3): boolea
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i]
     const b = points[i + 1]
-    // Liang–Barsky: parçanın dikdörtgenle kesişen aralığı [t0, t1].
+    // Liang–Barsky: the segment's interval [t0, t1] intersecting the rectangle.
     let t0 = 0
     let t1 = 1
     const dx = b.x - a.x
@@ -165,7 +165,7 @@ function lengthOf(points: XYPosition[]): number {
   return total
 }
 
-/** Art arda aynı ve aynı doğru üzerindeki ara noktaları atar. */
+/** Drops consecutive identical points and intermediate points lying on the same line. */
 function simplify(points: XYPosition[]): XYPosition[] {
   const out: XYPosition[] = []
   for (const p of points) {
@@ -187,8 +187,8 @@ function simplify(points: XYPosition[]): XYPosition[] {
 }
 
 /**
- * İki dik çıkış noktasını dik açılı parçalarla birleştirir. Birkaç aday yol denenir; iki kutunun
- * da üstünden geçmeyenler arasından en kısa ve en az köşeli olan seçilir.
+ * Joins two perpendicular exit points with right-angled segments. Several candidate paths are tried; among those that
+ * do not pass over either box, the shortest one with the fewest corners is chosen.
  */
 function connect(source: Exit, target: Exit, a: Rect, b: Rect, spread: number): XYPosition[] {
   const p = source.stub
@@ -198,7 +198,7 @@ function connect(source: Exit, target: Exit, a: Rect, b: Rect, spread: number): 
   const below = Math.max(bottomOf(a), bottomOf(b)) + CLEAR + spread
   const mx = (p.x + q.x) / 2
   const my = (p.y + q.y) / 2
-  // İki kutu üst üste duruyorsa aradaki boşluğun ortası: yatay parça için en doğal yer.
+  // Boxes stacked: the middle of the gap between them, the most natural spot for the horizontal segment.
   const [upper, lower] = a.y <= b.y ? [a, b] : [b, a]
   const gap = lower.y > bottomOf(upper) ? (bottomOf(upper) + lower.y) / 2 : null
 
@@ -233,7 +233,7 @@ function connect(source: Exit, target: Exit, a: Rect, b: Rect, spread: number): 
       { x: p.x, y: below },
       { x: q.x, y: below },
     ],
-    // Önce boşluktan yana, sonra dışarıdan aşağı / yukarı.
+    // First sideways from the gap, then down / up from the outside.
     ...(gap === null
       ? []
       : [left, right].map((x) => [
@@ -260,11 +260,11 @@ function connect(source: Exit, target: Exit, a: Rect, b: Rect, spread: number): 
       bestCost = cost
     }
   }
-  // Hiçbiri uymuyorsa (kutular iç içe vb.) en dıştan dolaşan yol.
+  // If none fits (boxes nested, etc.) the path that goes around the outermost.
   return best ?? simplify([p, { x: p.x, y: below }, { x: q.x, y: below }, q])
 }
 
-/** Etiket için en uygun yer: dış yolun en uzun yatay parçasının ortası. */
+/** Best place for the label: the middle of the longest horizontal segment of the outer path. */
 function labelOn(outer: XYPosition[]): XYPosition {
   let best = mid(outer[0], outer[outer.length - 1])
   let bestLength = -1
@@ -273,7 +273,7 @@ function labelOn(outer: XYPosition[]): XYPosition {
     const b = outer[i + 1]
     const horizontal = Math.abs(a.y - b.y) < 0.5
     const length = Math.abs(b.x - a.x) + Math.abs(b.y - a.y)
-    // Yatay parçalar yazıya daha uygun; dikeyler ancak daha uzun yatay yoksa.
+    // Horizontal segments suit text better; vertical ones only if there is no longer horizontal one.
     const score = horizontal ? length : length / 4
     if (score > bestLength) {
       best = mid(a, b)
@@ -293,7 +293,7 @@ function assemble(source: Exit, target: Exit, bends: XYPosition[]): Omit<Route, 
   }
 }
 
-/** İki port arasında, kutuların üstünden geçmeyen dik açılı otomatik yol. */
+/** Right-angled automatic path between two ports that does not pass over the boxes. */
 export function autoRoute(source: End, target: End): Route {
   const from = exitOf(source, chooseSide(source.kind, source.rect, target.rect))
   const to = exitOf(target, chooseSide(target.kind, target.rect, source.rect))
@@ -302,14 +302,14 @@ export function autoRoute(source: End, target: End): Route {
   return { ...route, label: labelOn(route.outer) }
 }
 
-/** Kullanıcının yerleştirdiği köşelerle yol: uçlar yine kurala göre kenardan çıkar. */
+/** Path through corners placed by the user: the ends still leave from the edge by the rule. */
 export function manualRoute(source: End, target: End, bends: XYPosition[]): Omit<Route, 'label'> {
   const from = exitOf(source, chooseSide(source.kind, source.rect, target.rect))
   const to = exitOf(target, chooseSide(target.kind, target.rect, source.rect))
   return assemble(from, to, bends)
 }
 
-/** Noktalardan geçen, köşeleri yuvarlatılmış SVG yolu. Art arda aynı noktalar atlanır. */
+/** SVG path through the points with rounded corners. Consecutive identical points are skipped. */
 export function roundedPath(input: XYPosition[], radius = 7): string {
   const points = input.filter(
     (p, i) => i === 0 || Math.abs(p.x - input[i - 1].x) > 0.5 || Math.abs(p.y - input[i - 1].y) > 0.5,

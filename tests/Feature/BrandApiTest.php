@@ -18,7 +18,7 @@ class BrandApiTest extends TestCase
         $this->seed([DeviceModelSeeder::class, BrandSeeder::class]);
 
         $this->assertTrue(Brand::where('name', 'MikroTik')->where('website', 'https://mikrotik.com')->exists());
-        // Her markanın hazır logosu var ve dosyası gerçekten public/images/brands altında.
+        // Every brand has a ready-made logo and its file really is under public/images/brands.
         $this->assertSame(0, Brand::whereNull('logo')->count());
         foreach (Brand::pluck('logo') as $logo) {
             $this->assertFileExists(public_path(ltrim($logo, '/')));

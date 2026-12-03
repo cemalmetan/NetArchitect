@@ -15,8 +15,8 @@ const selectClass =
   'rounded-md border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 /**
- * Tuvaldeki cihazın modelini katalogdaki başka bir ürünle değiştirir. Seçilen ürün için
- * hangi hatların korunacağı, hangilerinin kalkacağı uygulanmadan önce gösterilir.
+ * Replaces the model of a device on the canvas with another product from the catalog. For the selected
+ * product, which links will be kept and which will be removed is shown before applying.
  */
 export function ModelDialog({ nodeId, onClose }: { nodeId: string; onClose: () => void }) {
   const { t } = useTranslation()
@@ -174,7 +174,7 @@ export function ModelDialog({ nodeId, onClose }: { nodeId: string; onClose: () =
   )
 }
 
-/** Kalkacak hattı "port → karşı cihaz" biçiminde anlatır. */
+/** Describes the link to be removed as "port → remote device". */
 function describeEdge(edge: { source: string; target: string; sourceHandle?: string | null; targetHandle?: string | null }, nodeId: string) {
   const { nodes } = useTopology.getState()
   const mine = edge.source === nodeId ? edge.sourceHandle : edge.targetHandle

@@ -20,19 +20,19 @@ const selectClass =
   'h-8 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
 const cellInput = 'h-7 rounded-sm border-transparent bg-transparent px-1.5 text-xs shadow-none hover:border-border focus-visible:border-ring'
 
-/** Metin olarak düzenlenen sütunlar; sırası tablodaki sıradır. */
+/** Columns edited as text; their order is the table order. */
 const TEXT_COLUMNS = ['name', 'ip', 'vendor', 'model', 'serial', 'mac', 'username', 'password', 'description'] as const
 type TextColumn = (typeof TEXT_COLUMNS)[number]
 
-/** Toplu doldurmada aynı değerin yazılabildiği alanlar. */
+/** Fields that can be given the same value in a bulk fill. */
 const BULK_FIELDS = ['vendor', 'model', 'username', 'password', 'vlan', 'description'] as const
 type BulkField = (typeof BULK_FIELDS)[number]
 
 type SortKey = 'location' | 'port' | 'name' | 'ip'
 
 /**
- * Enter: aynı sütunda bir alt satıra geç (Shift+Enter yukarı). Tab zaten soldan sağa gider.
- * Hücreler data-row / data-col ile işaretlidir.
+ * Enter: move one row down in the same column (Shift+Enter moves up). Tab already goes left to right.
+ * Cells are marked with data-row / data-col.
  */
 function moveOnEnter(event: KeyboardEvent<HTMLElement>) {
   if (event.key !== 'Enter') return
@@ -62,8 +62,9 @@ function Th({ children, className }: { children?: ReactNode; className?: string 
 }
 
 /**
- * Tüm client cihazları tek tabloda: yerinde düzenleme, süzme, sıralama, seçili satırlara toplu
- * değer yazma ve sıralı IP verme. Kamera, PC gibi çok sayıda cihazın bilgisini girmenin asıl yeri.
+ * All client devices in one table: inline editing, filtering, sorting, writing a value to the selected
+ * rows in bulk, and assigning sequential IPs. The main place to enter data for many devices such as
+ * cameras and PCs.
  */
 export function ClientTable({ locationId, onClose }: { locationId?: string; onClose: () => void }) {
   const { t } = useTranslation()
@@ -94,7 +95,7 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
     () => new Map(locations.map((l) => [l.id, l.data.name])),
     [locations],
   )
-  /** Kaydın bağlı olduğu switch ve port; sıralamada port numarası sayısal karşılaştırılır. */
+  /** The switch and port the record is attached to; port numbers are compared numerically when sorting. */
   const portOf = useMemo(() => {
     const map = new Map<string, { label: string; node: string; index: number }>()
     for (const item of items) {
@@ -142,7 +143,7 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
     return [...list].sort(compare[sort])
   }, [items, location, group, query, sort, portOf, locationName])
 
-  /** Görünen satırları (süzgeç ve sıralamayla) Excel'in açabileceği CSV olarak indirir. */
+  /** Downloads the visible rows (with filter and sort applied) as a CSV that Excel can open. */
   function exportCsv() {
     const { header, rows: lines } = exportRows(t, rows, locations, nodes, withPasswords)
     const date = new Date().toISOString().slice(0, 10)
@@ -150,7 +151,7 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
     download(`${safe}-client-${date}.csv`, toCsv(header, lines))
   }
 
-  /** Yalnızca başlık satırı ve bir örnek satır içeren boş şablon. */
+  /** Empty template containing only the header row and one sample row. */
   function downloadTemplate() {
     const header = CSV_COLUMNS.map((c) => t(`csv.col.${c}`))
     const example = CSV_COLUMNS.map((c) => t(`csv.example.${c}`))
@@ -188,7 +189,7 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
     setPlan(null)
   }
 
-  // Seçim yalnızca görünen satırlar için geçerli; süzgeç değişince görünmeyenler sayılmaz.
+  // The selection only applies to visible rows; rows hidden by a changed filter do not count.
   const visibleSelected = rows.filter((r) => selected.has(r.id))
   const allSelected = rows.length > 0 && visibleSelected.length === rows.length
 
@@ -205,7 +206,7 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
     setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.id)))
   }
 
-  /** Toplu işlemin uygulanacağı satırlar: seçili olanlar, hiç seçim yoksa görünen tüm satırlar. */
+  /** Rows the bulk action applies to: the selected ones, or all visible rows when nothing is selected. */
   const targets = visibleSelected.length ? visibleSelected : rows
 
   function applyBulk() {
@@ -225,12 +226,13 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
       setMessage({ text: t('clients.ipInvalid'), error: true })
       return
     }
-    // Aynı IP'nin başka bir kayıtta (bu işlemin dışında) kullanılıp kullanılmadığı.
+    // Whether the same IP is used by another record (outside this operation).
     const others = new Set(
       items.filter((i) => !targets.some((r) => r.id === i.id) && i.ip).map((i) => parseIpv4(i.ip)),
     )
     const clash = sequence.find((ip) => others.has(parseIpv4(ip)))
-    // VLAN'ının IP ağı girilmişse, verilen IP o ağın dışına taşıyor mu? (ör. .254'ten başlayıp .4.x'e geçmek)
+    // If its VLAN has an IP network, does the given IP spill outside that network?
+    // (e.g. starting at .254 and rolling over to .4.x)
     const outside = targets.filter((r, index) => {
       const subnet = vlans.find((v) => v.id === r.vlan)?.subnet ?? ''
       return inSubnet(sequence[index], subnet) === false
@@ -244,7 +246,7 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
     setMessage({ text: [done, ...problems].join(' '), error: problems.length > 0 })
   }
 
-  // Aynı IP birden çok kayıtta varsa hücre kırmızı çerçeveyle işaretlenir.
+  // If the same IP appears in more than one record, the cell gets a red border.
   const duplicateIps = useMemo(() => {
     const seen = new Map<string, number>()
     for (const i of items) if (i.ip.trim()) seen.set(i.ip.trim(), (seen.get(i.ip.trim()) ?? 0) + 1)
@@ -256,7 +258,7 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
   return (
     <Modal title={t('clients.title')} onClose={onClose} className="max-w-[min(96vw,1400px)]">
       <div className="space-y-3">
-        {/* Süzgeçler */}
+        {/* Filters */}
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={location}
@@ -345,7 +347,7 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
           </Button>
         </div>
 
-        {/* İçe aktarma önizlemesi: onaylanmadan hiçbir şey değişmez. */}
+        {/* Import preview: nothing changes until it is confirmed. */}
         {plan && (
           <div className="space-y-2 rounded-md border border-ring bg-muted/30 p-3 text-sm">
             <p className="font-medium">
@@ -402,7 +404,7 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
           </div>
         )}
 
-        {/* Toplu işlemler */}
+        {/* Bulk actions */}
         <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 p-2 text-xs">
           <span className="font-medium">
             {visibleSelected.length
@@ -480,7 +482,7 @@ export function ClientTable({ locationId, onClose }: { locationId?: string; onCl
           </p>
         )}
 
-        {/* Tablo */}
+        {/* Table */}
         <div className="max-h-[60vh] overflow-auto rounded-md border">
           {rows.length === 0 ? (
             <p className="p-6 text-center text-sm text-muted-foreground">{t('clients.empty')}</p>

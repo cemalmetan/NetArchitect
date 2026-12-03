@@ -1,17 +1,17 @@
 /**
- * Excel ile uyumlu CSV okuma / yazma.
- * - Yazarken: noktalı virgül ayırıcı (Türkçe Excel'in varsayılanı) ve UTF-8 BOM (Türkçe karakterler
- *   doğru açılsın).
- * - Okurken: ayırıcı ilk satırdan tahmin edilir (; , ya da sekme); tırnaklı alanlar, alan içindeki
- *   satır sonları ve "" kaçışları desteklenir.
+ * Excel-compatible CSV reading / writing.
+ * - Writing: semicolon separator (the default of Turkish Excel) and a UTF-8 BOM (so Turkish characters
+ *   open correctly).
+ * - Reading: the separator is guessed from the first line (; , or tab); quoted fields, line breaks
+ *   inside fields and "" escapes are supported.
  */
 
 const BOM = '﻿'
 
 /**
- * Hücre değerini CSV için hazırlar. =, +, -, @ ile başlayan değerlerin başına ' eklenir: Excel bunları
- * formül olarak çalıştırmasın (CSV formül enjeksiyonu). Ayırıcı, tırnak ya da satır sonu içeren
- * değerler tırnağa alınır.
+ * Prepares a cell value for CSV. A ' is added to values starting with =, +, -, @ so Excel does not
+ * run them as formulas (CSV formula injection). Values containing a separator, quote or line break
+ * are quoted.
  */
 function cell(value: string, delimiter: string): string {
   let text = value ?? ''
@@ -25,7 +25,7 @@ export function toCsv(header: string[], rows: string[][], delimiter = ';'): stri
   return BOM + lines.join('\r\n') + '\r\n'
 }
 
-/** Metni tarayıcıda dosya olarak indirir. */
+/** Downloads the text as a file in the browser. */
 export function download(filename: string, content: string, type = 'text/csv;charset=utf-8') {
   const url = URL.createObjectURL(new Blob([content], { type }))
   const link = document.createElement('a')
@@ -42,7 +42,7 @@ function guessDelimiter(firstLine: string): string {
   return counts.sort((a, b) => b[1] - a[1])[0][1] > 0 ? counts[0][0] : ';'
 }
 
-/** CSV metnini satır ve hücrelere ayırır. Tamamen boş satırlar atlanır. */
+/** Splits CSV text into rows and cells. Completely empty rows are skipped. */
 export function parseCsv(input: string): string[][] {
   const text = input.replace(/^﻿/, '')
   const firstLine = text.slice(0, text.search(/\r?\n|$/))

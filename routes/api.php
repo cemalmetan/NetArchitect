@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
-    // auth:api dışında: süresi dolmuş token, yenileme penceresi içindeyse burada yenilenir.
+    // Outside auth:api: an expired token is refreshed here if it is within the refresh window.
     Route::post('refresh', [AuthController::class, 'refresh']);
     Route::post('forgot-password', [PasswordResetController::class, 'send'])->middleware('throttle:5,1');
     Route::post('reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1');

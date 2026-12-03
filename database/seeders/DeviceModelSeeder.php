@@ -6,9 +6,9 @@ use App\Models\DeviceModel;
 use Illuminate\Database\Seeder;
 
 /**
- * Ana listeyi (ortak katalog) database/data/device-models.json dosyasından yükler. Tekrar
- * çalıştırılabilir: aynı marka + modelli ana liste ürünü güncellenir, yenisi eklenir. Arayüzden
- * eklenmiş ana liste ürünlerine ve kullanıcı ürünlerine dokunulmaz.
+ * Loads the main list (shared catalog) from database/data/device-models.json. Safe to run again:
+ * a main-list product with the same brand + model is updated, a new one is added. Main-list
+ * products added through the UI and user products are left untouched.
  */
 class DeviceModelSeeder extends Seeder
 {

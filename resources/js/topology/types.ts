@@ -1,6 +1,6 @@
 import type { Edge, Node } from '@xyflow/react'
 
-// ---- Tuvaldeki cihazlar (altyapı) ------------------------------------------
+// ---- Devices on the canvas (infrastructure) --------------------------------
 
 export const DEVICE_KINDS = [
   'wan',
@@ -23,10 +23,10 @@ export type DeviceKind = (typeof DEVICE_KINDS)[number]
 export type PortKind = 'rj45' | 'sfp' | 'sfp+' | 'wan'
 export type PortMode = 'unset' | 'access' | 'trunk'
 
-/** VLAN'ı belirtilmemiş cihazların sayıldığı varsayılan VLAN. */
+/** Default VLAN that devices with no VLAN specified are counted in. */
 export const DEFAULT_VLAN = 1
 
-/** Port hızı; boş metin "belirtilmedi" demektir. */
+/** Port speed; empty text means "not specified". */
 export const PORT_SPEEDS = ['100M', '1G', '2.5G', '5G', '10G', '25G', '40G', '50G', '100G', '200G', '400G'] as const
 export type PortSpeed = (typeof PORT_SPEEDS)[number] | ''
 
@@ -34,74 +34,74 @@ export interface Port {
   id: string
   name: string
   kind: PortKind
-  /** Port hızı (100M … 40G). Eski kayıtlarda bulunmayabilir. */
+  /** Port speed (100M … 40G). May be missing in old records. */
   speed?: PortSpeed
-  /** PoE portu (katalogdan gelir). */
+  /** PoE port (comes from the catalog). */
   poe?: boolean
   mode: PortMode
-  /** access: tek VLAN; trunk: taşınan VLAN listesi */
+  /** access: a single VLAN; trunk: list of carried VLANs */
   vlans: number[]
   note: string
 }
 
 export interface Vlan {
-  /** 802.1Q VLAN numarası */
+  /** 802.1Q VLAN number */
   id: number
   name: string
   subnet: string
   color: string
 }
 
-// React Flow, düğüm verisinin Record<string, unknown> olmasını ister; bu yüzden interface değil type.
+// React Flow requires node data to be Record<string, unknown>; hence a type, not an interface.
 export type DeviceData = {
   kind: DeviceKind
   name: string
   vendor: string
   model: string
   ip: string
-  /** Yönetim VLAN'ı (switch) ya da cihazın bulunduğu VLAN. */
+  /** Management VLAN (switch) or the VLAN the device is in. */
   vlan: number | null
   serial: string
-  /** Cihazın yönetim arayüzü giriş bilgileri (not amaçlı). */
+  /** Login credentials of the device's management interface (for notes). */
   username: string
   password: string
   note: string
   images: string[]
   ports: Port[]
-  /** Kutunun zemin rengi (#rrggbb, pastel paletten). Boşsa temanın rengi. */
+  /** Box background color (#rrggbb, from the pastel palette). The theme's color if empty. */
   color?: string
 }
-/** Lokasyona ait cihazlarda `parentId` lokasyonun kimliğidir ve konum çerçeveye göredir. */
+/** For devices belonging to a location, `parentId` is the location's id and the position is relative to the frame. */
 export type DeviceNode = Node<DeviceData, 'device'>
 
-// ---- Lokasyonlar ------------------------------------------------------------
+// ---- Locations --------------------------------------------------------------
 
 export type LocationData = {
   name: string
   description: string
   images: string[]
   /**
-   * Kilitli çerçeve taşınamaz ve elle boyutlandırılamaz; içindeki kutular çerçevenin dışına
-   * sürüklenemez (yine de içeride taşınıp düzenlenebilirler).
+   * A locked frame cannot be moved or resized by hand; boxes inside cannot be dragged out of the frame
+   * (they can still be moved and edited inside).
    */
   locked: boolean
 }
-/** Tuvalde kesikli çerçeve olarak çizilen bölge (Restoran, Yeni Otel…). */
+/** Region drawn as a dashed frame on the canvas (Restaurant, New Hotel…). */
 export type LocationNode = Node<LocationData, 'location'>
 
 export type CanvasNode = DeviceNode | LocationNode
 
-// ---- Envanter: lokasyondaki uç cihazlar -------------------------------------
+// ---- Inventory: end devices in a location -----------------------------------
 
 /**
- * Ağ cihazları: her zaman tuvalde portlu kutu olur (dolaptaki router, modem, firewall, switch
- * ve dışarıdan gelen fiber WAN hattı).
+ * Network devices: always a box with ports on the canvas (router, modem, firewall, switch in the rack
+ * and the fiber WAN line coming from outside).
  */
 export const DEVICE_GROUPS = ['router', 'modem', 'firewall', 'switch', 'wan'] as const
 
 /**
- * Client cihazları: varsayılan olarak bir switch portuna atanan liste kaydıdır; istenirse
- * portlu kutu olarak da eklenebilir (server, santral gibi).
+ * Client devices: by default a list record assigned to a switch port; can also be added as a
+ * box with ports if wanted (server, PBX, etc.).
  */
 export const CLIENT_GROUPS = [
   'nvr',
@@ -118,12 +118,12 @@ export const CLIENT_GROUPS = [
 export const ITEM_GROUPS = [...DEVICE_GROUPS, ...CLIENT_GROUPS] as const
 export type ItemGroup = (typeof ITEM_GROUPS)[number]
 
-/** Her zaman tuvalde portlu kutu olarak oluşturulan gruplar. */
+/** Groups that are always created as a box with ports on the canvas. */
 export function isNodeGroup(group: ItemGroup): group is (typeof DEVICE_GROUPS)[number] {
   return (DEVICE_GROUPS as readonly ItemGroup[]).includes(group)
 }
 
-/** Grubun tuvaldeki kutu türü. */
+/** The box type of the group on the canvas. */
 export function groupKind(group: ItemGroup): DeviceKind {
   return group === 'wifi' ? 'ap' : group
 }
@@ -132,11 +132,11 @@ export interface PortCounts {
   lan: number
   wan: number
   sfp: number
-  /** Eklenen SFP portlarının hızı. */
+  /** Speed of the added SFP ports. */
   speed: PortSpeed
 }
 
-/** Kutu olarak eklerken önerilen port sayıları. */
+/** Suggested port counts when adding as a box. */
 export const DEFAULT_PORTS: Record<ItemGroup, PortCounts> = {
   router: { lan: 4, wan: 1, sfp: 0, speed: '1G' },
   modem: { lan: 4, wan: 1, sfp: 0, speed: '1G' },
@@ -155,8 +155,8 @@ export const DEFAULT_PORTS: Record<ItemGroup, PortCounts> = {
 }
 
 /**
- * Kutu için port listesi: önce WAN'lar, sonra LAN'lar, en sonda SFP'ler.
- * Switch'te LAN portları yalnızca numaradır.
+ * Port list for a box: WANs first, then LANs, SFPs last.
+ * On a switch, LAN ports are just numbers.
  */
 export function buildPorts(kind: DeviceKind, counts: PortCounts): Port[] {
   const make = (id: string, name: string, portKind: PortKind, speed?: PortSpeed): Port => ({
@@ -173,7 +173,7 @@ export function buildPorts(kind: DeviceKind, counts: PortCounts): Port[] {
     ...Array.from({ length: counts.wan }, (_, i) => make(`w${i}`, `WAN${i + 1}`, 'wan')),
     ...Array.from({ length: counts.lan }, (_, i) => make(`p${i}`, `${lanPrefix}${i + 1}`, 'rj45')),
     ...Array.from({ length: counts.sfp }, (_, i) =>
-      // Switch'te SFP'ler bakır portların devamı olarak numaralanır: 24 LAN → SFP25, SFP26…
+      // On a switch SFPs are numbered as a continuation of the copper ports: 24 LAN → SFP25, SFP26…
       make(`s${i}`, `SFP${(kind === 'switch' ? counts.lan : 0) + i + 1}`, 'sfp', counts.speed),
     ),
   ]
@@ -190,13 +190,13 @@ export interface InventoryItem {
   model: string
   serial: string
   mac: string
-  /** Cihazın yönetim arayüzü giriş bilgileri (not amaçlı; proje verisi veritabanında şifreli). */
+  /** Login credentials of the device's management interface (for notes; encrypted in the database as project data). */
   username: string
   password: string
-  /** Cihazın lokasyon içindeki yeri (ör. "Otopark girişi, direk 3"). */
+  /** The device's place within the location (e.g. "Car park entrance, pole 3"). */
   description: string
   images: string[]
-  /** Bağlı olduğu switch ve port; atanmamışsa null. */
+  /** The switch and port it is connected to; null if unassigned. */
   nodeId: string | null
   portId: string | null
 }
@@ -218,7 +218,7 @@ export const GROUP_COLORS: Record<ItemGroup, string> = {
   other: '#64748b',
 }
 
-/** Ad verilmeden ya da çoklu eklemede kullanılan önekler: KAM-01, PC-02… */
+/** Prefixes used when no name is given or when adding several: KAM-01, PC-02… */
 export const GROUP_PREFIX: Record<ItemGroup, string> = {
   router: 'RT',
   modem: 'MDM',
@@ -236,29 +236,29 @@ export const GROUP_PREFIX: Record<ItemGroup, string> = {
   other: 'CHZ',
 }
 
-/** Otomatik eklenen switch boyutları. */
+/** Sizes of automatically added switches. */
 export const SWITCH_SIZES = [8, 16, 24, 48] as const
 
-// ---- Hatlar -----------------------------------------------------------------
+// ---- Links ------------------------------------------------------------------
 
 export const LINK_TYPES = ['primary', 'secondary', 'reserve', 'wan'] as const
 export type LinkType = (typeof LINK_TYPES)[number]
 
 export type LinkData = {
   linkType: LinkType
-  /** Boşsa etiket port adlarından üretilir. */
+  /** If empty, the label is generated from the port names. */
   label: string
   /**
-   * Kullanıcının eklediği kırılma noktaları (tuval koordinatı). Boşsa hat otomatik çizilir;
-   * doluysa sırayla bu noktalardan geçer.
+   * Breakpoints added by the user (canvas coordinates). If empty the link is drawn automatically;
+   * otherwise it passes through these points in order.
    */
   points?: { x: number; y: number }[]
-  /** Etiketin durduğu parçanın sırası (uçlar dahil nokta dizisinde); yalnızca `points` doluyken anlamlı. */
+  /** Segment the label sits on (index in the points array, ends included); only meaningful with `points`. */
   labelAt?: number
 }
 export type LinkEdge = Edge<LinkData, 'link'>
 
-// ---- Katalog ----------------------------------------------------------------
+// ---- Catalog ----------------------------------------------------------------
 
 export interface PortGroup {
   prefix: string | null
@@ -266,11 +266,11 @@ export interface PortGroup {
   kind: PortKind
   start?: number
   speed?: PortSpeed
-  /** Bu gruptaki portlar PoE verir (switch) ya da PoE ile beslenir (AP, kamera, telefon). */
+  /** Ports in this group deliver PoE (switch) or are powered by PoE (AP, camera, phone). */
   poe?: boolean
 }
 
-/** Katalogdaki ürün. `user_id` boşsa ana liste ürünüdür. */
+/** A product in the catalog. If `user_id` is empty it is a main-list product. */
 export interface DeviceModel {
   id: number
   user_id: number | null
@@ -279,13 +279,13 @@ export interface DeviceModel {
   model: string
   description: string | null
   ports: PortGroup[]
-  /** Toplam PoE gücü (W). */
+  /** Total PoE power (W). */
   poe_budget: number | null
   datasheet_url: string | null
   image: string | null
 }
 
-/** Ürün markası; ürünlere adıyla (DeviceModel.vendor) bağlanır. */
+/** Product brand; linked to products by name (DeviceModel.vendor). */
 export interface Brand {
   id: number
   name: string
@@ -293,13 +293,13 @@ export interface Brand {
   website: string | null
 }
 
-/** Marka adı eşleştirmesi büyük / küçük harfe duyarsızdır. */
+/** Brand name matching is case-insensitive. */
 export const brandKey = (name: string) => name.trim().toLocaleLowerCase('en')
 
-/** Markası olmayan (genel) cihazların varsayılan logosu. */
+/** Default logo for devices without a brand (generic). */
 export const GENERIC_LOGO = '/images/brands/generic.svg'
 
-/** Markasız ya da "Generic" cihaz mı? */
+/** A device with no brand or "Generic"? */
 export const isGenericVendor = (vendor: string) => vendor.trim() === '' || brandKey(vendor) === 'generic'
 
 export function findBrand(brands: Brand[], vendor: string): Brand | undefined {
@@ -307,7 +307,7 @@ export function findBrand(brands: Brand[], vendor: string): Brand | undefined {
   return brands.find((b) => brandKey(b.name) === key)
 }
 
-/** Katalog ürünü kısa port özeti: "24× 1G PoE · 4× SFP+ 10G". */
+/** Short port summary of a catalog product: "24× 1G PoE · 4× SFP+ 10G". */
 export function portSummary(groups: PortGroup[]): string {
   const label: Record<PortKind, string> = { rj45: '', sfp: 'SFP', 'sfp+': 'SFP+', wan: 'WAN' }
   return groups
@@ -317,22 +317,22 @@ export function portSummary(groups: PortGroup[]): string {
     .join(' · ')
 }
 
-// ---- İş akışı ---------------------------------------------------------------
+// ---- Workflow ---------------------------------------------------------------
 
-/** Kalıcı kural (ör. "VLAN 1022 sadece fiber 2'den geçer"). */
+/** A persistent rule (e.g. "VLAN 1022 only runs over fiber 2"). */
 export interface Rule {
   id: string
   text: string
 }
 
-/** Sıralı, işaretlenebilir geçiş adımı. */
+/** An ordered, checkable cutover step. */
 export interface Task {
   id: string
   text: string
   done: boolean
 }
 
-// ---- Proje belgesi ----------------------------------------------------------
+// ---- Project document -------------------------------------------------------
 
 export interface ProjectDoc {
   vlans: Vlan[]
@@ -379,9 +379,9 @@ export function expandPorts(groups: PortGroup[]): Port[] {
 }
 
 /**
- * Eski kayıtlardaki switch SFP adlarını yeni numaralamaya çevirir: bakır portlardan sonra devam.
- * Yalnızca SFP'ler hâlâ varsayılan adlarıyla (SFP1, SFP2… sırayla) duruyorsa uygulanır; kullanıcının
- * kendi verdiği adlara dokunulmaz. Port kimlikleri değişmez, hatlar ve atamalar korunur.
+ * Converts SFP names of switches in old records to the new numbering: continuing after the copper ports.
+ * Applied only if the SFPs still have their default names (SFP1, SFP2… in order); names given by the user
+ * are not touched. Port ids do not change; links and assignments are kept.
  */
 export function renumberSwitchSfps(kind: DeviceKind, ports: Port[]): Port[] {
   if (kind !== 'switch') return ports
@@ -393,7 +393,7 @@ export function renumberSwitchSfps(kind: DeviceKind, ports: Port[]): Port[] {
   return ports.map((p) => (renamed.has(p.id) ? { ...p, name: renamed.get(p.id) as string } : p))
 }
 
-/** "access 1022", "trunk 1,1023" ya da yapılandırılmamışsa boş metin. */
+/** "access 1022", "trunk 1,1023" or an empty string if not configured. */
 export function describePort(port: Port | undefined): string {
   if (!port || port.mode === 'unset' || port.vlans.length === 0) return ''
   if (port.mode === 'access') return `access ${port.vlans[0]}`
@@ -401,8 +401,8 @@ export function describePort(port: Port | undefined): string {
 }
 
 /**
- * `count` cihaz için eklenecek switch boyutları. Her switch'in son portu uplink için ayrılır,
- * bu yüzden N portlu switch N-1 cihaz alır. Ör. 30 cihaz → [48], 60 cihaz → [48, 16].
+ * Switch sizes to add for `count` devices. The last port of each switch is reserved for the uplink,
+ * so a switch with N ports takes N-1 devices. E.g. 30 devices → [48], 60 devices → [48, 16].
  */
 export function planSwitches(count: number): number[] {
   const sizes: number[] = []
@@ -417,37 +417,37 @@ export function planSwitches(count: number): number[] {
 }
 
 export function newId(): string {
-  // crypto.randomUUID yalnızca güvenli bağlamda (https ya da localhost) vardır;
-  // http://net.localhost.com gibi adreslerde tanımsızdır. getRandomValues her yerde çalışır.
+  // crypto.randomUUID exists only in a secure context (https or localhost);
+  // it is undefined on addresses like http://net.localhost.com. getRandomValues works everywhere.
   const bytes = crypto.getRandomValues(new Uint8Array(4))
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-/** Katalog bölümlerinin gösterim sırası. */
+/** Display order of the catalog sections. */
 export const CATALOG_SECTIONS: readonly DeviceKind[] = [
   'switch', 'router', 'firewall', 'modem', 'wan', 'ap', 'camera', 'nvr', 'phone', 'pbx', 'server', 'pc', 'iot', 'other',
 ]
 
-/** Bu sayıya kadar portu olan cihazda portlar adı ve hızı yazılı büyük düğmeler olarak çizilir. */
+/** Up to this many ports, a device's ports are drawn as large buttons with name and speed. */
 export const LABELED_MAX = 8
 
-/** Portları her zaman tek sırada, yan yana gösterilen cihaz türleri. */
+/** Device types whose ports are always shown in a single row. */
 const SINGLE_ROW: readonly DeviceKind[] = ['router', 'firewall']
 
-/** Cihaz kutusundaki port dizilişi; kutu (DeviceNodeView) ve hat yolu (LinkEdgeView) aynı kararı kullanır. */
+/** Port layout in the device box; the box (DeviceNodeView) and link path (LinkEdgeView) use the same decision. */
 export function portLayout(kind: DeviceKind, count: number): { labeled: boolean; twoRows: boolean; singleRow: boolean } {
   const labeled = count <= LABELED_MAX
   const singleRow = SINGLE_ROW.includes(kind)
   return { labeled, twoRows: !labeled && !singleRow, singleRow }
 }
 
-// ---- Cihaz renkleri -----------------------------------------------------------
+// ---- Device colors ------------------------------------------------------------
 
-/** Beyaz ve pudra; paletin başında, adlarıyla gösterilir. */
+/** White and powder; at the start of the palette, shown with their names. */
 export const DEVICE_WHITE = '#ffffff'
 export const DEVICE_POWDER = '#f8e1e7'
 
-/** Cihaz kutusu için 20 pastel renk. */
+/** 20 pastel colors for the device box. */
 export const DEVICE_PASTELS = [
   '#fde2e4', '#ffcad4', '#fad2e1', '#ffc6ff', '#e4c1f9',
   '#bdb2ff', '#cddafd', '#dfe7fd', '#a0c4ff', '#9bf6ff',
@@ -465,11 +465,11 @@ function hslHex(h: number, s: number, l: number): string {
   return `#${f(0)}${f(8)}${f(4)}`
 }
 
-/** "Diğer renkler": 12 ton × 4 açıklık, hepsi pastel; tona göre sıralı (her ton açıktan koyuya). */
+/** "Other colors": 12 hues × 4 lightness steps, all pastel; sorted by hue (each hue from light to dark). */
 export const DEVICE_MORE_PASTELS: readonly string[] = Array.from({ length: 12 }, (_, i) => i * 30).flatMap((h) =>
   [0.94, 0.9, 0.86, 0.82].map((l) => hslHex(h, l > 0.9 ? 0.8 : 0.65, l)),
 )
 
-/** Yalnızca #rrggbb biçimindeki renk kabul edilir (içe aktarılan belgedeki bozuk değerler yok sayılır). */
+/** Only the #rrggbb format is accepted (invalid values in an imported document are ignored). */
 export const deviceColor = (color: string | undefined) =>
   color && /^#[0-9a-f]{6}$/i.test(color) ? color : undefined

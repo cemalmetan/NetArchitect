@@ -9,13 +9,13 @@ interface Props {
   title: string
   onClose: () => void
   children: ReactNode
-  /** Pencere genişliği için Tailwind sınıfı; varsayılan orta boy. */
+  /** Tailwind class for the dialog width; medium by default. */
   className?: string
 }
 
 /**
- * Ortak pencere: karartılmış arka plan, Esc ya da dışarı tıklayınca kapanma.
- * İçerik uzunsa pencerenin içinde kayar; başlık yerinde kalır.
+ * Shared dialog: dimmed backdrop, closes on Esc or a click outside.
+ * Long content scrolls inside the dialog; the title stays in place.
  */
 export function Modal({ title, onClose, children, className }: Props) {
   const { t } = useTranslation()
@@ -23,7 +23,7 @@ export function Modal({ title, onClose, children, className }: Props) {
   const panel = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    // Açılınca odak pencereye geçer, kapanınca önceki öğeye döner.
+    // On open the focus moves to the dialog, on close it returns to the previous element.
     const previous = document.activeElement as HTMLElement | null
     panel.current?.focus()
     const onKey = (event: KeyboardEvent) => {

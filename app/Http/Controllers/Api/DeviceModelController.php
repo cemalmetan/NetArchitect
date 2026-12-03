@@ -9,9 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Ürün kataloğu.
- * - Ana liste (user_id boş): herkes görür; yalnızca yönetici ekler, düzenler, siler.
- * - Kullanıcı ürünleri: her kullanıcı kendi ürünlerini ekler; yalnızca kendisi görür ve düzenler.
+ * Product catalog.
+ * - Main list (user_id empty): visible to everyone; only administrators add, edit and delete.
+ * - User products: each user adds their own; only that user sees and edits them.
  */
 class DeviceModelController extends Controller
 {
@@ -57,8 +57,9 @@ class DeviceModelController extends Controller
     }
 
     /**
-     * Kullanıcının değiştirebileceği ürün: kendi ürünü ya da (yönetici ise) ana liste ürünü.
-     * Başkasının ürünü 404 döner, varlığı sızdırılmaz; ana liste ürünü yönetici olmayana 403.
+     * A product the user may change: their own, or (for an administrator) a main-list product.
+     * Someone else's product returns 404 so its existence is not leaked; a main-list product returns 403
+     * for a non-administrator.
      */
     private function editable(Request $request, int $id): DeviceModel
     {
@@ -87,7 +88,7 @@ class DeviceModelController extends Controller
             'ports.*.poe' => ['sometimes', 'boolean'],
             'poe_budget' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'datasheet_url' => ['nullable', 'url:http,https', 'max:500'],
-            // Yalnızca bu uygulamaya yüklenmiş resimler (bkz. UploadController).
+            // Only images uploaded to this application (see UploadController).
             'image' => ['nullable', 'string', 'max:300', 'regex:#^/uploads/\d+/[A-Za-z0-9]+\.[a-z0-9]+$#'],
         ]);
     }

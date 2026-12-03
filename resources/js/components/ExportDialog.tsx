@@ -17,10 +17,10 @@ import type { ExportOptions, LegendText } from '@/topology/exportImage'
 import { LINK_TYPES } from '@/topology/types'
 import type { LinkType } from '@/topology/types'
 
-/** Proje yedek dosyasının biçim imi; içe aktarırken doğrulanır. */
+/** Format signature of the project backup file; verified on import. */
 const FORMAT = 'netarchitect-project'
 
-/** PDF ayarları proje başına tarayıcıda saklanır (hazırlayan, revizyon, seçili sayfalar). */
+/** PDF settings are stored in the browser per project (prepared by, revision, selected pages). */
 function loadPrintSettings(projectId: number | null, preparer: string): PrintSettings {
   const fallback: PrintSettings = {
     paper: 'A3',
@@ -64,7 +64,7 @@ function Card({
   )
 }
 
-/** Çıktı al: diyagramı resim / PDF olarak, projeyi yedek dosyası olarak dışa aktarma. */
+/** Export: the diagram as an image / PDF, the project as a backup file. */
 export function ExportDialog({ onClose }: { onClose: () => void }) {
   const { t, i18n } = useTranslation()
   const theme = useTheme((s) => s.theme)
@@ -87,7 +87,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
-  // Tarih her dışa aktarmada o anki zamandan alınır (çizim sırasında değil).
+  // The date is taken from the current time at each export (not during rendering).
   const stamp = () => new Date().toISOString().slice(0, 10)
   const base = (projectName || 'netarchitect').replace(/[^\p{L}\p{N}_-]+/gu, '-')
 
@@ -101,7 +101,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     linkNames: Object.fromEntries(LINK_TYPES.map((l) => [l, t(`link.${l}`)])) as Record<LinkType, string>,
   })
 
-  /** Çıktı hazırlanırken düğmede "Hazırlanıyor…" görünür; hata olursa pencerede yazılır. */
+  /** While the output is being prepared the button shows "Preparing…"; errors are shown in the dialog. */
   async function run(kind: string, work: () => Promise<void>) {
     setBusy(kind)
     setMessage(null)
@@ -139,7 +139,8 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
 
   const pdf = () =>
     run('pdf', async () => {
-      // Şema paftada lejant ayrı çizildiği için resim lejantsız ve her zaman açık temayla alınır.
+      // Since the legend is drawn separately on the schematic sheet, the image is taken without a legend
+      // and always with the light theme.
       const diagram = print.pages.diagram
         ? await renderPng({ light: true, transparent: false, legend: false, scale: Math.max(2, options.scale) }, legendText())
         : null
@@ -148,7 +149,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       setMessage({ text: t('export.printHint'), error: false })
     })
 
-  /** Projenin tamamı (lokasyonlar, cihazlar, hatlar, VLAN'lar, iş akışı) tek dosyada. */
+  /** The whole project (locations, devices, links, VLANs, workflow) in a single file. */
   function backup() {
     const s = useTopology.getState()
     const file = {

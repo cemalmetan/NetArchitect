@@ -11,8 +11,9 @@ import { DEFAULT_VLAN, GENERIC_LOGO, deviceColor, GROUP_COLORS, describePort, fi
 import type { DeviceKind, DeviceNode, InventoryItem, ItemGroup, Port, Vlan } from '@/topology/types'
 
 /**
- * Başlıktaki küçük marka rozeti: markanın logosu; markasız / "Generic" cihazda varsayılan logo;
- * logosu olmayan markada marka adı. Beyaz zemin, renkli başlık üstünde logoyu okunur kılar.
+ * Small brand badge in the header: the brand's logo; the default logo for a brandless / "Generic"
+ * device; the brand name when the brand has no logo. The white background keeps the logo readable
+ * on a colored header.
  */
 function BrandBadge({ vendor }: { vendor: string }) {
   const logo = useTopology((s) => (isGenericVendor(vendor) ? GENERIC_LOGO : (findBrand(s.brands, vendor)?.logo ?? null)))
@@ -44,12 +45,12 @@ const HEADER: Record<DeviceKind, string> = {
   other: '#64748b',
 }
 
-/** Çok portlu cihazlarda port karesinin kenarı; içine port numarası sığacak kadar. */
+/** Side of the port square on multi-port devices; just big enough to fit the port number. */
 const PORT_SIZE = 20
-/** Seçici, satır alanlarını tek metinde taşır (yüzeysel karşılaştırma için); ayırıcı karakter. */
+/** The selector carries the row fields in a single string (for shallow comparison); the separator character. */
 const SEP = '\u0001'
 
-/** Aynı türden ardışık portları tek blok yapar (ör. 24 bakır + 4 SFP). */
+/** Merges consecutive ports of the same type into one block (e.g. 24 copper + 4 SFP). */
 function groupByKind(ports: Port[]): Port[][] {
   const groups: Port[][] = []
   for (const port of ports) {
@@ -60,14 +61,14 @@ function groupByKind(ports: Port[]): Port[][] {
   return groups
 }
 
-/** Port karesine sığan kısa ad: "12" → "12", "SFP3" → "S3", "WAN1" → "W1". */
+/** Short name that fits the port square: "12" → "12", "SFP3" → "S3", "WAN1" → "W1". */
 function shortName(name: string): string {
   if (/^\d+$/.test(name)) return name
   const match = /^([A-Za-zÇĞİÖŞÜçğıöşü])[^\d]*(\d+)$/.exec(name)
   return match ? `${match[1].toUpperCase()}${match[2]}` : name.slice(0, 3)
 }
 
-/** Port adlarını kısaltır: 1,2,3,5 → "1–3, 5". Sayı olmayan adlar olduğu gibi yazılır. */
+/** Abbreviates port names: 1,2,3,5 → "1–3, 5". Non-numeric names are written as they are. */
 function portRanges(names: string[]): string {
   if (!names.every((n) => /^\d+$/.test(n))) return names.join(', ')
   const numbers = names.map(Number).sort((a, b) => a - b)
@@ -94,7 +95,7 @@ function portStyle(
   labeled: boolean,
 ): CSSProperties {
   const base: CSSProperties = {
-    // React Flow tutamacı varsayılan olarak mutlak konumlu küçük bir noktadır; ızgara hücresine çeviriyoruz.
+    // The React Flow handle is a small absolutely positioned dot by default; we turn it into a grid cell.
     position: 'relative',
     inset: 'auto',
     transform: 'none',
@@ -103,7 +104,7 @@ function portStyle(
     minWidth: 0,
     minHeight: 0,
     borderRadius: port.kind === 'rj45' ? 3 : labeled ? 7 : PORT_SIZE / 2,
-    // WAN portları kalın turuncu çerçeveyle ayrılır.
+    // WAN ports are set apart with a thick orange border.
     borderWidth: port.kind === 'wan' ? 2 : 1,
     borderStyle: 'solid',
     borderColor:
@@ -124,7 +125,7 @@ function portStyle(
     outlineOffset: 1,
   }
   if (port.mode === 'trunk') {
-    // Trunk / uplink: koyu zemin, açık yazı.
+    // Trunk / uplink: dark background, light text.
     return {
       ...base,
       background: 'var(--foreground)',
@@ -132,7 +133,7 @@ function portStyle(
       borderColor: 'var(--foreground)',
     }
   }
-  // Renk önceliği: portun access VLAN'ı, yoksa takılı cihazın grubu.
+  // Color priority: the port's access VLAN, otherwise the attached device's group.
   const color =
     port.mode === 'access' && port.vlans.length
       ? (vlans.get(port.vlans[0])?.color ?? 'var(--muted-foreground)')
@@ -148,7 +149,7 @@ function portStyle(
   }
 }
 
-/** Kutunun altındaki başlıklı küçük bölüm. */
+/** Small titled section below the box. */
 function Box({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="rounded-md border bg-background/60 px-2 py-1.5">
@@ -160,7 +161,7 @@ function Box({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-/** VLAN'ların ağ adresini (subnet) kutunun altında gösteren cihaz türleri: ağ geçidi olanlar. */
+/** Device types that show the VLANs' network address (subnet) below the box: the ones that are gateways. */
 const GATEWAY_KINDS: readonly DeviceKind[] = ['router', 'firewall']
 
 function VlanChip({
@@ -170,7 +171,7 @@ function VlanChip({
 }: {
   id: number
   vlans: Map<number, Vlan>
-  /** Router / firewall kutularında VLAN'ın IP ağı da çipin içinde yazar. */
+  /** On router / firewall boxes the VLAN's IP network is also written inside the chip. */
   showSubnet?: boolean
 }) {
   const vlan = vlans.get(id)
@@ -195,9 +196,9 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
   const selectedItemId = useTopology((s) => s.selectedItemId)
   const selectPort = useTopology((s) => s.selectPort)
 
-  // Bu kutuya bağlı hatlar: yön, kendi portu, karşı cihaz ve karşı port, hattın çıktığı kenar.
-  // Alanlar tek metinde taşınır ki yüzeysel karşılaştırma başka kutulardaki değişikliklerde
-  // yeniden çizdirmesin.
+  // Links attached to this box: direction, own port, remote device and port, the edge the link leaves from.
+  // The fields are carried in a single string so that shallow comparison does not trigger
+  // a re-render on changes in other boxes.
   const linkKeys = useTopology(
     useShallow((s) => {
       const self = nodeRect(s, id)
@@ -230,29 +231,30 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
       }),
     [linkKeys],
   )
-  // Hatların çıktığı kenar, porta göre. Kutu opak ve hatların üstünde olduğu için porttan kutu
-  // kenarına kadar olan ucu kutu kendisi çizer (bkz. topology/route.ts, exitOf).
+  // The edge links leave from, per port. Since the box is opaque and sits above the links, the box
+  // itself draws the stretch from the port to the box edge (see topology/route.ts, exitOf).
   const exitSide = useMemo(() => new Map(links.map((l) => [l.portId, l.side])), [links])
   const linked = useMemo(() => new Set(links.map((l) => l.portId)), [links])
 
   const vlans = useMemo(() => new Map(vlanList.map((v) => [v.id, v])), [vlanList])
-  // Bu cihazın portlarına takılı uç cihazlar.
+  // End devices plugged into this device's ports.
   const itemByPort = useMemo(() => {
     const map = new Map<string, InventoryItem>()
     for (const item of allItems) if (item.nodeId === id && item.portId) map.set(item.portId, item)
     return map
   }, [allItems, id])
 
-  // Router ve firewall portları kırılmadan tek sırada, yan yana dizilir.
+  // Router and firewall ports are laid out side by side in a single row, without wrapping.
   const { labeled, twoRows, singleRow } = portLayout(data.kind, data.ports.length)
   const tint = deviceColor(data.color)
-  // Model satırı ve port şeridi başlık renginin çok açık tonunu alır; alttaki açıklamalar zemin renginde kalır.
+  // The model row and port strip take a very light tone of the header color; the descriptions below
+  // keep the background color.
   const lightTint = tint ? { background: `color-mix(in oklab, ${tint} 50%, var(--device-bg))` } : undefined
 
-  // Client satırları: aynı grup ve VLAN'daki cihazlar tek satır ("Kamera ×10 · VLAN 20 · port 1–10").
-  // VLAN'ı verilmemiş cihaz varsayılan VLAN 1'de sayılır.
+  // Client rows: devices in the same group and VLAN form a single row ("Camera ×10 · VLAN 20 · port 1–10").
+  // A device with no VLAN is counted in the default VLAN 1.
   const clients = new Map<string, { group: ItemGroup; vlan: number; ports: string[] }>()
-  // Cihaz kaydı ve hattı olmayan, yalnızca VLAN verilmiş access portlar.
+  // Access ports with no device record or link, only a VLAN assigned.
   const vlanOnly = new Map<number, string[]>()
   for (const port of data.ports) {
     const access = port.mode === 'access' && port.vlans.length ? port.vlans[0] : null
@@ -268,8 +270,8 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
     }
   }
 
-  // Router / firewall: VLAN'ların ağ geçidi bu cihazdır. Herhangi bir portunda (access ya da trunk)
-  // geçen her VLAN, IP ağıyla ve hangi portlardan geçtiğiyle ayrı listelenir.
+  // Router / firewall: this device is the gateway of the VLANs. Every VLAN passing on any of its ports
+  // (access or trunk) is listed separately, with its IP network and the ports it passes through.
   const gateway = GATEWAY_KINDS.includes(data.kind)
   const routed = new Map<number, string[]>()
   if (gateway) {
@@ -289,7 +291,7 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
     routed.size > 0 ||
     data.note.trim() !== ''
 
-  /** Bir hat satırı: kendi portu, ok, karşı cihaz ve port, taşınan VLAN'lar, hız. */
+  /** A link row: own port, arrow, remote device and port, carried VLANs, speed. */
   const linkRow = (link: (typeof links)[number], index: number) => {
     const port = data.ports.find((p) => p.id === link.portId)
     const carried = port && port.mode !== 'unset' ? [...port.vlans].sort((a, b) => a - b) : []
@@ -320,18 +322,19 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
   return (
     <div
       className={cn(
-        // w-max: kutu genişliği tuvalin o anki genişliğine göre değil içeriğe göre belirlenir;
-        // aksi hâlde dar ekranda portlar iki satıra kırılır ve uç çizgileri alt satırın üstünden geçer.
+        // w-max: the box width is set by its content, not by the canvas's current width; otherwise on a
+        // narrow screen the ports wrap onto two rows and the end lines pass over the lower row.
         'device-box w-max overflow-hidden rounded-lg border-2 bg-(--device-bg) text-card-foreground shadow-sm',
-        // Router kutusu diğerlerinden biraz geniş.
+        // The router box is slightly wider than the others.
         data.kind === 'router' ? 'min-w-64' : 'min-w-44',
         selected && 'ring-2 ring-ring',
       )}
-      // Renk verilmişse çerçeve başlık renginin biraz koyusu (açık pastel / beyaz da beyaz tuvalde seçilsin).
+      // When a color is set, the border is slightly darker than the header color (so light pastel / white
+      // also stands out on the white canvas).
       style={{ borderColor: tint ? `color-mix(in oklab, ${tint} 78%, black)` : HEADER[data.kind] }}
     >
       <div
-        // Pastel başlıkta beyaz yazı okunmaz; koyu yazı kullanılır.
+        // White text is unreadable on a pastel header; dark text is used.
         className={cn('relative z-10 flex items-center justify-between gap-3 px-3 py-1.5', tint ? 'text-slate-900' : 'text-white')}
         style={{ background: tint ?? HEADER[data.kind] }}
       >
@@ -378,7 +381,7 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                 (item !== undefined && item.id === selectedItemId)
               const facesUp = twoRows && index % 2 === 0
               const side = exitSide.get(port.id)
-              // Yandan çıkışta hattın yürüdüğü şerit: route.ts içindeki hesapla aynı (port sırası).
+              // The lane the link runs in when leaving from the side: same as the calculation in route.ts (port order).
               const lane = data.ports.indexOf(port)
               const gutter = facesUp ? 3 + (lane % 2) * 3 : 5 + (lane % 3) * 4
               const leadColor =
@@ -409,10 +412,11 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                   }}
                 >
                   {/*
-                    Alttan çıkan hattın kutu içindeki ucu: porttan aşağı, alt kenara kadar. Kutunun
-                    taşma kırpması boyunu belirler; alttaki bölümler opak olduğu için arkalarından
-                    geçer. Üst sıradaki port için çizgi karenin altından başlar ve alt sıradaki
-                    karenin arkasından geçer; iki sıranın uçları yatayda birbirinden kaydırılır.
+                    The end of a link leaving from the bottom, inside the box: from the port down to the
+                    bottom edge. The box's overflow clipping determines its length; it passes behind the
+                    sections below because they are opaque. For a port in the top row the line starts below
+                    the square and passes behind the square in the lower row; the ends of the two rows are
+                    offset horizontally.
                   */}
                   {side === 'bottom' && (
                     <span
@@ -426,8 +430,9 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                     />
                   )}
                   {/*
-                    Yandan çıkan hattın kutu içindeki ucu: porttan sıranın yanındaki boş şeride, oradan
-                    sola ya da sağa kutu kenarına. Uzunluğu kutunun taşma kırpması belirler.
+                    The end of a link leaving from the side, inside the box: from the port to the empty lane
+                    beside the row, then left or right to the box edge. Its length is determined by the box's
+                    overflow clipping.
                   */}
                   {(side === 'left' || side === 'right') && (
                     <>
@@ -452,7 +457,7 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
                       />
                     </>
                   )}
-                  {/* pointer-events-none: tıklama ve hat çekme tutamacın kendisine gitsin. */}
+                  {/* pointer-events-none: clicks and link dragging go to the handle itself. */}
                   <span className="pointer-events-none">
                     {labeled ? port.name : shortName(port.name)}
                     {labeled && port.speed && <span className="opacity-70"> {port.speed}</span>}
@@ -465,7 +470,7 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
       </div>
 
       {hasFooter && (
-        // w-0 + min-w-full: alt bölüm kutuyu genişletmez, portların belirlediği genişliğe sığar.
+        // w-0 + min-w-full: the lower section does not widen the box, it fits the width set by the ports.
         <div className="relative z-10 w-0 min-w-full space-y-1.5 border-t bg-(--device-bg) px-3 py-2.5 text-[11px]">
           {incoming.length > 0 && <Box title={t('node.incoming')}>{incoming.map(linkRow)}</Box>}
           {outgoing.length > 0 && <Box title={t('node.outgoing')}>{outgoing.map(linkRow)}</Box>}
@@ -489,7 +494,8 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
             </Box>
           )}
 
-          {/* Router / firewall: VLAN, IP ağı ve geçtiği portlar. Diğer kutularda yalnızca VLAN'lı boş portlar. */}
+          {/* Router / firewall: VLAN, IP network and the ports it passes through. On other boxes, only empty
+              ports with a VLAN. */}
           {gateway && routedList.length > 0 && (
             <Box title={t('node.vlanNetworks')}>
               {routedList.map(([vlanId, ports]) => {

@@ -5,8 +5,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Kullanıcı bilgileri (telefon, unvan) ve çıktılarda kullanılan firma bilgileri (ad, adres,
- * iletişim, vergi bilgisi, logo).
+ * User details (phone, title) and the company details used in printouts (name, address,
+ * contact, tax information, logo).
  */
 return new class extends Migration
 {

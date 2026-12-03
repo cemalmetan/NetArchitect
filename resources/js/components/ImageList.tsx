@@ -10,7 +10,7 @@ interface Props {
   onChange: (images: string[]) => void
 }
 
-/** Cihaz ya da lokasyon fotoğrafları: küçük resimler, ekleme ve silme. */
+/** Device or location photos: thumbnails, adding and deleting. */
 export function ImageList({ images, onChange }: Props) {
   const { t } = useTranslation()
   const input = useRef<HTMLInputElement>(null)
@@ -33,7 +33,7 @@ export function ImageList({ images, onChange }: Props) {
       const tooLarge = axios.isAxiosError(err) && err.response?.status === 413
       setError(t(tooLarge ? 'images.tooLarge' : 'images.failed'))
     } finally {
-      // Yarıda kesilse bile yüklenebilenler kaydedilir.
+      // Even if interrupted midway, the ones that could be uploaded are saved.
       if (added.length) onChange([...images, ...added])
       setBusy(false)
       if (input.current) input.current.value = ''
@@ -42,7 +42,7 @@ export function ImageList({ images, onChange }: Props) {
 
   function remove(url: string) {
     onChange(images.filter((i) => i !== url))
-    // Sunucudaki dosyayı silmek en iyi çaba: başarısız olsa da kayıt listeden çıkar.
+    // Deleting the file on the server is best effort: even if it fails, the entry is removed from the list.
     void api.delete(`/uploads/${url.split('/').pop()}`).catch(() => undefined)
   }
 

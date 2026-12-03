@@ -7,8 +7,8 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
-    // Laravel eklentisi: derleme çıktısını public/build altına yazar ve Blade'deki
-    // @vite yönergesinin doğru dosyaları bulmasını sağlar.
+    // Laravel plugin: writes the build output under public/build and lets the @vite
+    // directive in Blade find the right files.
     laravel({
       input: ['resources/js/main.tsx'],
       refresh: true,

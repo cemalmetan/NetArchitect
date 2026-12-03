@@ -45,7 +45,7 @@ import { useUi } from '@/stores/ui'
 import { LINK_STYLES, LINK_TYPES } from '@/topology/types'
 import type { CanvasNode, DeviceModel, DeviceNode, LinkEdge, LocationNode } from '@/topology/types'
 
-// Bileşen dışında tanımlı: her çizimde yeni nesne React Flow'u yeniden kurdurur.
+// Defined outside the component: a new object on every render makes React Flow rebuild itself.
 const nodeTypes = { device: DeviceNodeView, location: LocationNodeView }
 const edgeTypes = { link: LinkEdgeView }
 
@@ -58,7 +58,7 @@ function sizeOf(location: LocationNode) {
   }
 }
 
-/** Verilen tuval noktasını içeren lokasyon çerçevesi. */
+/** The location frame that contains the given canvas point. */
 function locationAt(locations: LocationNode[], point: XYPosition): LocationNode | undefined {
   return locations.find((l) => {
     const { width, height } = sizeOf(l)
@@ -129,7 +129,7 @@ function Legend() {
   )
 }
 
-/** Açık olan pencere (VLAN listesi, iş akışı ya da cihaz ayrıntıları). */
+/** The open window (VLAN list, workflow or device details). */
 function Dialogs({ onLogout }: { onLogout: () => void }) {
   const { t } = useTranslation()
   const dialog = useUi((s) => s.dialog)
@@ -164,7 +164,7 @@ function Dialogs({ onLogout }: { onLogout: () => void }) {
   return null
 }
 
-/** Örnek şemadaki "Uyulması gereken kurallar" kutusu; kural yoksa çizilmez. */
+/** The "Rules to follow" box in the sample diagram; not drawn when there are no rules. */
 function RulesBox() {
   const { t } = useTranslation()
   const rules = useTopology((s) => s.rules)
@@ -192,15 +192,15 @@ export function EditorPage() {
 
   const status = useTopology((s) => s.status)
   const saveState = useTopology((s) => s.saveState)
-  // Proje değişince tuval sıfırdan kurulur; görünüm yeni projeye sığdırılır.
+  // When the project changes, the canvas is rebuilt from scratch; the view is fitted to the new project.
   const projectId = useTopology((s) => s.projectId)
   const locations = useTopology((s) => s.locations)
   const nodes = useTopology((s) => s.nodes)
   const edges = useTopology((s) => s.edges)
   const store = useTopology.getState()
 
-  // React Flow ebeveyn düğümlerin çocuklardan önce gelmesini ister: önce çerçeveler.
-  // Katman: çerçeveler en altta (0), hatlar 1, kutular 10 (bkz. stores/topology.ts).
+  // React Flow wants parent nodes before their children: frames first.
+  // Layers: frames at the bottom (0), links 1, boxes 10 (see stores/topology.ts).
   const lockedIds = useMemo(
     () => new Set(locations.filter((l) => l.data.locked).map((l) => l.id)),
     [locations],
@@ -209,7 +209,7 @@ export function EditorPage() {
     () => [
       ...locations.map((l) => ({ ...l, zIndex: 0, draggable: !l.data.locked })),
       ...nodes.map((n) => {
-        // Kilitli lokasyondaki kutu çerçevenin içinde kalır ve çerçeveyi büyütemez.
+        // A box in a locked location stays inside the frame and cannot enlarge it.
         const locked = n.parentId && lockedIds.has(n.parentId)
         return locked
           ? { ...n, zIndex: DEVICE_Z, extent: 'parent' as const, expandParent: false }
@@ -224,7 +224,7 @@ export function EditorPage() {
   const [leftOpen, setLeftOpen] = useState(false)
   const [rightOpen, setRightOpen] = useState(false)
   const [leftTab, setLeftTab] = useState<'locations' | 'catalog'>('locations')
-  // Kurulamayan bağlantının nedeni; birkaç saniye sonra kendiliğinden kaybolur.
+  // The reason a connection could not be made; disappears by itself after a few seconds.
   const notice = useUi((s) => s.notice)
   const flowOn = useUi((s) => s.flow)
   const toggleFlow = useUi((s) => s.toggleFlow)
@@ -234,7 +234,7 @@ export function EditorPage() {
     return () => clearTimeout(timer)
   }, [notice])
 
-  // Bir porta bırakılan ama kurulamayan bağlantı: sessizce yok saymak yerine nedenini söyle.
+  // A connection dropped on a port but not made: state the reason instead of silently ignoring it.
   function onConnectEnd(_event: unknown, connection: FinalConnectionState) {
     const from = connection.fromHandle
     const to = connection.toHandle
@@ -280,12 +280,12 @@ export function EditorPage() {
     if (!model || !flow.current) return
     event.preventDefault()
     const point = flow.current.screenToFlowPosition({ x: event.clientX, y: event.clientY })
-    // Bir lokasyon çerçevesinin üstüne bırakılan cihaz o lokasyona ait olur.
+    // A device dropped onto a location frame belongs to that location.
     store.addDevice(model, point, locationAt(locations, point)?.id ?? null)
   }
 
-  // Tıklayarak ekleme (dokunmatik ekranlar için): ilk cihaz tuvalin ortasına, sonrakiler
-  // üst üste binmesin diye en alttaki serbest cihazın altına.
+  // Adding by click (for touch screens): the first device goes to the canvas centre, the following ones
+  // below the lowest free device so they do not overlap.
   function addAtCenter(model: DeviceModel) {
     const center = canvasCenter()
     if (!center) return
@@ -301,11 +301,11 @@ export function EditorPage() {
     setLeftOpen(false)
   }
 
-  // Yeni lokasyon: tuval boşsa ortaya, değilse en sağdaki çerçevenin ya da kutunun yanına.
+  // New location: in the centre if the canvas is empty, otherwise next to the rightmost frame or box.
   function addLocation(name: string) {
     const center = canvasCenter()
     if (!center) return
-    // Tuvalde zaten duran her şey: çerçeveler ve lokasyonsuz kutular.
+    // Everything already on the canvas: frames and boxes without a location.
     const occupied = [
       ...locations.map((l) => ({ ...l.position, width: sizeOf(l).width })),
       ...nodes
@@ -321,8 +321,8 @@ export function EditorPage() {
     store.addLocation(name, position)
   }
 
-  // Serbest bir cihaz bir çerçevenin üstüne sürüklenip bırakılırsa o lokasyona girer.
-  // (Lokasyondan çıkarmak için sağ paneldeki "Lokasyon" seçimi kullanılır.)
+  // A free device dragged and dropped onto a frame joins that location.
+  // (To remove it from a location, use the "Location" selection in the right panel.)
   function onNodeDragStop(_event: unknown, node: CanvasNode) {
     if (node.type !== 'device' || node.parentId) return
     const center = {
@@ -333,7 +333,7 @@ export function EditorPage() {
     if (target) store.reparent(node.id, target.id, true)
   }
 
-  // Masaüstünde paneller sabit; mobilde düğmeyle açılan çekmece.
+  // On desktop the panels are fixed; on mobile they are a drawer opened with a button.
   const drawer =
     'absolute inset-y-0 z-20 w-72 max-w-[85vw] bg-sidebar p-3 text-sidebar-foreground shadow-lg md:static md:shadow-none'
 
@@ -416,7 +416,7 @@ export function EditorPage() {
           <Printer />
           <span className="hidden xl:inline">{t('export.short')}</span>
         </Button>
-        {/* Sağdan sola: çıkış, kullanıcı (profil ve firma), dil, tema. */}
+        {/* Right to left: sign out, user (profile and company), language, theme. */}
         <TopBarActions />
         <Button
           variant="ghost"
@@ -512,8 +512,8 @@ export function EditorPage() {
                 onConnectEnd={onConnectEnd}
                 onNodeDragStop={onNodeDragStop}
                 connectionMode={ConnectionMode.Loose}
-                // Katman sırası yalnızca zIndex değerlerinden gelsin; seçilen kutu ya da çerçeve
-                // içindeki kutu hatları kendiliğinden yükseltmesin.
+                // Let the layer order come only from zIndex values; a selected box or a box inside
+                // a frame must not raise links by itself.
                 zIndexMode="manual"
                 connectOnClick={false}
                 onInit={(instance) => {
@@ -525,7 +525,7 @@ export function EditorPage() {
               >
                 <Background />
                 <Controls>
-                  {/* Hatlarda veri akışı animasyonunu açar / kapatır. */}
+                  {/* Turns the data-flow animation on links on / off. */}
                   <ControlButton
                     onClick={toggleFlow}
                     title={t(flowOn ? 'link.flowOff' : 'link.flowOn')}

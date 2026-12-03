@@ -43,10 +43,10 @@ interface ProjectResponse {
   data: ProjectDoc
 }
 
-/** Bir bağlantının neden kurulamadığı. */
+/** Why a connection cannot be made. */
 export type ConnectBlock =
   | { reason: 'same' }
-  /** Portta bir client cihazı kayıtlı (item) ya da başka bir hat takılı (link). */
+  /** A client device is registered on the port (item) or another link is attached (link). */
   | { reason: 'item' | 'link'; device: string; port: string; by: string }
 
 interface PortSelection {
@@ -60,20 +60,20 @@ export interface TopologyState {
   projectId: number | null
   projectName: string
   vlans: Vlan[]
-  /** Lokasyon çerçeveleri. React Flow'a cihazlardan önce verilir (ebeveyn önce gelmeli). */
+  /** Location frames. Passed to React Flow before devices (parents must come first). */
   locations: LocationNode[]
   nodes: DeviceNode[]
   edges: LinkEdge[]
-  /** Lokasyonlardaki uç cihazlar; tuvalde kutu değil, switch portuna atanmış kayıtlardır. */
+  /** End devices in locations; not boxes on the canvas but records assigned to a switch port. */
   items: InventoryItem[]
   rules: Rule[]
   tasks: Task[]
   catalog: DeviceModel[]
-  /** Markalar (logo ve web adresi); ürünlere adıyla bağlanır. */
+  /** Brands (logo and web address); linked to products by name. */
   brands: Brand[]
   selectedPorts: PortSelection | null
   selectedItemId: string | null
-  /** Sol panelde açık olan lokasyon. */
+  /** The location open in the left panel. */
   activeLocationId: string | null
 
   /** Undo / redo of document changes (see the history section at the end of this file). */
@@ -91,20 +91,20 @@ export interface TopologyState {
   onNodesChange: OnNodesChange<CanvasNode>
   onEdgesChange: OnEdgesChange<LinkEdge>
   canConnect: (connection: Connection | LinkEdge) => boolean
-  /** Bağlantı kurulamıyorsa nedenini döndürür (kullanıcıya göstermek için); kurulabiliyorsa null. */
+  /** Returns why a connection cannot be made (to show the user); null if it can. */
   whyNot: (nodeA: string, portA: string, nodeB: string, portB: string) => ConnectBlock | null
   connect: (connection: Connection) => void
   addDevice: (model: DeviceModel, position: XYPosition, locationId?: string | null) => void
   updateDevice: (nodeId: string, patch: Partial<DeviceData>) => void
   /**
-   * Cihazı katalogdaki başka bir modele geçirir: marka, model, tür ve (`ports` doğruysa) portlar.
-   * Eşleşen portlar ayarlarını, hatlarını ve uç cihazlarını korur; karşılığı olmayan portlardaki
-   * hatlar kaldırılır, uç cihazlar porttan çıkarılır (bkz. topology/modelChange.ts).
+   * Moves the device to another catalog model: brand, model, type and (if `ports` is true) ports.
+   * Matching ports keep their settings, links and end devices; links on ports with no
+   * counterpart are removed and their end devices are taken off the port (see topology/modelChange.ts).
    */
   changeModel: (nodeId: string, product: DeviceModel, ports: boolean) => void
   /**
-   * Cihazı bir lokasyona taşır ya da (null) lokasyondan çıkarır. `keepPosition` doğruysa
-   * ekrandaki yeri korunur (sürükleyip bırakma); değilse hedef çerçevenin içine yerleştirilir.
+   * Moves the device into a location or (null) out of it. If `keepPosition` is true its
+   * on-screen position is kept (drag and drop); otherwise it is placed inside the target frame.
    */
   reparent: (nodeId: string, locationId: string | null, keepPosition?: boolean) => void
   updatePorts: (nodeId: string, portIds: string[], patch: Partial<Port>) => void
@@ -119,8 +119,8 @@ export interface TopologyState {
   removeLocation: (id: string) => void
   setActiveLocation: (id: string | null) => void
   /**
-   * Lokasyona cihaz ekler. `ports` verilirse tuvalde o kadar LAN/WAN portlu kutu olur;
-   * verilmezse (ve grup her zaman kutu değilse) switch portuna atanacak liste kaydı olur.
+   * Adds devices to a location. With `ports`, each becomes a canvas box with that many LAN/WAN ports;
+   * without it (and unless the group is always a box) it becomes a list record to assign to a switch port.
    */
   addInventory: (
     locationId: string,
@@ -128,50 +128,50 @@ export interface TopologyState {
     name: string,
     count: number,
     ports?: (PortCounts & { model?: string }) | null,
-    /** Eklenen cihazların VLAN'ı; atandıkları port bu VLAN'da access olur. */
+    /** VLAN of the added devices; the port they are assigned to becomes access in this VLAN. */
     vlan?: number | null,
-    /** Katalogdan seçilen ürün: marka / model ondan gelir; kutuysa portları ürünün port dizilimidir. */
+    /** Catalog product picked: brand / model come from it; a box gets the product's port layout. */
     product?: DeviceModel | null,
   ) => void
-  /** Katalog ürününü kaydeder (id varsa günceller). `shared`: yeni ürünü ana listeye ekle (yönetici). */
+  /** Saves a catalog product (updates if id is set). `shared`: add the new product to the main list (admin). */
   saveProduct: (product: Omit<DeviceModel, 'id' | 'user_id'> & { id?: number }, shared: boolean) => Promise<DeviceModel>
   removeProduct: (id: number) => Promise<void>
-  /** Markayı kaydeder (id varsa günceller); yalnızca yönetici. */
+  /** Saves a brand (updates if id is set); admin only. */
   saveBrand: (brand: Omit<Brand, 'id'> & { id?: number }) => Promise<Brand>
   removeBrand: (id: number) => Promise<void>
-  /** Cihaza sonradan LAN, WAN ya da (hızıyla birlikte) SFP portu ekler. */
+  /** Adds a LAN, WAN or SFP port (with its speed) to a device after the fact. */
   addPort: (nodeId: string, kind: 'rj45' | 'wan' | 'sfp', speed?: PortSpeed) => void
   /**
-   * Portun karşı ucunu seçer (sürükleyerek hat çekmenin liste karşılığı). Porttaki mevcut hat
-   * kaldırılır; `target` null ise yalnızca kaldırılır.
+   * Picks the other end of a port (the list equivalent of dragging a link). The existing link on the port
+   * is removed; if `target` is null it is only removed.
    */
   connectPorts: (
     nodeId: string,
     portId: string,
     target: { nodeId: string; portId: string } | null,
   ) => void
-  /** Kablo ya da cihaz takılı olmayan portları siler; takılı olanlar yerinde kalır. */
+  /** Deletes ports with no cable or device attached; attached ones stay in place. */
   removePorts: (nodeId: string, portIds: string[]) => void
 
-  /** Kullanıcının projeleri (üst çubuktaki seçici). */
+  /** The user's projects (the picker in the top bar). */
   projects: { id: number; name: string }[]
   openProject: (id: number) => Promise<void>
-  /** Yeni proje oluşturup açar; `vlans` projeye baştan eklenecek VLAN listesidir. */
+  /** Creates and opens a new project; `vlans` is the list of VLANs to add to the project from the start. */
   createProject: (name: string, vlans?: Vlan[]) => Promise<void>
-  /** Yedek dosyasındaki proje belgesinden yeni proje oluşturup açar; açık proje değişmez. */
+  /** Creates and opens a new project from a project document in a backup file; the open project is unchanged. */
   importProject: (name: string, data: ProjectDoc) => Promise<void>
-  /** Açık projeyi siler; başka proje varsa onu açar, yoksa boş bir tane oluşturur. */
+  /** Deletes the open project; opens another one if there is any, otherwise creates an empty one. */
   deleteProject: (fallbackName: string) => Promise<void>
   updateItem: (id: string, patch: Partial<Omit<InventoryItem, 'id'>>) => void
-  /** Hazır kayıtları ekler (içe aktarma). Porta bağlı gelenler, port boşsa bağlanır. */
+  /** Adds ready-made records (import). Those that come attached to a port are connected if the port is free. */
   addItems: (items: InventoryItem[]) => void
-  /** Birden çok kaydı tek adımda günceller (tablodaki toplu doldurma). */
+  /** Updates several records in one step (bulk fill in the table). */
   updateItems: (changes: { id: string; patch: Partial<Omit<InventoryItem, 'id'>> }[]) => void
   removeItem: (id: string) => void
   selectItem: (id: string | null) => void
-  /** Cihazı bir switch portuna bağlar; `nodeId` null ise bağlantıyı kaldırır. */
+  /** Connects the device to a switch port; if `nodeId` is null the connection is removed. */
   assignItem: (itemId: string, nodeId: string | null, portId: string | null) => void
-  /** Lokasyondaki atanmamış cihazları boş portlara dağıtır, yetmezse yeni switch ekler. */
+  /** Distributes unassigned devices in the location to free ports, adding new switches if needed. */
   autoAssign: (locationId: string) => void
 
   addRule: (text: string) => void
@@ -180,7 +180,7 @@ export interface TopologyState {
   addTask: (text: string) => void
   updateTask: (id: string, patch: Partial<Omit<Task, 'id'>>) => void
   removeTask: (id: string) => void
-  /** Adımı bir sıra yukarı (-1) ya da aşağı (+1) taşır. */
+  /** Moves the step one place up (-1) or down (+1). */
   moveTask: (id: string, direction: -1 | 1) => void
 }
 
@@ -226,10 +226,10 @@ const NAME_PREFIX: Record<DeviceData['kind'], string> = {
 const PROJECT_KEY = 'na.project'
 
 /**
- * Katman sırası (tuval "manual" z modunda): lokasyon çerçeveleri 0, hatlar 1, kutular 10.
- * Kutular opaktır; bir kutunun üstünden geçen başka bir hat kutunun arkasında kalır. Bir portun
- * kutu içindeki ucunu (porttan kenara kadar) kutunun kendisi çizer. Hat etiketleri ve yol
- * tutamaçları CSS ile hepsinin üstündedir (index.css).
+ * Layer order (canvas "manual" z mode): location frames 0, links 1, boxes 10.
+ * Boxes are opaque; a link passing over a box stays behind it. The box itself draws the end of a port
+ * inside the box (from the port to the edge). Link labels and path handles are above everything
+ * else via CSS (index.css).
  */
 const EDGE_Z = 1
 export const DEVICE_Z = 10
@@ -241,7 +241,7 @@ function portKey(nodeId: string, portId: string | null | undefined) {
   return `${nodeId}/${portId ?? ''}`
 }
 
-/** Kablo ya da uç cihaz takılı portlar. */
+/** Ports with a cable or end device attached. */
 export function usedPorts(state: Pick<TopologyState, 'edges' | 'items'>): Set<string> {
   const used = new Set<string>()
   for (const edge of state.edges) {
@@ -254,7 +254,7 @@ export function usedPorts(state: Pick<TopologyState, 'edges' | 'items'>): Set<st
   return used
 }
 
-/** Aynı önekle verilmiş en büyük sıra numarasını bulur: KAM-07 varsa 7. */
+/** Finds the largest sequence number given with the same prefix: 7 if KAM-07 exists. */
 function lastNumber(names: Iterable<string>, prefix: string): number {
   let max = 0
   for (const name of names) {
@@ -273,7 +273,7 @@ function allNames(state: Pick<TopologyState, 'nodes' | 'items'>): string[] {
   return [...state.nodes.map((n) => n.data.name), ...state.items.map((i) => i.name)]
 }
 
-/** Lokasyon çerçevesi içinde alt alta dizilen cihazlar için sıradaki boş yer. */
+/** Next free spot for devices stacked vertically inside a location frame. */
 function nextSlot(nodes: DeviceNode[], locationId: string, extra = 0): XYPosition {
   const children = nodes.filter((n) => n.parentId === locationId)
   const bottom = children.reduce(
@@ -306,15 +306,15 @@ function makeDevice(
   }
 }
 
-/** Metin bekleyen alan: sunucudan null ya da başka türde gelirse boş metne çevirir. */
+/** A field expecting text: converts to an empty string if the server sends null or another type. */
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
 
 /**
- * Sunucudan gelen belgeyi kullanılabilir hâle getirir:
- * - Eski kayıtlarda bulunmayan alanları tamamlar.
- * - null gelen metin alanlarını boş metne çevirir. (Eski sürüm boş metinleri sunucuda null olarak
- *   saklıyordu; o kayıtlar hâlâ böyle gelir.)
- * - Var olmayan lokasyona bağlı cihazları serbest bırakır.
+ * Makes a document from the server usable:
+ * - Fills in fields missing from old records.
+ * - Turns null text fields into empty strings. (The old version stored empty strings as null on the
+ *   server; such records still arrive that way.)
+ * - Frees devices attached to a location that does not exist.
  */
 function normalize(doc: ProjectDoc) {
   const locations = (doc.locations ?? []).map((l) => ({
@@ -419,7 +419,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
         api.get<DeviceModel[]>('/device-models'),
         api.get<Brand[]>('/brands'),
       ])
-      // Son açılan proje hatırlanır; yoksa ilki, hiç proje yoksa yeni bir tane.
+      // The last opened project is remembered; otherwise the first one, or a new one if there are none.
       const remembered = Number(localStorage.getItem(PROJECT_KEY))
       const target = projects.data.find((p) => p.id === remembered) ?? projects.data[0]
       const { data: project } = target
@@ -478,7 +478,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
 
   openProject: async (id) => {
     if (id === get().projectId) return
-    // Açık projedeki bekleyen değişiklikler kaybolmasın.
+    // Pending changes in the open project must not be lost.
     clearTimeout(timer)
     await flush()
     set({ status: 'loading' })
@@ -568,7 +568,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
     const id = get().projectId
     if (id === null) return
     clearTimeout(timer)
-    // Silinecek projeyi kaydetmeye gerek yok; kayıt döngüsünü durdur.
+    // No need to save the project being deleted; stop the save loop.
     set({ status: 'loading' })
     try {
       await api.delete(`/projects/${id}`)
@@ -598,11 +598,11 @@ export const useTopology = create<TopologyState>((set, get) => ({
       const previouslyPicked =
         state.locations.find((n) => n.selected)?.id ?? state.nodes.find((n) => n.selected)?.parentId
 
-      // Port seçimi yalnızca sahibi olan düğüm seçiliyken geçerlidir.
+      // A port selection is valid only while the node that owns it is selected.
       const ports = state.selectedPorts
       const keepPorts = ports && nodes.some((n) => n.id === ports.nodeId && n.selected)
 
-      // Silinen switch'e bağlı uç cihazlar "atanmamış" durumuna döner.
+      // End devices attached to the deleted switch become "unassigned".
       const nodeIds = new Set(nodes.map((n) => n.id))
       const orphaned = state.items.some((i) => i.nodeId && !nodeIds.has(i.nodeId))
 
@@ -617,8 +617,8 @@ export const useTopology = create<TopologyState>((set, get) => ({
           : state.items,
         selectedPorts: keepPorts ? ports : null,
         selectedItemId: selectedNode || selectedLocation ? null : state.selectedItemId,
-        // Sol paneldeki açık lokasyon yalnızca tuvaldeki seçim değiştiğinde onu izler; aksi hâlde
-        // ölçüm gibi her değişiklik, kullanıcının listeden açtığı lokasyonu geri çevirirdi.
+        // The open location in the left panel follows the canvas selection only when it changes; otherwise
+        // every change such as a measurement would revert the location the user opened from the list.
         activeLocationId:
           picked !== previouslyPicked && picked !== undefined ? picked : state.activeLocationId,
       }
@@ -626,7 +626,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
 
   onEdgesChange: (changes) => set((state) => ({ edges: changes.applyTo(state.edges) })),
 
-  // Fiziksel kural: bir porta tek kablo ya da tek cihaz takılır ve cihaz kendine bağlanmaz.
+  // Physical rule: one cable or one device per port, and a device is not connected to itself.
   canConnect: ({ source, target, sourceHandle, targetHandle }) => {
     if (!sourceHandle || !targetHandle) return false
     return get().whyNot(source, sourceHandle, target, targetHandle) === null
@@ -719,14 +719,14 @@ export const useTopology = create<TopologyState>((set, get) => ({
           ...rest,
           parentId: to.id,
           expandParent: true,
-          // Sürükleyerek bırakıldıysa bırakıldığı yerde kalır; listeden seçildiyse çerçevenin
-          // içindeki sıradaki boş yere taşınır.
+          // If dropped by dragging it stays where it was dropped; if chosen from the list it moves to
+          // the next free spot inside the frame.
           position: keepPosition
             ? { x: absolute.x - to.position.x, y: absolute.y - to.position.y }
             : nextSlot(state.nodes, to.id),
         }
       } else {
-        // Lokasyondan çıkarılan cihaz eski çerçevenin sağına konur; içinde kalmış gibi görünmesin.
+        // A device removed from a location goes to the right of the old frame, so it does not look like it stayed inside.
         const width = from ? (from.width ?? from.measured?.width ?? LOCATION_SIZE.width) : 0
         moved = {
           ...rest,
@@ -760,7 +760,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
         const isSfp = (p: Port) => p.kind === 'sfp' || p.kind === 'sfp+'
         const sameKind = (p: Port) => (kind === 'sfp' ? isSfp(p) : p.kind === kind)
         const taken = new Set(n.data.ports.map((p) => p.name))
-        // Switch'te SFP numarası bakır portların devamıdır: 24 LAN + 2 SFP varken yeni SFP → SFP27.
+        // On a switch the SFP number continues after the copper ports: with 24 LAN + 2 SFP a new SFP → SFP27.
         const copper = n.data.ports.filter((p) => p.kind === 'rj45').length
         let number =
           n.data.ports.filter(sameKind).length +
@@ -776,7 +776,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
           vlans: [],
           note: '',
         }
-        // Sıra: WAN'lar başta, LAN'lar ortada, SFP'ler sonda.
+        // Order: WANs first, LANs in the middle, SFPs last.
         const wans = n.data.ports.filter((p) => p.kind === 'wan')
         const sfps = n.data.ports.filter(isSfp)
         const lans = n.data.ports.filter((p) => p.kind !== 'wan' && !isSfp(p))
@@ -797,7 +797,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
         (e.target === nodeId && e.targetHandle === portId)
       const edges = state.edges.filter((e) => !touches(e))
       if (!target) return { edges }
-      // Hedef port başka bir kabloyla doluysa ya da değiştirilemeyen bir kayıt taşıyorsa bağlanmaz.
+      // No connection if the target port is taken by another cable or holds a record that cannot be replaced.
       const probe = { ...state, edges }
       if (blockOf(probe, nodeId, portId, target.nodeId, target.portId)) return state
       const previous = state.edges.find(touches)
@@ -809,7 +809,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
         sourceHandle: portId,
         targetHandle: target.portId,
         zIndex: EDGE_Z,
-        // Hedef değiştirilirken hat tipi ve etiketi korunur; kırılma noktaları eski yola aitti.
+        // When the target is changed, the link type and label are kept; the breakpoints belonged to the old path.
         data: previous?.data
           ? { ...previous.data, points: [] }
           : { linkType: 'primary', label: '' },
@@ -892,7 +892,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
       })),
     })),
 
-  // ---- Lokasyonlar ---------------------------------------------------------
+  // ---- Locations -----------------------------------------------------------
 
   addLocation: (name, position) =>
     set((state) => {
@@ -920,7 +920,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
       locations: state.locations.map((l) => (l.id === id ? { ...l, data: { ...l.data, ...patch } } : l)),
     })),
 
-  // Lokasyon silinince içindeki kutular tuvalde kalır (yerleri değişmeden), uç cihaz kayıtları silinir.
+  // When a location is deleted its boxes stay on the canvas (positions unchanged); end device records are deleted.
   removeLocation: (id) =>
     set((state) => {
       const location = state.locations.find((l) => l.id === id)
@@ -946,7 +946,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
       }
     }),
 
-  // Listeden açılan lokasyon tuvalde de seçilir; böylece sağ panel aynı lokasyonu gösterir.
+  // A location opened from the list is also selected on the canvas, so the right panel shows the same location.
   setActiveLocation: (activeLocationId) =>
     set((state) =>
       activeLocationId === null
@@ -967,17 +967,17 @@ export const useTopology = create<TopologyState>((set, get) => ({
       const quantity = Math.max(1, Math.min(200, Math.floor(count) || 1))
       const typed = name.trim()
       const prefix = typed || GROUP_PREFIX[group]
-      // Tek cihaz ve ad verilmişse aynen kullanılır; aksi hâlde KAM-01, KAM-02… diye numaralanır.
+      // A single device with a name is used as is; otherwise numbered KAM-01, KAM-02…
       const first = lastNumber(allNames(state), prefix) + 1
       const names =
         quantity === 1 && typed
           ? [typed]
           : Array.from({ length: quantity }, (_, i) => numbered(prefix, first + i))
 
-      // Port sayısı verildiyse (ya da grup her zaman kutuysa) tuvalde portlu kutu olur.
+      // If a port count is given (or the group is always a box), it becomes a box with ports on the canvas.
       const boxPorts = ports ?? (isNodeGroup(group) ? DEFAULT_PORTS[group] : null)
       if (boxPorts && product) {
-        // Katalog ürünü: portlar ürünün kendi dizilimiyle (adlar, hızlar, PoE) oluşturulur.
+        // Catalog product: ports are created with the product's own layout (names, speeds, PoE).
         const kind = groupKind(group)
         const created = names.map((deviceName, i) =>
           makeDevice(
@@ -1012,7 +1012,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
               vendor: '',
               model: ports?.model?.trim() ?? '',
               ports: buildPorts(kind, {
-                // Portsuz kutuya hat çekilemez; en az bir LAN portu olsun.
+                // A box with no ports cannot take a link; make sure it has at least one LAN port.
                 lan: lan + wan + sfp === 0 ? 1 : lan,
                 wan,
                 sfp,
@@ -1055,8 +1055,8 @@ export const useTopology = create<TopologyState>((set, get) => ({
 
   addItems: (created) =>
     set((state) => {
-      // Porta bağlı gelen kayıtlar: port boşsa bağlanır (VLAN'ı varsa port o VLAN'da access olur),
-      // doluysa kayıt atanmamış olarak eklenir.
+      // Records that come attached to a port: connected if the port is free (and the port becomes access in the
+      // record's VLAN, if it has one); if taken, the record is added as unassigned.
       const used = usedPorts(state)
       const items = created.map((item) => {
         if (!item.nodeId || !item.portId) return { ...item, nodeId: null, portId: null }
@@ -1078,7 +1078,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
         const patch = byId.get(i.id)
         return patch ? { ...i, ...patch } : i
       })
-      // VLAN'ı değişen ve bir porta bağlı cihazların portu o VLAN'da access olur.
+      // Ports of devices attached to a port whose VLAN changed become access in that VLAN.
       const retagged = items
         .filter((i) => byId.get(i.id)?.vlan !== undefined && i.nodeId && i.portId)
         .map((i) => ({ nodeId: i.nodeId as string, portId: i.portId as string, vlan: i.vlan }))
@@ -1113,7 +1113,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
           items: state.items.map((i) => (i.id === itemId ? { ...i, nodeId: null, portId: null } : i)),
         }
       }
-      // Hedef port başka bir kablo ya da cihaz tarafından kullanılıyorsa atama yapılmaz.
+      // No assignment if the target port is used by another cable or device.
       const others = { edges: state.edges, items: state.items.filter((i) => i.id !== itemId) }
       if (usedPorts(others).has(portKey(nodeId, portId))) return state
       return {
@@ -1134,7 +1134,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
         if (item) placed.push({ itemId: item.id, nodeId, portId, vlan: item.vlan })
       }
 
-      // 1) Lokasyondaki mevcut switch'lerin boş bakır portları. Trunk portlar uplink sayılır.
+      // 1) Free copper ports of existing switches in the location. Trunk ports count as uplinks.
       for (const sw of state.nodes) {
         if (sw.parentId !== locationId || sw.data.kind !== 'switch') continue
         for (const port of sw.data.ports) {
@@ -1145,7 +1145,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
         }
       }
 
-      // 2) Yetmediyse yeni switch'ler: 8/16/24/48 port, son port uplink için ayrılır.
+      // 2) If that is not enough, new switches: 8/16/24/48 ports, the last port is reserved for the uplink.
       const created: DeviceNode[] = []
       let number = lastNumber(allNames(state), 'SW')
       for (const size of planSwitches(queue.length)) {
@@ -1181,7 +1181,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
       }
     }),
 
-  // ---- İş akışı ------------------------------------------------------------
+  // ---- Workflow ------------------------------------------------------------
 
   addRule: (text) => set((state) => ({ rules: [...state.rules, { id: `r${newId()}`, text }] })),
 
@@ -1209,13 +1209,13 @@ export const useTopology = create<TopologyState>((set, get) => ({
     }),
 }))
 
-/** Ağ cihazı olmayan, yani bir switch portuna takılan uç cihaz türleri. */
+/** Client device types that are not network devices, i.e. plugged into a switch port. */
 const NETWORK_KINDS: readonly DeviceData['kind'][] = ['switch', 'router', 'firewall', 'modem', 'wan']
 const isClientKind = (kind: DeviceData['kind']) => !NETWORK_KINDS.includes(kind)
 
 type LinkState = Pick<TopologyState, 'nodes' | 'edges' | 'items'>
 
-/** İki port arasında hat kurulamıyorsa nedeni; kurulabiliyorsa null. */
+/** Why a link cannot be made between two ports; null if it can. */
 function blockOf(
   state: LinkState,
   nodeA: string,
@@ -1234,8 +1234,8 @@ function blockOf(
         port: node?.data.ports.find((p) => p.id === portId)?.name ?? '?',
       }
       const item = state.items.find((i) => i.nodeId === nodeId && i.portId === portId)
-      // Porttaki client kaydı, karşı uçtaki gerçek client kutusuyla (AP, kamera…) değiştirilebilir;
-      // bu durumda engel sayılmaz. Karşı uç switch gibi bir ağ cihazıysa kayıt korunur.
+      // A client record on the port can be replaced by the real client box at the other end (AP, camera…);
+      // in that case it is not a blocker. If the other end is a network device such as a switch, the record stays.
       const otherId = nodeId === nodeA ? nodeB : nodeA
       const other = state.nodes.find((n) => n.id === otherId)
       if (item && !(other && isClientKind(other.data.kind))) {
@@ -1259,10 +1259,10 @@ function blockOf(
 }
 
 /**
- * Hat kurulurken, portta kayıtlı client cihazını karşı uçtaki gerçek kutuyla değiştirir:
- * kayıt silinir, kutunun boş alanları (IP, VLAN, seri no, not, resimler) kayıttan doldurulur ve
- * portun VLAN ayarı olduğu gibi kalır. Örnek: 23. porta "Wifi-03" diye yer ayrılmıştı; gerçek AP
- * kutusu o porta bağlanınca kayıt AP'ye dönüşür.
+ * When a link is made, replaces the client device recorded on the port with the real box at the other end:
+ * the record is deleted, the box's empty fields (IP, VLAN, serial no, note, images) are filled from it and
+ * the port's VLAN setting stays as is. Example: port 23 was reserved as "Wifi-03"; once the real AP box
+ * is connected to that port, the record turns into the AP.
  */
 function takeOver(
   state: LinkState,
@@ -1317,8 +1317,8 @@ function takeOver(
 }
 
 /**
- * Kutunun tuvaldeki dikdörtgeni; ölçüsü henüz alınmadıysa null. Hattın hangi kenardan çıkacağına
- * hem hat hem kutu görünümü bununla karar verir.
+ * The box's rectangle on the canvas; null if its size has not been measured yet. Both the link and box views
+ * use it to decide which edge a link leaves from.
  */
 export function nodeRect(
   state: Pick<TopologyState, 'locations' | 'nodes'>,
@@ -1337,16 +1337,16 @@ export function nodeRect(
   }
 }
 
-/** Ölçüsü henüz bilinmeyen kutu için tahmini boyut. */
+/** Estimated size for a box whose size is not known yet. */
 const BOX_ESTIMATE = { width: 220, height: 130 }
-/** Çerçevenin içindeki kutularla kenar arasında bırakılan boşluk. */
+/** Gap left between the boxes inside a frame and its edge. */
 const FRAME_PAD = 24
 
 /**
- * Lokasyon çerçevelerini, içindeki kutuları kapsayacak kadar büyütür (yalnızca büyütür; çerçevenin
- * konumu ve kullanıcının verdiği daha büyük boyut korunur). Kilitli çerçevede kutular dışarı
- * sürüklenemediği için bu yalnızca yeni eklenen ya da büyüyen kutularda devreye girer.
- * Değişiklik yoksa aynı dizi döner.
+ * Grows location frames to cover the boxes inside them (only grows; the frame's position and a larger
+ * size set by the user are kept). Boxes cannot be dragged out of a locked frame, so this only
+ * applies to newly added or growing boxes.
+ * Returns the same array if nothing changed.
  */
 function growToFit(locations: LocationNode[], nodes: DeviceNode[]): LocationNode[] {
   let changed = false
@@ -1367,7 +1367,7 @@ function growToFit(locations: LocationNode[], nodes: DeviceNode[]): LocationNode
   return changed ? next : locations
 }
 
-/** Kutuların tuvaldeki mutlak konumu (lokasyon içindekiler için çerçevenin konumu eklenir). */
+/** Absolute position of boxes on the canvas (for those in a location, the frame's position is added). */
 function absolutePositions(locations: LocationNode[], nodes: DeviceNode[]): Map<string, XYPosition> {
   const frames = new Map(locations.map((l) => [l.id, l.position]))
   return new Map(
@@ -1379,12 +1379,12 @@ function absolutePositions(locations: LocationNode[], nodes: DeviceNode[]): Map<
 }
 
 /**
- * Kutular ya da lokasyon çerçevesi taşındığında, hatların kullanıcı tarafından yerleştirilmiş
- * köşelerini de taşır; aksi hâlde köşeler eski yerinde kalır ve hat bozulur.
- * - İki uç birlikte aynı kadar taşındıysa (lokasyon ya da çoklu seçim): köşelerin hepsi taşınır.
- * - Yalnızca bir uç taşındıysa: o uca bitişik köşe yatayda kutuyu izler, böylece porttan çıkan
- *   dik parça dik kalır; diğer köşeler yerinde durur.
- * Değişen hat yoksa aynı dizi döner.
+ * When boxes or a location frame are moved, also moves the user-placed corners of the links;
+ * otherwise the corners stay in the old place and the link breaks.
+ * - If both ends moved together by the same amount (location or multi-select): all corners move.
+ * - If only one end moved: the corner next to it follows the box horizontally, so the
+ *   perpendicular segment leaving the port stays perpendicular; other corners stay in place.
+ * Returns the same array if no link changed.
  */
 function followMoves(
   state: Pick<TopologyState, 'locations' | 'nodes' | 'edges'>,
@@ -1423,7 +1423,7 @@ function followMoves(
   return changed ? edges : state.edges
 }
 
-/** Sunucudan gelen projeyi açık proje yapar ve seçim gibi geçici durumu sıfırlar. */
+/** Makes the project from the server the open project and resets temporary state such as the selection. */
 function show(project: ProjectResponse) {
   const doc = normalize(project.data)
   lastSaved = serialize({ projectName: project.name, ...doc })
@@ -1441,7 +1441,7 @@ function show(project: ProjectResponse) {
   })
 }
 
-/** Cihazın VLAN'ı belliyse bağlandığı portu o VLAN'da access yapar. */
+/** If the device's VLAN is known, makes the port it is connected to access in that VLAN. */
 function applyVlans(
   nodes: DeviceNode[],
   targets: { nodeId: string; portId: string; vlan: number | null }[],
@@ -1465,14 +1465,14 @@ function applyVlans(
   })
 }
 
-// ---- Otomatik kayıt -------------------------------------------------------
+// ---- Auto-save ------------------------------------------------------------
 
 type Persisted = Pick<
   TopologyState,
   'projectName' | 'vlans' | 'locations' | 'nodes' | 'edges' | 'items' | 'rules' | 'tasks'
 >
 
-/** Yalnızca kalıcı alanlar; seçim ve ölçüm gibi geçici React Flow durumu kaydı tetiklemez. */
+/** Persistent fields only; temporary React Flow state (selection, measurements) does not trigger a save. */
 function serialize(state: Persisted) {
   return JSON.stringify({
     name: state.projectName,
@@ -1522,7 +1522,7 @@ async function flush() {
   try {
     await api.put(`/projects/${state.projectId}`, JSON.parse(snapshot))
     lastSaved = snapshot
-    // Kayıt sürerken yeni değişiklik geldiyse zamanlayıcı onu ayrıca kaydedecek.
+    // If a new change arrived while saving, the timer will save it separately.
     if (serialize(useTopology.getState()) === snapshot) useTopology.setState({ saveState: 'saved' })
   } catch {
     useTopology.setState({ saveState: 'error' })

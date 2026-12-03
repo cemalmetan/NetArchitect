@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Proje belgesi cihazların kullanıcı adı / şifre notlarını da içerdiği için veritabanında
- * APP_KEY ile şifreli saklanır. Şifreli metin geçerli JSON olmadığından kolon türü değişir.
+ * The project document also contains the devices' username / password notes, so it is stored
+ * encrypted with APP_KEY in the database. Ciphertext is not valid JSON, so the column type changes.
  */
 return new class extends Migration
 {
@@ -19,7 +19,7 @@ return new class extends Migration
         });
 
         foreach (DB::table('projects')->get(['id', 'data']) as $row) {
-            // Modelin "encrypted:array" dönüşümüyle aynı biçim: JSON metninin şifrelenmiş hâli.
+            // Same format as the model's "encrypted:array" cast: the encrypted form of the JSON text.
             DB::table('projects')->where('id', $row->id)->update([
                 'data' => Crypt::encryptString($row->data),
             ]);

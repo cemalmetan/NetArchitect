@@ -50,7 +50,7 @@ class ProjectController extends Controller
         return response()->json(null, 204);
     }
 
-    /** Başka kullanıcının projesi 404 döner; varlığı sızdırılmaz. */
+    /** Another user's project returns 404 so its existence is not leaked. */
     private function find(Request $request, int $id): Project
     {
         return $request->user()->projects()->findOrFail($id);
@@ -65,8 +65,8 @@ class ProjectController extends Controller
             'data.vlans' => ['present_with:data', 'array'],
             'data.nodes' => ['present_with:data', 'array'],
             'data.edges' => ['present_with:data', 'array'],
-            // İş akışı: kalıcı kurallar ve işaretlenebilir geçiş adımları.
-            // Lokasyon çerçeveleri ve lokasyonlardaki uç cihaz envanteri.
+            // Workflow: permanent rules and checkable migration steps.
+            // Location frames and the end-device inventory in the locations.
             'data.locations' => ['sometimes', 'array', 'max:200'],
             'data.items' => ['sometimes', 'array', 'max:5000'],
             'data.rules' => ['sometimes', 'array', 'max:200'],

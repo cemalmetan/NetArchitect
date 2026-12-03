@@ -75,7 +75,7 @@ class CatalogApiTest extends TestCase
 
         $this->putJson("/api/device-models/$id", [...self::PRODUCT, 'vendor' => 'Acme Corp'])->assertOk();
 
-        // Başka bir kullanıcı ana liste ürününü görür.
+        // Another user sees the main-list product.
         $this->actingAs(User::factory()->create(), 'api');
         $this->getJson('/api/device-models')->assertJsonFragment(['vendor' => 'Acme Corp']);
     }

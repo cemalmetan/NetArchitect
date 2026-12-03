@@ -1,4 +1,4 @@
-/** IPv4 metnini sayıya çevirir; geçersizse null. Sonda /maske varsa yok sayılır. */
+/** Converts IPv4 text to a number; null if invalid. A trailing /mask is ignored. */
 export function parseIpv4(text: string): number | null {
   const match = /^\s*(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?:\/\d{1,2})?\s*$/.exec(text)
   if (!match) return null
@@ -12,8 +12,8 @@ export function formatIpv4(value: number): string {
 }
 
 /**
- * Başlangıçtan itibaren `count` adet ardışık IP. Son okteti 0 ya da 255 olan adresler (ağ ve
- * yayın adresi olma olasılığı yüksek) atlanır. Başlangıç geçersizse null.
+ * `count` consecutive IPs from the start. Addresses whose last octet is 0 or 255 (likely network and
+ * broadcast addresses) are skipped. Null if the start is invalid.
  */
 export function ipSequence(start: string, count: number): string[] | null {
   let value = parseIpv4(start)
@@ -27,7 +27,7 @@ export function ipSequence(start: string, count: number): string[] | null {
   return out
 }
 
-/** IP adreslerini sayısal sıraya göre karşılaştırır; geçersiz olanlar sona. */
+/** Compares IP addresses numerically; invalid ones go last. */
 export function compareIp(a: string, b: string): number {
   const x = parseIpv4(a)
   const y = parseIpv4(b)
@@ -37,7 +37,7 @@ export function compareIp(a: string, b: string): number {
   return x - y
 }
 
-/** IP, verilen ağın (ör. 192.168.3.0/24) içinde mi? Ağ ya da IP geçersizse null (bilinmiyor). */
+/** Is the IP inside the given network (e.g. 192.168.3.0/24)? Null (unknown) if the network or IP is invalid. */
 export function inSubnet(ip: string, cidr: string): boolean | null {
   const match = /^\s*([\d.]+)\/(\d{1,2})\s*$/.exec(cidr)
   if (!match) return null

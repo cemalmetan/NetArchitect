@@ -11,15 +11,15 @@ import type { End } from '@/topology/route'
 import { LINK_STYLES, describePort, portLayout } from '@/topology/types'
 import type { DeviceKind, LinkEdge, Port } from '@/topology/types'
 
-/** Çok VLAN'lı hatta her rengin şerit uzunluğu (px). */
+/** Stripe length of each color on a multi-VLAN link (px). */
 const STRIPE = 12
-/** Köşe sürüklenirken komşu noktayla hizalanma eşiği (dik açı yapmayı kolaylaştırır). */
+/** Threshold for aligning with a neighboring point while dragging a bend (makes right angles easier). */
 const ALIGN = 8
 
-/** Veri akışı noktalarının aralığı (px); animasyon bir turda noktaları bu kadar ilerletir. */
+/** Spacing of the data-flow dots (px); one animation cycle advances the dots by this much. */
 const FLOW_GAP = 18
 
-/** Akış hızı: hızlı bağlantıda noktalar daha hızlı akar (bir turun süresi, saniye). */
+/** Flow speed: dots flow faster on a fast connection (duration of one cycle, in seconds). */
 function flowDuration(speed: string | undefined): number {
   const mbps = !speed ? 1000 : speed.endsWith('M') ? parseFloat(speed) : parseFloat(speed) * 1000
   if (mbps >= 10000) return 0.45
@@ -28,17 +28,17 @@ function flowDuration(speed: string | undefined): number {
   return 1.4
 }
 
-/** Kendi VLAN'ı hatta yansımayan türler: bunlarda cihaz VLAN'ı yönetim VLAN'ıdır. */
+/** Types whose own VLAN is not reflected on the link: for them the device VLAN is the management VLAN. */
 const NETWORK_KINDS: readonly DeviceKind[] = ['switch', 'router', 'firewall', 'modem', 'wan']
 
-/** Portun taşıdığı VLAN'lar: access ise tek, trunk ise liste. */
+/** VLANs carried by the port: one if access, a list if trunk. */
 function portVlans(port: Port | undefined): number[] {
   return port && port.mode !== 'unset' ? port.vlans : []
 }
 
 const middle = (a: XYPosition, b: XYPosition): XYPosition => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
 
-/** Noktaya en yakın parçanın sırası (parça k: points[k] → points[k+1]). */
+/** Index of the segment closest to the point (segment k: points[k] → points[k+1]). */
 function nearestSegment(points: XYPosition[], p: XYPosition): number {
   let best = 0
   let bestDistance = Infinity
@@ -58,7 +58,7 @@ function nearestSegment(points: XYPosition[], p: XYPosition): number {
   return best
 }
 
-/** Sürükleme bitince tarayıcının tuvale gönderdiği tek "tıklama"yı yutar; seçim kaybolmasın. */
+/** Swallows the single "click" the browser sends to the canvas when a drag ends, so the selection is kept. */
 function swallowNextClick() {
   const swallow = (e: MouseEvent) => e.stopPropagation()
   window.addEventListener('click', swallow, { capture: true, once: true })
@@ -84,19 +84,20 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   const { screenToFlowPosition } = useReactFlow()
   const updateEdge = useTopology((s) => s.updateEdge)
 
-  // Kutuların tuvaldeki dikdörtgenleri. Kutu görünümüyle aynı kaynaktan (depo) okunur ki hattın
-  // çıkış kenarı konusunda ikisi her zaman aynı kararı versin.
+  // The boxes' rectangles on the canvas. Read from the same source (store) as the box view so that
+  // the two always agree on the edge the link leaves from.
   const sourceRect = useTopology(useShallow((s) => nodeRect(s, source)))
   const targetRect = useTopology(useShallow((s) => nodeRect(s, target)))
 
-  // Yalnızca iki uç portu izle; başka düğümlerdeki değişiklikler bu hattı yeniden çizdirmez.
+  // Watch only the two end ports; changes in other nodes do not re-render this link.
   const from = useTopology((s) =>
     s.nodes.find((n) => n.id === source)?.data.ports.find((p) => p.id === sourceHandleId),
   )
   const to = useTopology((s) =>
     s.nodes.find((n) => n.id === target)?.data.ports.find((p) => p.id === targetHandleId),
   )
-  // Portun kutudaki sırası (paralel hatları ayırmak için) ve kutunun portları iki sırada mı gösterdiği.
+  // The port's position in the box (to separate parallel links) and whether the box shows its ports in
+  // two rows.
   const sourceShape = useTopology((s) => {
     const node = s.nodes.find((n) => n.id === source)
     const ports = node?.data.ports ?? []
@@ -135,8 +136,8 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
     ]
   }
 
-  // Kural: hat, bağlandığı iki kutunun üstünden geçemez. Kutu taşındıktan sonra elle yerleştirilmiş
-  // köşeler bu kuralı bozuyorsa köşeler bırakılır ve yol otomatik olarak yeniden hesaplanır.
+  // Rule: a link cannot pass over the two boxes it connects. If bends placed by hand break this rule
+  // after a box was moved, the bends are dropped and the path is recalculated automatically.
   const storedRoute = ends && stored.length > 0 ? manualRoute(ends[0], ends[1], stored) : null
   const blocked =
     !!storedRoute &&
@@ -151,17 +152,17 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   const auto = ends && !custom ? autoRoute(ends[0], ends[1]) : null
   const route = custom ?? auto
 
-  // Yol: kullanıcının köşeleri varsa onlar, yoksa otomatik dik açılı yol; kutu ölçüleri henüz
-  // bilinmiyorsa React Flow'un basamaklı çizimi.
+  // Path: the user's bends if there are any, otherwise the automatic right-angle path; React Flow's
+  // stepped drawing if the box sizes are not known yet.
   let path: string
   let label: XYPosition
-  /** Çizilen tüm noktalar; yedek çizimde boş. */
+  /** All points drawn; empty in the fallback drawing. */
   let full: XYPosition[] = []
-  /** Sürüklenebilir köşeler. Otomatik yolda bunlar "hayalet"tir; ilk sürüklemede kalıcı olur. */
+  /** Draggable bends. On the automatic path these are "ghosts"; they become permanent on the first drag. */
   let bends: XYPosition[] = manual
-  /** `full` içinde köşelerden önceki sabit nokta sayısı: full[lead + i] ↔ bends[i]. */
+  /** Number of fixed points before the bends in `full`: full[lead + i] ↔ bends[i]. */
   let lead = 1
-  /** Etiketin durduğu parça: full[labelSegment] → full[labelSegment + 1]. */
+  /** The segment the label sits on: full[labelSegment] → full[labelSegment + 1]. */
   let labelSegment = 0
   if (route) {
     full = route.points
@@ -172,7 +173,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
       label = auto.label
       labelSegment = nearestSegment(full, label)
     } else {
-      // Elle düzenlenmiş yol: etiket kaydedilen parçada, yoksa ortadaki köşeler arasında durur.
+      // Hand-edited path: the label sits on the saved segment, otherwise between the middle bends.
       const saved = data?.labelAt
       const fallback = Math.min(full.length - 2, lead + Math.floor((bends.length - 1) / 2))
       labelSegment = saved !== undefined && saved >= 0 && saved < full.length - 1 ? saved : fallback
@@ -183,7 +184,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
     path = fallback
     label = { x: labelX, y: labelY }
   }
-  /** Köşe hizalaması için köşelerin iki yanındaki sabit noktalar (kutu kenarları). */
+  /** Fixed points on both sides of the bends, for bend alignment (box edges). */
   const anchors: [XYPosition, XYPosition] = full.length
     ? [full[lead - 1], full[lead + bends.length]]
     : [
@@ -191,8 +192,8 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
         { x: targetX, y: targetY },
       ]
 
-  // Hattın VLAN renkleri. Öncelik: uç portların VLAN'ı; port ayarsızsa, uçtaki client kutusunun
-  // (server, santral…) kendi VLAN'ı.
+  // The link's VLAN colors. Priority: the VLAN of the end ports; if the port is unset, the own VLAN
+  // of the client box at the end (server, PBX…).
   const colors = useTopology(
     useShallow((s) => {
       const a = s.nodes.find((n) => n.id === source)
@@ -215,10 +216,10 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   )
 
   const style = LINK_STYLES[data?.linkType ?? 'primary']
-  // Hız: iki uçta da yazıyorsa düşük olan geçerlidir; yalnızca birinde yazıyorsa o gösterilir.
+  // Speed: if both ends specify one, the lower applies; if only one does, that one is shown.
   const speeds = [from?.speed, to?.speed].filter(Boolean) as string[]
   const speed = speeds.sort((x, y) => parseInt(x) - parseInt(y))[0]
-  // Etiket: "SW-01 · SFP25 → SW-03 · SFP25 · 1G". Kullanıcının yazdığı etiket varsa o kullanılır.
+  // Label: "SW-01 · SFP25 → SW-03 · SFP25 · 1G". The label typed by the user is used if there is one.
   const fromDevice = useTopology((s) => s.nodes.find((n) => n.id === source)?.data.name ?? '?')
   const toDevice = useTopology((s) => s.nodes.find((n) => n.id === target)?.data.name ?? '?')
   const title =
@@ -227,11 +228,11 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
     (speed ? ' · ' + speed : '')
   const a = describePort(from)
   const b = describePort(to)
-  // İki ucun VLAN ayarı farklıysa hat çalışmaz ya da VLAN sızdırır; görünür şekilde uyar.
+  // If the VLAN settings of the two ends differ, the link does not work or leaks VLANs; warn visibly.
   const mismatch = a !== '' && b !== '' && a !== b
 
   const width = style.width + (selected ? 1 : 0)
-  // Veri akışı: rezerve (boşta bekleyen) hat dışında, iki ucu da bağlı hatlarda noktalar akar.
+  // Data flow: dots flow on links with both ends connected, except reserved (idle) links.
   const flowOn = useUi((s) => s.flow)
   const flowing = flowOn && data?.linkType !== 'reserve' && !!from && !!to
 
@@ -246,9 +247,9 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   }
 
   /**
-   * Bir köşeyi sürükler. `insert` doğruysa önce o sıraya yeni köşe eklenir. Otomatik yoldaki
-   * köşeler ilk sürüklemede kalıcı hâle gelir, böylece hattın biçimi bozulmadan düzenlenir.
-   * Dinleyiciler pencereye bağlanır: sürükleme sırasında tutamaç yeniden çizilse de kopmaz.
+   * Drags a bend. If `insert` is true, a new bend is first added at that index. Bends on the automatic
+   * path become permanent on the first drag, so the link's shape is edited without being disturbed.
+   * Listeners are attached to the window: the drag does not break even if the handle is re-rendered.
    */
   function drag(event: ReactPointerEvent, index: number, insert: boolean) {
     event.preventDefault()
@@ -257,7 +258,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
     let labelAt = labelSegment
     if (insert) {
       current.splice(index, 0, screenToFlowPosition({ x: event.clientX, y: event.clientY }))
-      // Etiketin parçasından önce nokta eklendiyse parça bir sıra kayar.
+      // If a point was added before the label's segment, the segment shifts by one.
       if (index + lead <= labelAt) labelAt++
     }
 
@@ -265,7 +266,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
       const p = screenToFlowPosition({ x: e.clientX, y: e.clientY })
       p.x = Math.round(p.x)
       p.y = Math.round(p.y)
-      // Önceki ve sonraki noktayla aynı hizaya yaklaşınca yapış: dik açılı hat çizmek kolaylaşır.
+      // Snap when close to alignment with the previous and next points: makes drawing right-angle links easier.
       const neighbors = [current[index - 1] ?? anchors[0], current[index + 1] ?? anchors[1]]
       for (const n of neighbors) {
         if (Math.abs(p.x - n.x) < ALIGN) p.x = n.x
@@ -284,18 +285,19 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
     updateEdge(id, { points: current, labelAt })
   }
 
-  // Etiketin durduğu parça yatay mı dikey mi? Etiketten sürükleyince parça yalnızca kendi
-  // hizasına dik yönde kayar: yatay parça yukarı-aşağı, dikey parça sağa-sola.
+  // Is the segment the label sits on horizontal or vertical? When dragging from the label, the segment
+  // only moves perpendicular to its own direction: a horizontal segment up and down, a vertical one
+  // left and right.
   const segmentStart = full[labelSegment]
   const segmentEnd = full[labelSegment + 1]
   const horizontal = !!segmentStart && !!segmentEnd && Math.abs(segmentStart.y - segmentEnd.y) < 0.5
   const vertical =
     !!segmentStart && !!segmentEnd && !horizontal && Math.abs(segmentStart.x - segmentEnd.x) < 0.5
-  // Parçanın iki ucu da sürüklenebilir köşe olmalı; kutu kenarındaki uçlar yerinden oynatılamaz.
+  // Both ends of the segment must be draggable bends; ends on the box edge cannot be moved.
   const firstBend = labelSegment - lead
   const slidable = (horizontal || vertical) && firstBend >= 0 && firstBend + 1 <= bends.length - 1
 
-  /** Etiketten sürükleme: parçayı kaydırır. Hiç kaydırılmadan bırakılırsa hattı seçer. */
+  /** Dragging from the label: shifts the segment. If released without any shift, it selects the link. */
   function dragLabel(event: ReactPointerEvent) {
     event.preventDefault()
     event.stopPropagation()
@@ -327,13 +329,13 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
     if (manual.length === 0) return
     updateEdge(id, {
       points: manual.filter((_, i) => i !== index),
-      // Silinen köşe etiketin parçasından önceyse parça bir sıra geri gelir.
+      // If the deleted bend was before the label's segment, the segment moves back by one.
       labelAt: Math.max(0, index + lead <= labelSegment ? labelSegment - 1 : labelSegment),
     })
   }
 
-  // "+" tutamaçları: ardışık köşelerin ortası. Etiketin durduğu parçada gösterilmez; orada
-  // etiketin kendisi sürüklenir ve "+" onunla üst üste binerdi.
+  // "+" handles: the midpoints between consecutive bends. Not shown on the segment the label sits on;
+  // there the label itself is dragged and "+" would overlap with it.
   const chain = [anchors[0], ...bends, anchors[1]]
   const inserts = chain.slice(0, -1).map((p, i) => ({
     index: i,
@@ -347,7 +349,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
 
   return (
     <>
-      {/* Seçili hat: altında geniş, yarı saydam vurgu; VLAN rengi korunur. */}
+      {/* Selected link: a wide, semi-transparent highlight underneath; the VLAN color is kept. */}
       {selected && (
         <path
           d={path}
@@ -361,7 +363,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
       )}
 
       {colors.length <= 1 ? (
-        // Tek VLAN (ya da VLAN yok): hat tipinin çizgi deseni korunur, renk VLAN'dan gelir.
+        // Single VLAN (or no VLAN): the link type's line pattern is kept, the color comes from the VLAN.
         <BaseEdge
           id={id}
           path={path}
@@ -374,9 +376,9 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
           }}
         />
       ) : (
-        // Trunk: taşınan her VLAN'ın rengi sırayla şerit olur.
+        // Trunk: the color of each carried VLAN becomes a stripe in turn.
         <>
-          {/* Görünmez yol: tıklama alanı ve React Flow'un hat kimliği. */}
+          {/* Invisible path: the click area and React Flow's link identity. */}
           <BaseEdge
             id={id}
             path={path}
@@ -399,7 +401,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
       )}
 
       {flowing && (
-        // Hattın üstünde, kaynaktan hedefe akan noktalar (bkz. index.css .link-flow).
+        // Dots flowing from source to target over the link (see index.css .link-flow).
         <path
           d={path}
           fill="none"
@@ -415,7 +417,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
       )}
 
       <EdgeLabelRenderer>
-        {/* Etiket: tıklayınca hattı seçer; sürükleyince durduğu parçayı kaydırır. */}
+        {/* Label: clicking selects the link; dragging shifts the segment it sits on. */}
         <div
           role="button"
           aria-label={title}
@@ -427,7 +429,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
           style={{
             ...at(label),
             cursor: !slidable ? 'pointer' : horizontal ? 'ns-resize' : 'ew-resize',
-            // Kalın çerçeve kablonun rengini taşır; etiket hattın hangi kabloya ait olduğunu gösterir.
+            // The thick border carries the cable's color; the label shows which cable the link belongs to.
             ...(mismatch ? {} : labelBorder(colors, style.stroke)),
           }}
           onPointerDown={dragLabel}
@@ -442,7 +444,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
           )}
         </div>
 
-        {/* Yol düzenleme tutamaçları yalnızca hat seçiliyken görünür. */}
+        {/* Path-editing handles are only visible while the link is selected. */}
         {selected &&
           inserts
             .filter((handle) => !handle.hidden)
@@ -466,7 +468,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
               aria-label={String(index + 1)}
               className={cn(
                 'nodrag nopan pointer-events-auto absolute size-3.5 cursor-move rounded-full border-2 border-ring bg-background shadow',
-                // Otomatik yolun köşeleri soluk görünür; sürüklenince kalıcı olur.
+                // Bends of the automatic path look faded; they become permanent when dragged.
                 manual.length === 0 && 'opacity-60',
               )}
               style={at(point)}
@@ -485,9 +487,9 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
 export const LinkEdgeView = memo(LinkEdgeViewImpl)
 
 /**
- * Etiket çerçevesi hattın rengindedir: tek VLAN'lı ya da VLAN'sız hatta düz renk, trunk'ta
- * taşınan VLAN'ların renkleri hattaki gibi şerit şerit. Şerit, köşe yuvarlaklığı korunsun diye
- * çerçevenin altındaki arka plan katmanıyla çizilir (border-image yuvarlak köşeyi bozar).
+ * The label border has the link's color: solid on a single-VLAN or VLAN-less link, and on a trunk the
+ * colors of the carried VLANs in stripes, as on the link. The stripes are drawn with a background layer
+ * under the border so the rounded corners are kept (border-image breaks rounded corners).
  */
 function labelBorder(colors: string[], fallback: string): CSSProperties {
   if (colors.length <= 1) return { borderColor: colors[0] ?? fallback }

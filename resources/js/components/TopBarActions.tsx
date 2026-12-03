@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useTheme } from '@/stores/theme'
 
-/** Tema ve dil değiştirme düğmeleri; giriş ekranı ve editörde ortak. */
+/** Theme and language switch buttons; shared by the login screen and the editor. */
 export function TopBarActions() {
   const { t, i18n } = useTranslation()
   const { theme, toggle } = useTheme()

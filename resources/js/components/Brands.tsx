@@ -12,7 +12,7 @@ import { useTopology } from '@/stores/topology'
 import { brandKey, findBrand } from '@/topology/types'
 import type { Brand } from '@/topology/types'
 
-/** Ürünün markasının logosu; logo yoksa hiçbir şey çizilmez. */
+/** Logo of the product's brand; nothing is rendered when there is no logo. */
 export function BrandLogo({ vendor, className }: { vendor: string; className?: string }) {
   const brands = useTopology((s) => s.brands)
   const logo = findBrand(brands, vendor)?.logo
@@ -20,7 +20,7 @@ export function BrandLogo({ vendor, className }: { vendor: string; className?: s
   return <img src={logo} alt={vendor} loading="lazy" className={cn('inline-block object-contain', className)} />
 }
 
-/** Marka kartı: kayıtlı marka ya da katalogda geçen ama henüz kaydı olmayan üretici. */
+/** Brand card: a saved brand, or a manufacturer that appears in the catalog but has no record yet. */
 interface Entry {
   name: string
   brand?: Brand
@@ -36,8 +36,8 @@ const initials = (name: string) =>
     .join('')
 
 /**
- * Markalar bölümü: logo, web adresi ve ürün sayısıyla tüm markalar. Yönetici logo yükler, web
- * adresini düzenler, marka ekler / siler; herkes markanın ürünlerine geçebilir.
+ * Brands section: all brands with logo, website and product count. Administrators upload logos, edit
+ * the website, and add / delete brands; everyone can jump to a brand's products.
  */
 export function BrandsPanel({ onShowProducts }: { onShowProducts: (vendor: string) => void }) {
   const { t } = useTranslation()
@@ -75,7 +75,7 @@ export function BrandsPanel({ onShowProducts }: { onShowProducts: (vendor: strin
     setMessage({ text: errors ? Object.values(errors).flat().join(' ') : t('brands.failed'), error: true })
   }
 
-  /** Kaydı olmayan markada ilk değişiklik kaydı da açar. */
+  /** The first change on a brand without a record also creates the record. */
   async function save(entry: Entry, patch: Partial<Omit<Brand, 'id'>>) {
     setMessage(null)
     try {

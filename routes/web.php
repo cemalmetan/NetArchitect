@@ -3,10 +3,10 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Tek sayfalık arayüz: /api dışındaki her adres React uygulamasını yükleyen Blade sayfasını döndürür.
+// Single-page UI: every address outside /api returns the Blade page that loads the React app.
 Route::fallback(function (Request $request) {
-    // Bilinmeyen API adresleri HTML değil 404 dönmeli.
-    // Var olmayan resim ya da derleme dosyası da öyle (ör. silinmiş bir fotoğraf).
+    // Unknown API addresses must return 404, not HTML.
+    // So must a missing image or build file (e.g. a deleted photo).
     abort_if($request->is('api', 'api/*', 'uploads/*', 'build/*'), 404);
 
     return view('app');

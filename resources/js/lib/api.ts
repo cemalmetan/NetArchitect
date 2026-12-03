@@ -13,7 +13,7 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Aynı anda birden fazla istek 401 alırsa tek bir yenileme isteği paylaşılır.
+// When several requests get a 401 at once, they share a single refresh request.
 let refreshing: Promise<string> | null = null
 
 function refreshToken(): Promise<string> {
@@ -40,15 +40,15 @@ api.interceptors.response.use(
 
     if (!config || error.response?.status !== 401 || isAuthCall) return Promise.reject(error)
 
-    // Erişim token'ının süresi dolmuş olabilir: bir kez yenileyip isteği tekrarla.
-    // Yenileme de reddedilirse oturum gerçekten bitmiştir.
+    // The access token may have expired: refresh once and retry the request.
+    // If the refresh is rejected too, the session has really ended.
     if (!config.retried && useAuth.getState().token) {
       config.retried = true
       try {
         await refreshToken()
         return api(config)
       } catch {
-        // aşağıda oturumu kapat
+        // sign out below
       }
     }
     useAuth.getState().clear()

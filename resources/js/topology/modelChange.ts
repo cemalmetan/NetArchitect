@@ -1,27 +1,27 @@
 import { expandPorts } from '@/topology/types'
 import type { DeviceModel, LinkEdge, InventoryItem, Port, PortKind } from '@/topology/types'
 
-/** Bakır (rj45, wan) ve optik (sfp, sfp+) portlar ayrı sınıftır; eşleştirme sınıf içinde yapılır. */
+/** Copper (rj45, wan) and optical (sfp, sfp+) ports are separate classes; matching is done within a class. */
 const optical = (kind: PortKind) => kind === 'sfp' || kind === 'sfp+'
 
 export interface ModelChangePlan {
-  /** Cihazın yeni portları. Eşleşen portlar eski kimliğini ve ayarını (mod, VLAN, not) korur. */
+  /** The device's new ports. Matched ports keep their old id and settings (mode, VLAN, note). */
   ports: Port[]
-  /** Yeni modelde karşılığı olmayan eski portlar. */
+  /** Old ports with no counterpart in the new model. */
   dropped: Port[]
-  /** Karşılığı olmayan portlara takılı hatlar (kaldırılacak). */
+  /** Links attached to ports without a counterpart (will be removed). */
   lostEdges: LinkEdge[]
-  /** Karşılığı olmayan portlara atanmış uç cihazlar (porttan çıkarılacak, silinmez). */
+  /** End devices assigned to ports without a counterpart (will be taken off the port, not deleted). */
   lostItems: InventoryItem[]
-  /** Korunan hat ve uç cihaz sayısı. */
+  /** Number of links and end devices kept. */
   keptLinks: number
 }
 
 /**
- * Cihazın portlarını katalogdaki yeni modelin portlarıyla eşleştirir:
- * 1. Aynı adlı ve aynı sınıftaki port (ör. "1" → "1", "SFP25" → "SFP25").
- * 2. Kalanlar sınıf içinde sırayla (ör. 24 portlu switch'in SFP25-26'sı → 48 portlunun SFP49-50'si).
- * Eşleşen port eski kimliğini korur; böylece hatlar ve atanmış uç cihazlar yerinde kalır.
+ * Matches the device's ports with the ports of the new catalog model:
+ * 1. A port with the same name and the same class (e.g. "1" → "1", "SFP25" → "SFP25").
+ * 2. The rest in order within the class (e.g. SFP25-26 of a 24-port switch → SFP49-50 of a 48-port one).
+ * A matched port keeps its old id, so links and assigned end devices stay in place.
  */
 export function planModelChange(
   nodeId: string,
@@ -50,7 +50,7 @@ export function planModelChange(
     }
   })
 
-  // Eşleşmeyen yeni portlara eskilerle çakışmayan kimlik verilir.
+  // New ports left unmatched get ids that do not collide with the old ones.
   const ids = new Set(current.map((p) => p.id))
   let counter = 0
   const freshId = () => {

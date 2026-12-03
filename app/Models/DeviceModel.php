@@ -5,12 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Katalogdaki bir ürün. `user_id` boşsa ana listedir (herkes görür, yalnızca yönetici düzenler);
- * doluysa o kullanıcının kendi eklediği üründür (yalnızca kendisi görür ve düzenler).
+ * A product in the catalog. If `user_id` is empty it belongs to the main list (everyone sees it, only
+ * administrators edit it); otherwise it is a product that user added themselves (only they see and edit it).
  */
 class DeviceModel extends Model
 {
-    /** Katalog bölümleri. */
+    /** Catalog sections. */
     public const KINDS = [
         'switch', 'router', 'firewall', 'modem', 'wan',
         'ap', 'camera', 'nvr', 'phone', 'pbx', 'server', 'pc', 'iot', 'other',

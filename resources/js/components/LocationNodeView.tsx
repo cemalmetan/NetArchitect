@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { useTopology } from '@/stores/topology'
 import type { LocationNode } from '@/topology/types'
 
-/** Lokasyon çerçevesi: örnek şemadaki kesikli bölgeler (Restoran, Yeni Otel…). */
+/** Location frame: the dashed regions in the sample diagram (Restaurant, New Hotel…). */
 function LocationNodeViewImpl({ id, data, selected }: NodeProps<LocationNode>) {
   const { t } = useTranslation()
   const total = useTopology((s) => s.items.reduce((n, i) => n + (i.locationId === id ? 1 : 0), 0))
@@ -25,7 +25,7 @@ function LocationNodeViewImpl({ id, data, selected }: NodeProps<LocationNode>) {
         selected && 'border-ring',
       )}
     >
-      {/* Kilitliyken elle boyutlandırma yok; çerçeve yalnızca içine eklenen kutulara göre büyür. */}
+      {/* No manual resizing while locked; the frame only grows to fit the boxes added inside it. */}
       <NodeResizer isVisible={selected && !data.locked} minWidth={240} minHeight={160} />
       <div className="flex items-center gap-2 px-3 pt-2">
         <span className="text-xs font-bold tracking-wide uppercase">{data.name}</span>
@@ -39,7 +39,7 @@ function LocationNodeViewImpl({ id, data, selected }: NodeProps<LocationNode>) {
         )}
         <button
           type="button"
-          // nodrag: düğmeye basmak çerçeveyi sürüklemeye başlamasın.
+          // nodrag: pressing the button must not start dragging the frame.
           className={cn(
             'nodrag nopan ml-auto flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px]',
             data.locked

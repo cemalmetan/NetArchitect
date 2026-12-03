@@ -126,7 +126,7 @@ function ItemEditor({ item }: { item: InventoryItem }) {
   const edges = useTopology((s) => s.edges)
   const { updateItem, removeItem, assignItem } = useTopology.getState()
 
-  // Atanabilecek portlar: switch'lerin boş bakır portları (bu cihazın kendi portu dahil).
+  // Assignable ports: the empty copper ports of switches (including this device's own port).
   const used = new Set<string>()
   for (const other of items) {
     if (other.id !== item.id && other.nodeId) used.add(`${other.nodeId}/${other.portId}`)
@@ -137,7 +137,7 @@ function ItemEditor({ item }: { item: InventoryItem }) {
   }
   const switches = nodes
     .filter((n) => n.data.kind === 'switch')
-    // Önce cihazın kendi lokasyonundaki switch'ler.
+    // First the switches in the device's own location.
     .sort((a, b) => Number(b.parentId === item.locationId) - Number(a.parentId === item.locationId))
     .map((n) => ({
       node: n,
@@ -147,7 +147,7 @@ function ItemEditor({ item }: { item: InventoryItem }) {
     }))
     .filter((s) => s.ports.length > 0)
 
-  // Porta bağlıysa port da aynı VLAN'da access olur (depo bunu kendisi yapar).
+  // If attached to a port, the port also becomes access on the same VLAN (the store does this itself).
   const setVlan = (vlan: number | null) => updateItem(item.id, { vlan })
   const detailCount =
     [item.vendor, item.serial, item.mac, item.username, item.password].filter(Boolean).length +
@@ -249,7 +249,7 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
   const locations = useTopology((s) => s.locations)
   const { updateDevice, removeSelected, reparent, addPort } = useTopology.getState()
   const { data } = node
-  // Ayrıntılar penceresinde doldurulmuş alan sayısı; düğmenin yanında gösterilir.
+  // Number of fields filled in the details dialog; shown next to the button.
   const detailCount =
     [data.vendor, data.serial, data.username, data.password, data.note].filter(Boolean).length +
     data.images.length
@@ -300,7 +300,7 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
       <Field label={t('device.vlan')}>
         <VlanSelect value={data.vlan} onChange={(vlan) => updateDevice(node.id, { vlan })} />
       </Field>
-      {/* label değil: içindeki ilk düğmeye (varsayılan renk) tıklama aktarılmasın. */}
+      {/* Not a label: so a click is not forwarded to the first button inside it (default color). */}
       <div role="group" aria-label={t('device.color')} className="space-y-1 text-xs text-muted-foreground">
         <span>{t('device.color')}</span>
         <DeviceColorPicker value={data.color} onChange={(color) => updateDevice(node.id, { color })} />
@@ -548,8 +548,8 @@ function PortEditor({ node, portIds }: { node: DeviceNode; portIds: string[] }) 
 }
 
 /**
- * Az portlu kutularda (AP, modem, server…) her portun karşı ucu doğrudan buradan seçilir;
- * önce porta tıklamak gerekmez. Çok portlu switch'lerde liste uzun olacağı için gösterilmez.
+ * On boxes with few ports (AP, modem, server…) each port's far end is chosen directly here; there is
+ * no need to click the port first. Not shown on multi-port switches because the list would be long.
  */
 function DeviceLinks({ node }: { node: DeviceNode }) {
   const { t } = useTranslation()
@@ -560,7 +560,7 @@ function DeviceLinks({ node }: { node: DeviceNode }) {
   const connectPorts = useTopology((s) => s.connectPorts)
 
   if (node.data.ports.length > 8) return null
-  // Üzerinde client cihazı kayıtlı portlar hat için kullanılamaz.
+  // Ports that have a client device recorded on them cannot be used for a link.
   const ports = node.data.ports.filter(
     (p) => !items.some((i) => i.nodeId === node.id && i.portId === p.id),
   )
@@ -586,7 +586,7 @@ function DeviceLinks({ node }: { node: DeviceNode }) {
   )
 }
 
-/** Portun karşı ucu: "nereye gidiyor". Sürükleyerek hat çekmenin liste karşılığı. */
+/** The far end of a port: "where does it go". The list equivalent of dragging out a link. */
 function PortLink({
   node,
   portId,
@@ -604,7 +604,7 @@ function PortLink({
   edges: LinkEdge[]
   items: InventoryItem[]
   onChange: (target: { nodeId: string; portId: string } | null) => void
-  /** Verilirse alan başlığı olarak bu yazılır (ör. port adı); yoksa "Nereye gidiyor". */
+  /** When given, this is written as the field title (e.g. port name); otherwise "Goes to". */
   label?: string
 }) {
   const { t } = useTranslation()
@@ -621,7 +621,7 @@ function PortLink({
       : key(edge.source, edge.sourceHandle)
     : ''
 
-  // Boştaki portlar (ve şu an bağlı olan karşı uç).
+  // Free ports (and the far end currently connected).
   const used = new Set<string>()
   for (const e of edges) {
     used.add(key(e.source, e.sourceHandle))
@@ -713,7 +713,7 @@ function LinkEditor({ edge }: { edge: LinkEdge }) {
   )
 }
 
-/** Proje geneli pencerelere kısayollar: VLAN listesi ve iş akışı. */
+/** Shortcuts to project-wide dialogs: the VLAN list and the workflow. */
 function PanelShortcuts() {
   const { t } = useTranslation()
   const vlanCount = useTopology((s) => s.vlans.length)

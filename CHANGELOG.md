@@ -16,6 +16,7 @@ All notable changes to NetArchitect are documented here. The format follows
 
 ### Changed
 
+- Code comments translated from Turkish to English.
 - Seven generic catalog products renamed to English (e.g. "Ağ yazıcısı" → "Network printer");
   existing installations are renamed in place when the catalog seeder runs.
 

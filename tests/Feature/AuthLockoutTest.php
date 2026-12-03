@@ -34,8 +34,8 @@ class AuthLockoutTest extends TestCase
         User::factory()->create(['email' => 'admin@example.test']);
         $old = $this->attempt('password')->json('access_token');
 
-        // Testte istekler aynı uygulama örneğini paylaşır; guard'ın önbelleğindeki kullanıcıyı
-        // temizlemezsek token hiç denetlenmeden önceki isteğin kullanıcısı döner.
+        // In tests, requests share the same application instance; unless we clear the user cached in
+        // the guard, the previous request's user is returned without the token ever being checked.
         $this->app['auth']->forgetGuards();
 
         $this->travel(61)->minutes();
@@ -79,7 +79,7 @@ class AuthLockoutTest extends TestCase
         $this->attempt('wrong')->assertStatus(401)->assertJsonPath('remaining_attempts', 1);
         $this->attempt('wrong')->assertStatus(423)->assertJsonPath('error', 'account_locked');
 
-        // Kilitliyken doğru parola da reddedilir.
+        // While locked, even the right password is rejected.
         $this->attempt('password')->assertStatus(423);
 
         $this->travel(3)->hours();

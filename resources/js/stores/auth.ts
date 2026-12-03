@@ -4,26 +4,26 @@ export interface User {
   id: number
   name: string
   email: string
-  /** Ana listeyi (ortak katalog) düzenleyebilir. */
+  /** Can edit the main list (the shared catalog). */
   is_admin?: boolean
   phone?: string | null
-  /** Unvan (ör. Ağ uzmanı). */
+  /** Job title (e.g. Network engineer). */
   title?: string | null
   company_name?: string | null
   company_address?: string | null
   company_phone?: string | null
   company_email?: string | null
   company_website?: string | null
-  /** Vergi dairesi / numarası. */
+  /** Tax office / number. */
   company_tax?: string | null
-  /** Yüklenen firma logosu; boşsa varsayılan logo kullanılır. */
+  /** Uploaded company logo; the default logo is used when empty. */
   company_logo?: string | null
 }
 
-/** Çıktılarda kullanılan varsayılan logo. */
+/** Default logo used in outputs. */
 export const DEFAULT_LOGO = '/images/netarchitect-logo.svg'
 
-/** Çıktılardaki firma bilgisi: logo, ad ve iletişim satırları. */
+/** Company info on outputs: logo, name and contact lines. */
 export function companyInfo(user: User | null) {
   return {
     logo: user?.company_logo || DEFAULT_LOGO,
@@ -33,7 +33,7 @@ export function companyInfo(user: User | null) {
       [user?.company_phone, user?.company_email, user?.company_website].filter(Boolean).join(' · '),
       user?.company_tax,
     ].filter((line): line is string => Boolean(line)),
-    /** Antetteki "Hazırlayan": "Firma · Ad Soyad". */
+    /** The letterhead's "Prepared by": "Company · Full name". */
     preparer: [user?.company_name, user?.name].filter(Boolean).join(' · '),
   }
 }

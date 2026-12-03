@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { useTopology } from '@/stores/topology'
 import { VLAN_COLORS } from '@/topology/types'
 
-/** Projenin VLAN listesi: renk, ad ve ağ yerinde düzenlenir; altta yeni VLAN eklenir. */
+/** The project's VLAN list: color, name and network are edited inline; new VLANs are added at the bottom. */
 export function VlanDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const vlans = useTopology((s) => s.vlans)
@@ -22,10 +22,10 @@ export function VlanDialog({ onClose }: { onClose: () => void }) {
   const [color, setColor] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  // Renk seçilmediyse sıradaki palet rengini öner.
+  // If no color was chosen, suggest the next palette color.
   const shownColor = color ?? VLAN_COLORS[vlans.length % VLAN_COLORS.length]
 
-  /** VLAN'ı kullanan port ve cihaz sayısı; silmeden önce göstermek için. */
+  /** Number of ports and devices using the VLAN; to show before deleting. */
   function usage(vlanId: number) {
     const ports = nodes.reduce(
       (sum, n) => sum + n.data.ports.filter((p) => p.vlans.includes(vlanId)).length,
@@ -83,7 +83,7 @@ export function VlanDialog({ onClose }: { onClose: () => void }) {
                   aria-label={t('vlan.color')}
                   className="h-8 w-9 shrink-0 cursor-pointer rounded border bg-background"
                 />
-                {/* Numara portlarda kimlik olarak kullanıldığı için değiştirilemez. */}
+                {/* The number cannot be changed because it is used as an identifier in ports. */}
                 <span className="w-14 shrink-0 text-right font-mono text-sm font-semibold">{v.id}</span>
                 <Input
                   value={v.name}

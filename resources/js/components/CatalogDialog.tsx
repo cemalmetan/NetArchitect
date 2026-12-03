@@ -21,10 +21,10 @@ const SECTIONS = CATALOG_SECTIONS
 const PORT_KINDS: PortKind[] = ['rj45', 'sfp', 'sfp+', 'wan']
 
 type Source = 'all' | 'master' | 'mine'
-/** Sol menüde ürün bölümleri ve en altta markalar. */
+/** Product sections in the left menu, with brands at the bottom. */
 type Section = DeviceKind | 'all' | 'brands'
 
-/** Formda düzenlenen ürün. */
+/** The product being edited in the form. */
 interface Draft {
   id?: number
   kind: DeviceKind
@@ -72,13 +72,13 @@ function Field({ label, children, className }: { label: string; children: ReactN
   )
 }
 
-/** Port grupları düzenleyicisi: her satır aynı türde ardışık portlar (ör. 24 bakır PoE). */
+/** Port group editor: each row is consecutive ports of the same type (e.g. 24 copper PoE). */
 function PortGroups({ groups, onChange }: { groups: PortGroup[]; onChange: (groups: PortGroup[]) => void }) {
   const { t } = useTranslation()
   const set = (index: number, patch: Partial<PortGroup>) =>
     onChange(groups.map((g, i) => (i === index ? { ...g, ...patch } : g)))
 
-  // Önizleme: oluşacak port adları (ilk ve son birkaç tanesi).
+  // Preview: the port names that will be created (the first and last few).
   const names = expandPorts(groups).map((p) => p.name)
   const preview = names.length > 10 ? [...names.slice(0, 6), '…', ...names.slice(-3)] : names
 
@@ -171,7 +171,7 @@ function PortGroups({ groups, onChange }: { groups: PortGroup[]; onChange: (grou
         variant="outline"
         size="xs"
         onClick={() => {
-          // Yeni grup bir öncekinin devamından numaralanır (ör. 24 bakır → SFP25).
+          // A new group is numbered continuing from the previous one (e.g. 24 copper → SFP25).
           const total = groups.reduce((sum, g) => sum + g.count, 0)
           onChange([...groups, { prefix: 'SFP', count: 2, kind: 'sfp', speed: '1G', start: total + 1 }])
         }}
@@ -360,8 +360,8 @@ function ProductForm({
 }
 
 /**
- * Ürün kataloğu: bölümlere göre (switch, kamera, WiFi…) ana liste ve kullanıcının kendi ürünleri,
- * marka / modele göre arama, ürün ekleme ve düzenleme.
+ * Product catalog: the main list and the user's own products by section (switch, camera, WiFi…),
+ * search by brand / model, and adding and editing products.
  */
 export function CatalogDialog({ kind, onClose }: { kind?: string; onClose: () => void }) {
   const { t } = useTranslation()
@@ -375,7 +375,7 @@ export function CatalogDialog({ kind, onClose }: { kind?: string; onClose: () =>
     kind === 'brands' ? 'brands' : (DEVICE_KINDS as readonly string[]).includes(kind ?? '') ? (kind as DeviceKind) : 'all',
   )
   const [query, setQuery] = useState('')
-  /** Marka süzgeci (marka adı; boşsa tümü). */
+  /** Brand filter (brand name; all when empty). */
   const [brand, setBrand] = useState('')
   const [source, setSource] = useState<Source>('all')
   const [editing, setEditing] = useState<Draft | null>(null)
@@ -388,7 +388,7 @@ export function CatalogDialog({ kind, onClose }: { kind?: string; onClose: () =>
     return map
   }, [catalog])
 
-  // Arama: her kelime marka, model ya da açıklamada geçmeli ("cisco 24p" gibi).
+  // Search: every word must appear in the brand, model or description (e.g. "cisco 24p").
   const words = query.toLocaleLowerCase('tr').split(/\s+/).filter(Boolean)
   const rows = catalog
     .filter((m) => section === 'all' || section === 'brands' || m.kind === section)
@@ -418,7 +418,7 @@ export function CatalogDialog({ kind, onClose }: { kind?: string; onClose: () =>
   return (
     <Modal title={t('catalog.title')} onClose={onClose} className="max-w-[min(96vw,1200px)]">
       <div className="flex h-[70vh] gap-4">
-        {/* Bölümler */}
+        {/* Sections */}
         <nav className="hidden w-44 shrink-0 space-y-0.5 overflow-y-auto sm:block" aria-label={t('catalog.sections')}>
           {(['all', ...SECTIONS] as const).map((k) => (
             <button
@@ -461,7 +461,7 @@ export function CatalogDialog({ kind, onClose }: { kind?: string; onClose: () =>
               onDone={(saved) => {
                 setEditing(null)
                 if (saved) {
-                  // Kaydedilen ürün listede görünsün: aramayı temizle, ürünün bölümüne geç.
+                  // Make the saved product visible in the list: clear the search, switch to the product's section.
                   setQuery('')
                   setBrand('')
                   setSection(saved.kind)
@@ -496,7 +496,7 @@ export function CatalogDialog({ kind, onClose }: { kind?: string; onClose: () =>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                {/* Dar ekranda bölüm listesi yerine açılır menü. */}
+                {/* A dropdown instead of the section list on narrow screens. */}
                 <select
                   value={section}
                   onChange={(e) => setSection(e.target.value as Section)}

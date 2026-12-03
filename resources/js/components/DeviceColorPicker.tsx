@@ -6,15 +6,15 @@ import { DEVICE_MORE_PASTELS, DEVICE_PASTELS, DEVICE_POWDER, DEVICE_WHITE } from
 
 interface Props {
   value: string | undefined
-  /** `undefined`: temanın varsayılan rengine dön. */
+  /** `undefined`: revert to the theme's default color. */
   onChange: (color: string | undefined) => void
 }
 
-/** Cihaz kutusunun zemin rengi: varsayılan, beyaz, pudra, 20 pastel ve açılır "Diğer renkler". */
+/** Background color of the device box: default, white, powder, 20 pastels and an expandable "More colors". */
 export function DeviceColorPicker({ value, onChange }: Props) {
   const { t } = useTranslation()
   const current = value?.toLowerCase()
-  // Seçili renk ek paletteyse bölüm açık başlar.
+  // The section starts open if the selected color is in the extra palette.
   const [more, setMore] = useState(() => current !== undefined && DEVICE_MORE_PASTELS.includes(current))
 
   const swatch = (color: string, label?: string) => (

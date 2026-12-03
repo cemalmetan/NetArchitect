@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
-/** Kullanıcının kendi bilgileri ve çıktılarda kullanılan firma bilgileri. */
+/** The user's own details and the company details used in printouts. */
 class ProfileController extends Controller
 {
     public function update(Request $request): JsonResponse
@@ -28,7 +28,7 @@ class ProfileController extends Controller
             'company_email' => ['nullable', 'email', 'max:160'],
             'company_website' => ['nullable', 'string', 'max:255'],
             'company_tax' => ['nullable', 'string', 'max:160'],
-            // Logo yalnızca kullanıcının kendi yükleme klasöründen olabilir.
+            // The logo may only come from the user's own upload folder.
             'company_logo' => ['nullable', 'string', 'max:300', 'regex:#^/uploads/'.$user->id.'/[A-Za-z0-9]+\.(png|jpe?g|webp|gif)$#'],
         ]);
 

@@ -129,14 +129,14 @@
     }
 }
 /*
- * Hatlar opak kutuların altında çizilir (bkz. stores/topology.ts, EDGE_Z). Hat etiketleri ve
- * yol düzenleme tutamaçları ise her şeyin üstünde kalır; aksi hâlde okunmaz ve tıklanamaz.
+ * Links are drawn under opaque boxes (see stores/topology.ts, EDGE_Z). Link labels and
+ * path-editing handles stay above everything; otherwise they are unreadable and unclickable.
  */
 .react-flow__edgelabel-renderer {
   z-index: 3000;
 }
 
-/* Hatlarda veri akışı: noktalar yol boyunca kaynaktan hedefe kayar (bkz. LinkEdgeView). */
+/* Data flow on links: dots slide along the path from source to target (see LinkEdgeView). */
 @keyframes link-flow {
   to {
     stroke-dashoffset: -18;
@@ -151,7 +151,8 @@
   }
 }
 
-/* Cihaz kutusunun zemini (açık temada beyaz, koyu temada siyah); renkli port şeridi bununla karıştırılır. */
+/* Device box background (white in the light theme, black in the dark theme); the coloured port strip is
+   mixed with it. */
 .device-box {
   --device-bg: #fff;
 }

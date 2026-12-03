@@ -13,7 +13,7 @@ class AppShellTest extends TestCase
 
     public function test_any_page_url_serves_the_app_shell(): void
     {
-        // Testte derlenmiş dosyalar olmayabilir; @vite yönergesini devre dışı bırak.
+        // Built files may not exist in tests; disable the @vite directive.
         $this->withoutVite();
 
         $this->get('/')->assertOk()->assertSee('id="root"', escape: false);

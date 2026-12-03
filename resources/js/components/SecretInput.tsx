@@ -9,15 +9,15 @@ import { cn } from '@/lib/utils'
 interface Props {
   value: string
   onChange: (value: string) => void
-  /** Dışarıdan yönetilen görünürlük (tabloda "tüm şifreleri göster"); verilmezse kendi düğmesi olur. */
+  /** Externally managed visibility ("show all passwords" in the table); without it the field gets its own button. */
   revealed?: boolean
   className?: string
   'aria-label'?: string
 }
 
 /**
- * Maskeli şifre alanı. type="text" + CSS maskesi kullanılır: tarayıcının parola kaydetme
- * önerisini tetiklemez ve kayıtlı parolaları otomatik doldurmaz.
+ * Masked password field. Uses type="text" + a CSS mask: it does not trigger the browser's
+ * save-password prompt and does not autofill saved passwords.
  */
 export function SecretInput({ value, onChange, revealed, className, ...rest }: Props) {
   const { t } = useTranslation()

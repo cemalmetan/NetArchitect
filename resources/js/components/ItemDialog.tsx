@@ -18,7 +18,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** Client cihazının (kamera, PC…) tüm ayrıntıları: kimlik, ağ, giriş bilgileri, konum ve resimler. */
+/** All details of a client device (camera, PC…): identity, network, login credentials, location and images. */
 export function ItemDialog({ itemId, onClose }: { itemId: string; onClose: () => void }) {
   const { t } = useTranslation()
   const item = useTopology((s) => s.items.find((i) => i.id === itemId))
@@ -31,7 +31,7 @@ export function ItemDialog({ itemId, onClose }: { itemId: string; onClose: () =>
   })
   const updateItem = useTopology((s) => s.updateItem)
 
-  // Pencere açıkken kayıt silindiyse gösterecek bir şey kalmaz.
+  // If the record is deleted while the dialog is open, there is nothing left to show.
   if (!item) return null
   const set = (patch: Parameters<typeof updateItem>[1]) => updateItem(item.id, patch)
 

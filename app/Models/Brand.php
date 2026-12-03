@@ -5,8 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Ürün markası (üretici). Ortaktır: herkes görür, yalnızca yönetici ekler / düzenler. Ürünlere
- * adıyla bağlanır (device_models.vendor, büyük / küçük harf duyarsız).
+ * Product brand (manufacturer). Shared: everyone sees it, only administrators add / edit. Linked to
+ * products by name (device_models.vendor, case-insensitive).
  */
 class Brand extends Model
 {

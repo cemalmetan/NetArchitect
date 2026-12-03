@@ -11,7 +11,7 @@ class Project extends Model
 
     protected function casts(): array
     {
-        // Belge cihaz giriş bilgisi notlarını içerebilir; veritabanında APP_KEY ile şifreli durur.
+        // The document may contain device login notes; it is stored encrypted with APP_KEY in the database.
         return ['data' => 'encrypted:array'];
     }
 

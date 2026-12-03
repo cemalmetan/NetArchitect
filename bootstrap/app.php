@@ -23,9 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
             $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
         }
 
-        // Proje belgesi olduğu gibi saklanmalı: varsayılan ara katmanlar boş metinleri null'a
-        // çevirir ve metinlerin başındaki / sonundaki boşluğu kırpar; bu, belgedeki boş alanları
-        // bozar ve notlardaki satır sonlarını siler.
+        // The project document must be stored as is: the default middleware converts empty strings to
+        // null and trims leading / trailing whitespace, which breaks empty fields in the document
+        // and removes line breaks in notes.
         $isProjectDocument = fn (Request $request): bool => $request->is('api/projects', 'api/projects/*');
         $middleware->convertEmptyStringsToNull(except: [$isProjectDocument]);
         $middleware->trimStrings(except: [$isProjectDocument]);

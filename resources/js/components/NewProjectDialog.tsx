@@ -8,7 +8,7 @@ import { useTopology } from '@/stores/topology'
 import { VLAN_COLORS } from '@/topology/types'
 import type { Vlan } from '@/topology/types'
 
-/** Düzenlenirken numara metin olarak tutulur; boş satıra izin vermek için. */
+/** While editing, the number is kept as text, to allow an empty row. */
 interface Row {
   key: number
   id: string
@@ -17,7 +17,7 @@ interface Row {
   color: string
 }
 
-/** Sık kullanılan bir başlangıç listesi; adlar çeviriden gelir. */
+/** A commonly used starting list; the names come from the translation. */
 const SUGGESTED = [
   { id: 1, key: 'management' },
   { id: 10, key: 'server' },
@@ -33,7 +33,7 @@ function toRow(vlan: Vlan): Row {
   return { key: nextKey++, id: String(vlan.id), name: vlan.name, subnet: vlan.subnet, color: vlan.color }
 }
 
-/** Yeni proje penceresi: proje adı ve projeye baştan eklenecek VLAN listesi. */
+/** New project dialog: the project name and the list of VLANs to add to the project from the start. */
 export function NewProjectDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const currentVlans = useTopology((s) => s.vlans)
@@ -51,7 +51,7 @@ export function NewProjectDialog({ onClose }: { onClose: () => void }) {
     )
 
   const [name, setName] = useState(t('project.newDefault'))
-  // Açık projede VLAN varsa onlarla, yoksa önerilen listeyle başla.
+  // Start with the open project's VLANs if it has any, otherwise with the suggested list.
   const [rows, setRows] = useState<Row[]>(() =>
     currentVlans.length ? currentVlans.map(toRow) : suggested(),
   )
@@ -78,7 +78,7 @@ export function NewProjectDialog({ onClose }: { onClose: () => void }) {
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    // Numarası boş bırakılan satırlar yok sayılır.
+    // Rows whose number is left empty are ignored.
     const filled = rows.filter((r) => r.id.trim() !== '')
     const ids = filled.map((r) => Number(r.id))
     if (ids.some((n) => !Number.isInteger(n) || n < 1 || n > 4094)) {
