@@ -8,6 +8,8 @@ export type Dialog =
   | { type: 'profile' }
   | { type: 'catalog'; kind?: string }
   | { type: 'device'; nodeId: string }
+  /** Cihazın modelini katalogdaki başka bir ürünle değiştirme. */
+  | { type: 'model'; nodeId: string }
   /** `back` verilirse pencere kapanınca oraya dönülür (ör. client tablosu). */
   | { type: 'item'; itemId: string; back?: { type: 'clients'; locationId?: string } }
   /** Client tablosu; isteğe bağlı olarak bir lokasyona süzülmüş açılır. */

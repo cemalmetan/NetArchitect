@@ -22,6 +22,7 @@ import { Catalog, MODEL_MIME } from '@/components/Catalog'
 import { CatalogDialog } from '@/components/CatalogDialog'
 import { ClientTable } from '@/components/ClientTable'
 import { DeviceDialog } from '@/components/DeviceDialog'
+import { ModelDialog } from '@/components/ModelDialog'
 import { ExportDialog } from '@/components/ExportDialog'
 import { ItemDialog } from '@/components/ItemDialog'
 import { DeviceNodeView } from '@/components/DeviceNodeView'
@@ -136,6 +137,7 @@ function Dialogs({ onLogout }: { onLogout: () => void }) {
 
   if (dialog?.type === 'vlans') return <VlanDialog onClose={close} />
   if (dialog?.type === 'device') return <DeviceDialog nodeId={dialog.nodeId} onClose={close} />
+  if (dialog?.type === 'model') return <ModelDialog nodeId={dialog.nodeId} onClose={close} />
   if (dialog?.type === 'export') return <ExportDialog onClose={close} />
   if (dialog?.type === 'profile') return <ProfileDialog onClose={close} onLogout={onLogout} />
   if (dialog?.type === 'catalog') return <CatalogDialog kind={dialog.kind} onClose={close} />

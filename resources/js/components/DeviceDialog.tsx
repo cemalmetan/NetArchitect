@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, Replace } from 'lucide-react'
 import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +7,7 @@ import { Modal } from '@/components/Modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTopology } from '@/stores/topology'
+import { useUi } from '@/stores/ui'
 
 const fieldClass =
   'w-full rounded-md border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -54,6 +55,14 @@ export function DeviceDialog({ nodeId, onClose }: { nodeId: string; onClose: () 
               <Input value={data.model} onChange={(e) => set({ model: e.target.value })} />
             </Field>
           </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => useUi.getState().open({ type: 'model', nodeId: node.id })}
+          >
+            <Replace />
+            {t('device.changeModel')}
+          </Button>
           <div className="grid grid-cols-2 gap-2">
             <Field label={t('device.ip')}>
               <Input

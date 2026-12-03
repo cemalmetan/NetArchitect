@@ -171,7 +171,24 @@
     "details": "Details",
     "detailsHint": "Vendor, serial no., username / password, note and images.",
     "credentials": "Management login",
-    "links": "Links: which port goes where"
+    "links": "Links: which port goes where",
+    "changeModel": "Change model"
+  },
+  "modelChange": {
+    "title": "Change model",
+    "current": "Current model",
+    "none": "No model set",
+    "portCount": "{{count}} ports",
+    "kind": "Section",
+    "products": "Catalog products",
+    "empty": "No product matches the search.",
+    "replacePorts": "Also replace the ports with the new model's",
+    "keepPorts": "Only vendor, model and type change; ports and links stay as they are.",
+    "portChange": "Ports: {{from}} → {{to}}.",
+    "kept": "{{count}} links / end devices stay in place.",
+    "dropped": "Ports with no match on the new model",
+    "lost": "{{edges}} links will be removed, {{items}} end devices unassigned from their port (not deleted).",
+    "apply": "Apply"
   },
   "port": {
     "title": "Port",

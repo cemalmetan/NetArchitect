@@ -1,4 +1,4 @@
-import { FileText, ListChecks, MonitorSmartphone, Pencil, Plus, Tags, Trash2 } from 'lucide-react'
+import { FileText, ListChecks, MonitorSmartphone, Pencil, Plus, Replace, Tags, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -267,7 +267,19 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
         </select>
       </Field>
       <Field label={t('device.model')}>
-        <Input value={data.model} onChange={(e) => updateDevice(node.id, { model: e.target.value })} />
+        <div className="flex gap-1.5">
+          <Input value={data.model} onChange={(e) => updateDevice(node.id, { model: e.target.value })} />
+          <Button
+            variant="outline"
+            size="icon"
+            className="shrink-0"
+            aria-label={t('device.changeModel')}
+            title={t('device.changeModel')}
+            onClick={() => useUi.getState().open({ type: 'model', nodeId: node.id })}
+          >
+            <Replace />
+          </Button>
+        </div>
       </Field>
       <Field label={t('device.ip')}>
         <Input

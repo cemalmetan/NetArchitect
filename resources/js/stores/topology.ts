@@ -13,6 +13,7 @@ import {
   planSwitches,
   renumberSwitchSfps,
 } from '@/topology/types'
+import { planModelChange } from '@/topology/modelChange'
 import type {
   CanvasNode,
   DeviceData,
@@ -84,6 +85,12 @@ export interface TopologyState {
   connect: (connection: Connection) => void
   addDevice: (model: DeviceModel, position: XYPosition, locationId?: string | null) => void
   updateDevice: (nodeId: string, patch: Partial<DeviceData>) => void
+  /**
+   * Cihazı katalogdaki başka bir modele geçirir: marka, model, tür ve (`ports` doğruysa) portlar.
+   * Eşleşen portlar ayarlarını, hatlarını ve uç cihazlarını korur; karşılığı olmayan portlardaki
+   * hatlar kaldırılır, uç cihazlar porttan çıkarılır (bkz. topology/modelChange.ts).
+   */
+  changeModel: (nodeId: string, product: DeviceModel, ports: boolean) => void
   /**
    * Cihazı bir lokasyona taşır ya da (null) lokasyondan çıkarır. `keepPosition` doğruysa
    * ekrandaki yeri korunur (sürükleyip bırakma); değilse hedef çerçevenin içine yerleştirilir.
@@ -639,6 +646,25 @@ export const useTopology = create<TopologyState>((set, get) => ({
     set((state) => ({
       nodes: state.nodes.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...patch } } : n)),
     })),
+
+  changeModel: (nodeId, product, ports) =>
+    set((state) => {
+      const node = state.nodes.find((n) => n.id === nodeId)
+      if (!node) return state
+      const info = { vendor: product.vendor, model: product.model, kind: product.kind }
+      if (!ports) {
+        return { nodes: state.nodes.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...info } } : n)) }
+      }
+      const plan = planModelChange(nodeId, node.data.ports, product, state.edges, state.items)
+      const lostEdges = new Set(plan.lostEdges.map((e) => e.id))
+      const lostItems = new Set(plan.lostItems.map((i) => i.id))
+      return {
+        selectedPorts: null,
+        nodes: state.nodes.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...info, ports: plan.ports } } : n)),
+        edges: state.edges.filter((e) => !lostEdges.has(e.id)),
+        items: state.items.map((i) => (lostItems.has(i.id) ? { ...i, nodeId: null, portId: null } : i)),
+      }
+    }),
 
   reparent: (nodeId, locationId, keepPosition = false) =>
     set((state) => {

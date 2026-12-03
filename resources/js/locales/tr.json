@@ -171,7 +171,24 @@
     "details": "Ayrıntılar",
     "detailsHint": "Marka, seri no, kullanıcı adı / şifre, not ve resimler.",
     "credentials": "Yönetim girişi",
-    "links": "Bağlantılar: hangi port nereye gidiyor"
+    "links": "Bağlantılar: hangi port nereye gidiyor",
+    "changeModel": "Modeli değiştir"
+  },
+  "modelChange": {
+    "title": "Modeli değiştir",
+    "current": "Şu anki model",
+    "none": "Model girilmemiş",
+    "portCount": "{{count}} port",
+    "kind": "Bölüm",
+    "products": "Katalog ürünleri",
+    "empty": "Aramaya uyan ürün yok.",
+    "replacePorts": "Portları da yeni modele göre değiştir",
+    "keepPorts": "Yalnızca marka, model ve tür değişir; portlar ve hatlar olduğu gibi kalır.",
+    "portChange": "Portlar: {{from}} → {{to}}.",
+    "kept": "{{count}} hat / uç cihaz yerinde kalır.",
+    "dropped": "Yeni modelde karşılığı olmayan portlar",
+    "lost": "{{edges}} hat kaldırılacak, {{items}} uç cihaz porttan çıkarılacak (silinmez).",
+    "apply": "Uygula"
   },
   "port": {
     "title": "Port",
