@@ -325,12 +325,13 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
         data.kind === 'router' ? 'min-w-64' : 'min-w-44',
         selected && 'ring-2 ring-ring',
       )}
-      data-tinted={tint ? '' : undefined}
-      style={{ borderColor: HEADER[data.kind], ...(tint ? { '--device-bg': tint } : {}) } as CSSProperties}
+      // Renk verilmişse çerçeve başlık renginin biraz koyusu (açık pastel / beyaz da beyaz tuvalde seçilsin).
+      style={{ borderColor: tint ? `color-mix(in oklab, ${tint} 78%, black)` : HEADER[data.kind] }}
     >
       <div
-        className="relative z-10 flex items-center justify-between gap-3 px-3 py-1.5 text-white"
-        style={{ background: HEADER[data.kind] }}
+        // Pastel başlıkta beyaz yazı okunmaz; koyu yazı kullanılır.
+        className={cn('relative z-10 flex items-center justify-between gap-3 px-3 py-1.5', tint ? 'text-slate-900' : 'text-white')}
+        style={{ background: tint ?? HEADER[data.kind] }}
       >
         <span className="flex items-center gap-2">
           <BrandBadge vendor={data.vendor} />
@@ -347,7 +348,11 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
         {data.ip && <span className="font-mono font-medium">{data.ip}</span>}
       </div>
 
-      <div className={cn('nodrag flex items-end gap-3 px-3 pt-2 pb-4', singleRow ? 'flex-nowrap' : 'flex-wrap')}>
+      <div
+        className={cn('nodrag flex items-end gap-3 px-3 pt-2 pb-4', singleRow ? 'flex-nowrap' : 'flex-wrap')}
+        // Port şeridi başlık renginin çok açık tonu; alttaki açıklamalar zemin renginde kalır.
+        style={tint ? { background: `color-mix(in oklab, ${tint} 50%, var(--device-bg))` } : undefined}
+      >
         {groupByKind(data.ports).map((group) => (
           <div
             key={group[0].id}
@@ -374,8 +379,8 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
               const gutter = facesUp ? 3 + (lane % 2) * 3 : 5 + (lane % 3) * 4
               const leadColor =
                 port.mode === 'access' && port.vlans.length
-                  ? (vlans.get(port.vlans[0])?.color ?? 'var(--lead-foreground, var(--foreground))')
-                  : 'var(--lead-foreground, var(--foreground))'
+                  ? (vlans.get(port.vlans[0])?.color ?? 'var(--foreground)')
+                  : 'var(--foreground)'
               return (
                 <Handle
                   key={port.id}

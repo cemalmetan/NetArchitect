@@ -173,10 +173,10 @@
     "credentials": "Yönetim girişi",
     "links": "Bağlantılar: hangi port nereye gidiyor",
     "changeModel": "Modeli değiştir",
-    "color": "Kutu rengi"
+    "color": "Başlık rengi"
   },
   "deviceColor": {
-    "default": "Varsayılan (tema rengi)",
+    "default": "Varsayılan (cihaz türünün rengi)",
     "white": "Beyaz",
     "powder": "Pudra",
     "more": "Diğer renkler"

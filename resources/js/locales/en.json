@@ -173,10 +173,10 @@
     "credentials": "Management login",
     "links": "Links: which port goes where",
     "changeModel": "Change model",
-    "color": "Box color"
+    "color": "Header color"
   },
   "deviceColor": {
-    "default": "Default (theme color)",
+    "default": "Default (device type color)",
     "white": "White",
     "powder": "Powder",
     "more": "More colors"
