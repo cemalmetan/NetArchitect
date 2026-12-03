@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Auth\LoginThrottle;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -89,15 +90,20 @@ class UserApiTest extends TestCase
     {
         $this->actingAs($this->admin(), 'api');
         $user = User::factory()->create();
-        $user->forceFill(['failed_login_attempts' => 2, 'locked_until' => now()->addHours(3)])->save();
+        $throttle = app(LoginThrottle::class);
+        $lock = fn () => collect(range(1, 3))->each(fn () => $throttle->fail($user->email, '203.0.113.9'));
 
-        $this->getJson('/api/users')->assertJsonFragment(['id' => $user->id, 'locked_until' => $user->locked_until->toIso8601String()]);
+        $lock();
+        $until = $throttle->lockedUntil($user->email);
+        $this->assertNotNull($until);
+        $this->getJson('/api/users')->assertJsonFragment(['id' => $user->id, 'locked_until' => $until->toIso8601String()]);
 
         $this->putJson("/api/users/{$user->id}", ['password' => 'brand-new-pass'])->assertOk()->assertJsonPath('locked_until', null);
         $this->assertTrue(Hash::check('brand-new-pass', $user->fresh()->password));
 
-        $user->forceFill(['locked_until' => now()->addHours(3)])->save();
+        $lock();
         $this->putJson("/api/users/{$user->id}", ['unlock' => true])->assertOk()->assertJsonPath('locked_until', null);
+        $this->assertNull($throttle->lockedUntil($user->email));
     }
 
     public function test_command_creates_an_administrator_and_resets_passwords(): void
@@ -107,11 +113,14 @@ class UserApiTest extends TestCase
         $user = User::where('email', 'boss@example.test')->firstOrFail();
         $this->assertTrue($user->is_admin);
 
-        $user->forceFill(['locked_until' => now()->addHour(), 'disabled_at' => now()])->save();
+        $user->forceFill(['disabled_at' => now()])->save();
+        foreach (range(1, 3) as $i) {
+            app(LoginThrottle::class)->fail('boss@example.test', '203.0.113.9');
+        }
         $this->artisan('netarchitect:user', ['email' => 'boss@example.test', '--password' => 'second-pass-2'])->assertSuccessful();
         $user->refresh();
         $this->assertTrue(Hash::check('second-pass-2', $user->password));
-        $this->assertNull($user->locked_until);
+        $this->assertNull(app(LoginThrottle::class)->lockedUntil('boss@example.test'));
         $this->assertNull($user->disabled_at);
 
         $this->artisan('netarchitect:user', ['email' => 'x@example.test', '--name' => 'X', '--password' => 'short'])->assertFailed();

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Auth\LoginThrottle;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
@@ -48,15 +49,13 @@ class CreateUser extends Command
         $user ??= new User(['email' => $email]);
         $created = ! $user->exists;
         $user->fill(['name' => $name, 'password' => $password]);
-        $user->forceFill([
-            'failed_login_attempts' => 0,
-            'locked_until' => null,
-            'disabled_at' => null,
-        ]);
+        $user->forceFill(['disabled_at' => null]);
         if ($this->option('admin')) {
             $user->forceFill(['is_admin' => true]);
         }
         $user->save();
+        // Lift any failed-login lock on this address, from every IP.
+        app(LoginThrottle::class)->clear($email);
 
         $role = $user->is_admin ? 'administrator' : 'user';
         $this->info($created

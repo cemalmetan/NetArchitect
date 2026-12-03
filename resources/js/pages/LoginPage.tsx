@@ -17,7 +17,7 @@ interface LoginResponse {
 }
 
 interface LoginError {
-  error?: 'invalid_credentials' | 'account_locked' | 'account_disabled'
+  error?: 'invalid_credentials' | 'account_locked' | 'ip_locked' | 'account_disabled'
   remaining_attempts?: number | null
   locked_until?: string
 }
@@ -83,12 +83,12 @@ export function LoginPage({ notice }: { notice?: string | null }) {
     if (err.response.status === 429) return t('login.tooMany')
     const body = err.response.data
     if (body.error === 'account_disabled') return t('login.disabled')
-    if (body.error === 'account_locked' && body.locked_until) {
+    if ((body.error === 'account_locked' || body.error === 'ip_locked') && body.locked_until) {
       const time = new Date(body.locked_until).toLocaleTimeString(i18n.language, {
         hour: '2-digit',
         minute: '2-digit',
       })
-      return t('login.locked', { time })
+      return t(body.error === 'ip_locked' ? 'login.ipLocked' : 'login.locked', { time })
     }
     if (mode === 'forgot') return t('login.network')
     const remaining =

@@ -229,7 +229,14 @@ and a list of every end device.
 ### Security
 
 - Login with **JWT** access tokens that refresh automatically while you work.
-- **3 failed logins lock the account for 3 hours.** Administrators can unlock it earlier.
+- **Failed-login limits that strangers cannot use to lock you out:**
+  - 3 failures for an account **from the same IP** lock that account on that IP for 3 hours — the
+    owner can still sign in from elsewhere;
+  - 20 failures from one IP (any accounts) block that IP for 1 hour;
+  - 10 failures for one account from any IPs lock it for 15 minutes.
+
+  Unknown addresses are counted the same way, so the answers never reveal which accounts exist.
+  Administrators can unlock an account early; a password reset also unlocks it.
 - Project data — including device credentials — is **encrypted in the database** with the
   application key (`APP_KEY`).
 - Uploaded images are stored under random names, limited to JPG / PNG / WebP / GIF up to 5 MB,
@@ -314,6 +321,15 @@ MAIL_FROM_ADDRESS=netarchitect@example.com
 
 With the default `MAIL_MAILER=log`, emails are written to `storage/logs/laravel.log` instead of
 being sent — handy for development.
+
+### Behind a reverse proxy
+
+Failed-login limits are counted per client IP. If NetArchitect runs behind a reverse proxy or load
+balancer, list its address(es) in `.env` so the real client IP is used:
+
+```env
+TRUSTED_PROXIES=10.0.0.5,10.0.0.6   # or * to trust any proxy
+```
 
 ## Running
 

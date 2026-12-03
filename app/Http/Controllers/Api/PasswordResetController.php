@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Auth\LoginThrottle;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -40,8 +41,9 @@ class PasswordResetController extends Controller
 
         $status = Password::reset($data, function (User $user, string $password) {
             $user->password = $password;
-            // A successful reset also lifts a failed-login lock.
-            $user->forceFill(['failed_login_attempts' => 0, 'locked_until' => null])->save();
+            $user->save();
+            // A successful reset also lifts any failed-login lock on the address.
+            app(LoginThrottle::class)->clear($user->email);
         });
 
         if ($status !== Password::PASSWORD_RESET) {

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Auth\LoginThrottle;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -11,49 +13,43 @@ use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException;
 
 class AuthController extends Controller
 {
-    /** Kilitlenmeden önce izin verilen hatalı giriş sayısı. */
-    public const MAX_ATTEMPTS = 3;
+    /**
+     * Bcrypt hash of a random string: checked against when the address is unknown, so a wrong
+     * address takes as long to answer as a wrong password.
+     */
+    private const DUMMY_HASH = '$2y$12$Q2v0c1Z1bE5xYk9nR3p4UeQ8tF9yWJt0oD5zK6vX1mN2bL3cH4dGu';
 
-    /** Kilit süresi (saat). */
-    public const LOCK_HOURS = 3;
-
-    public function login(Request $request): JsonResponse
+    public function login(Request $request, LoginThrottle $throttle): JsonResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
+        $email = mb_strtolower(trim($credentials['email']));
+        $ip = (string) $request->ip();
 
-        $user = User::where('email', $credentials['email'])->first();
-
-        if ($user?->isLocked()) {
-            return $this->lockedResponse($user);
+        // While locked, even the right password is refused.
+        if ($lock = $throttle->lock($email, $ip)) {
+            return $this->lockedResponse($lock);
         }
 
-        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
-            if ($user) {
-                $user->failed_login_attempts++;
+        $user = User::where('email', $email)->first();
+        $valid = Hash::check($credentials['password'], $user->password ?? self::DUMMY_HASH);
 
-                if ($user->failed_login_attempts >= self::MAX_ATTEMPTS) {
-                    $user->failed_login_attempts = 0;
-                    $user->locked_until = now()->addHours(self::LOCK_HOURS);
-                    $user->save();
-
-                    return $this->lockedResponse($user);
-                }
-
-                $user->save();
+        if (! $user || ! $valid) {
+            // Unknown addresses are counted like real ones, so the answer does not reveal accounts.
+            $result = $throttle->fail($email, $ip);
+            if ($result['lock']) {
+                return $this->lockedResponse($result['lock']);
             }
 
             return response()->json([
                 'error' => 'invalid_credentials',
-                'remaining_attempts' => $user
-                    ? self::MAX_ATTEMPTS - $user->failed_login_attempts
-                    : null,
+                'remaining_attempts' => $result['remaining'],
             ], 401);
         }
 
-        $user->forceFill(['failed_login_attempts' => 0, 'locked_until' => null])->save();
+        $throttle->succeed($email, $ip);
 
         // Checked only after a correct password, so strangers cannot learn which accounts are disabled.
         if ($user->isDisabled()) {
@@ -109,11 +105,13 @@ class AuthController extends Controller
         ]);
     }
 
-    private function lockedResponse(User $user): JsonResponse
+    /** @param array{scope: string, until: CarbonInterface} $lock */
+    private function lockedResponse(array $lock): JsonResponse
     {
         return response()->json([
-            'error' => 'account_locked',
-            'locked_until' => $user->locked_until->toIso8601String(),
+            // "ip_locked": too many failures from this connection; otherwise the address is locked.
+            'error' => $lock['scope'] === 'ip' ? 'ip_locked' : 'account_locked',
+            'locked_until' => $lock['until']->toIso8601String(),
         ], 423);
     }
 }

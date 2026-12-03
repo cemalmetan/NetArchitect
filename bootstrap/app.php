@@ -16,6 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // Disabled accounts are refused on every authenticated request (see EnsureUserIsActive).
         $middleware->alias(['active' => \App\Http\Middleware\EnsureUserIsActive::class]);
 
+        // Behind a reverse proxy or load balancer, list its address(es) in TRUSTED_PROXIES (or "*")
+        // so the client's real IP is used — login limits are counted per IP.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+
         // Proje belgesi olduğu gibi saklanmalı: varsayılan ara katmanlar boş metinleri null'a
         // çevirir ve metinlerin başındaki / sonundaki boşluğu kırpar; bu, belgedeki boş alanları
         // bozar ve notlardaki satır sonlarını siler.

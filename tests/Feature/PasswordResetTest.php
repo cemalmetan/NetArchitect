@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Auth\LoginThrottle;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,7 +18,9 @@ class PasswordResetTest extends TestCase
     {
         Notification::fake();
         $user = User::factory()->create(['email' => 'ayse@example.test']);
-        $user->forceFill(['locked_until' => now()->addHours(3)])->save();
+        foreach (range(1, 3) as $i) {
+            app(LoginThrottle::class)->fail('ayse@example.test', '203.0.113.9');
+        }
 
         $this->postJson('/api/auth/forgot-password', ['email' => 'Ayse@Example.test'])->assertOk();
 
@@ -39,7 +42,7 @@ class PasswordResetTest extends TestCase
 
         $user->refresh();
         $this->assertTrue(Hash::check('new-pass-123', $user->password));
-        $this->assertNull($user->locked_until);
+        $this->assertNull(app(LoginThrottle::class)->lockedUntil('ayse@example.test'));
 
         // The link works only once.
         $this->postJson('/api/auth/reset-password', [

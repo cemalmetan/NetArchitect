@@ -34,8 +34,6 @@ class User extends Authenticatable implements JWTSubject
     protected $hidden = [
         'password',
         'remember_token',
-        'failed_login_attempts',
-        'locked_until',
         'disabled_at',
     ];
 
@@ -43,11 +41,6 @@ class User extends Authenticatable implements JWTSubject
     public function projects(): HasMany
     {
         return $this->hasMany(Project::class);
-    }
-
-    public function isLocked(): bool
-    {
-        return $this->locked_until !== null && $this->locked_until->isFuture();
     }
 
     /** Disabled by an administrator: cannot sign in, existing sessions are refused. */
@@ -77,7 +70,6 @@ class User extends Authenticatable implements JWTSubject
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'locked_until' => 'datetime',
             'disabled_at' => 'datetime',
             'is_admin' => 'boolean',
         ];

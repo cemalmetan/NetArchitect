@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Auth\LoginThrottle;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +17,8 @@ use Illuminate\Validation\ValidationException;
  */
 class UserController extends Controller
 {
+    public function __construct(private LoginThrottle $throttle) {}
+
     public function index(Request $request): JsonResponse
     {
         $this->ensureAdmin($request);
@@ -85,11 +88,11 @@ class UserController extends Controller
         if (array_key_exists('disabled', $data)) {
             $user->forceFill(['disabled_at' => $data['disabled'] ? ($user->disabled_at ?? now()) : null]);
         }
-        // A new password or an explicit unlock clears the failed-login lock.
-        if (! empty($data['unlock']) || ! empty($data['password'])) {
-            $user->forceFill(['failed_login_attempts' => 0, 'locked_until' => null]);
-        }
         $user->save();
+        // A new password or an explicit unlock lifts failed-login locks on the address, from every IP.
+        if (! empty($data['unlock']) || ! empty($data['password'])) {
+            $this->throttle->clear($user->email);
+        }
 
         return response()->json($this->present($user->loadCount('projects')));
     }
@@ -113,7 +116,7 @@ class UserController extends Controller
             'email' => $user->email,
             'is_admin' => (bool) $user->is_admin,
             'disabled' => $user->isDisabled(),
-            'locked_until' => $user->isLocked() ? $user->locked_until->toIso8601String() : null,
+            'locked_until' => $this->throttle->lockedUntil($user->email)?->toIso8601String(),
             'projects_count' => $user->projects_count ?? 0,
             'created_at' => $user->created_at?->toIso8601String(),
         ];
