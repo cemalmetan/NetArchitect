@@ -8,6 +8,8 @@ All notable changes to NetArchitect are documented here. The format follows
 
 ### Added
 
+- Copy, paste and duplicate devices and locations (Ctrl+C, Ctrl+V, Ctrl+D and a Duplicate
+  button), with their links and client devices, free names and no duplicate IPs or serials.
 - Undo / redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z and toolbar buttons) for every change to a project,
   up to 100 steps; drags and typing are grouped into single steps.
 - Screenshots of a fictional demo project in the README.

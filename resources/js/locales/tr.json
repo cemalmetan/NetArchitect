@@ -62,6 +62,15 @@
     "undo": "Geri al (Ctrl+Z)",
     "redo": "Yinele (Ctrl+Y)"
   },
+  "clipboard": {
+    "copied": "{{count}} öğe (cihaz / lokasyon) kopyalandı. Ctrl+V ile yapıştırın.",
+    "pasted": "{{count}} öğe (cihaz / lokasyon) yapıştırıldı.",
+    "duplicated": "{{count}} öğe (cihaz / lokasyon) çoğaltıldı.",
+    "nothing": "Önce tuvalde cihaz ya da lokasyon seçin.",
+    "empty": "Yapıştırılacak bir şey yok. Cihaz ya da lokasyon seçip Ctrl+C'ye basın.",
+    "duplicate": "Çoğalt",
+    "duplicateHint": "Çoğalt (Ctrl+D). Kopyala ve yapıştır: Ctrl+C, Ctrl+V"
+  },
   "save": {
     "saved": "Kaydedildi",
     "dirty": "Kaydedilmedi",

@@ -62,6 +62,15 @@
     "undo": "Undo (Ctrl+Z)",
     "redo": "Redo (Ctrl+Y)"
   },
+  "clipboard": {
+    "copied": "Copied {{count}} (devices / locations). Paste with Ctrl+V.",
+    "pasted": "Pasted {{count}} (devices / locations).",
+    "duplicated": "Duplicated {{count}} (devices / locations).",
+    "nothing": "Select devices or locations on the canvas first.",
+    "empty": "Nothing to paste. Select devices or locations and press Ctrl+C.",
+    "duplicate": "Duplicate",
+    "duplicateHint": "Duplicate (Ctrl+D). Copy and paste: Ctrl+C, Ctrl+V"
+  },
   "save": {
     "saved": "Saved",
     "dirty": "Unsaved",

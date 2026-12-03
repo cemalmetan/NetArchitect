@@ -13,6 +13,7 @@ import {
   planSwitches,
   renumberSwitchSfps,
 } from '@/topology/types'
+import { copySelection, pasteClip, type Clip } from '@/topology/clipboard'
 import { History } from '@/topology/history'
 import { planModelChange } from '@/topology/modelChange'
 import type {
@@ -80,6 +81,10 @@ export interface TopologyState {
   canRedo: boolean
   undo: () => void
   redo: () => void
+  /** Copy / paste / duplicate the selected devices and locations; each returns how many were affected. */
+  copy: () => number
+  paste: () => number
+  duplicate: () => number
   load: (defaultName: string) => Promise<void>
   reset: () => void
   setProjectName: (name: string) => void
@@ -443,6 +448,25 @@ export const useTopology = create<TopologyState>((set, get) => ({
 
   undo: () => step('undo'),
   redo: () => step('redo'),
+
+  copy: () => {
+    const clip = copySelection(get())
+    if (!clip) return 0
+    clipboard = { clip, pastes: 0 }
+    return clip.locations.length + clip.nodes.length
+  },
+
+  paste: () => {
+    if (!clipboard || get().status !== 'ready') return 0
+    clipboard.pastes++
+    return insertClip(clipboard.clip, clipboard.pastes)
+  },
+
+  // Like copy + paste, but leaves the clipboard alone.
+  duplicate: () => {
+    const clip = copySelection(get())
+    return clip ? insertClip(clip, 1) : 0
+  },
 
   setProjectName: (projectName) =>
     set((state) => ({
@@ -1626,3 +1650,29 @@ useTopology.subscribe((state, previous) => {
   clearTimeout(settleTimer)
   settleTimer = setTimeout(() => settle(), SETTLE_MS)
 })
+
+// ---- Copy / paste -------------------------------------------------------------
+
+/** Kept in memory, so it also works between projects of the same session. */
+let clipboard: { clip: Clip; pastes: number } | null = null
+
+/** Adds the n-th paste of `clip`, selects only the copies, and returns how many devices and locations were added. */
+function insertClip(clip: Clip, n: number): number {
+  // A paste is one undo step of its own, even right after another change or paste.
+  settle(true)
+  const state = useTopology.getState()
+  const added = pasteClip(clip, state, n)
+  const unselect = <N extends { selected?: boolean }>(list: N[]) =>
+    list.map((n) => (n.selected ? { ...n, selected: false } : n))
+  useTopology.setState({
+    locations: [...unselect(state.locations), ...added.locations.map((l) => ({ ...l, deletable: false }))],
+    nodes: [...unselect(state.nodes), ...added.nodes],
+    edges: [...unselect(state.edges), ...added.edges.map((e) => ({ ...e, zIndex: EDGE_Z }))],
+    items: added.items.length ? [...state.items, ...added.items] : state.items,
+    selectedPorts: null,
+    selectedItemId: null,
+    activeLocationId: added.locations[0]?.id ?? state.activeLocationId,
+  })
+  settle(true)
+  return added.locations.length + added.nodes.length
+}

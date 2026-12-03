@@ -2,11 +2,17 @@ import { FolderPlus, Redo2, Trash2, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NewProjectDialog } from '@/components/NewProjectDialog'
+import { copySelection, duplicateSelection, pasteClipboard } from '@/lib/editActions'
 import { Button } from '@/components/ui/button'
 import { useTopology } from '@/stores/topology'
+import { useUi } from '@/stores/ui'
 
-/** Ctrl+Z / Cmd+Z undoes, Ctrl+Y / Ctrl+Shift+Z redoes. Text fields keep their own undo. */
-function useUndoShortcuts() {
+/**
+ * Ctrl+Z / Cmd+Z undoes, Ctrl+Y / Ctrl+Shift+Z redoes, Ctrl+C / Ctrl+V copy and paste the selected
+ * devices and locations, Ctrl+D duplicates them. Text fields keep their own shortcuts, and Ctrl+C
+ * still copies text when some is selected on the page.
+ */
+function useEditShortcuts() {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (!(event.ctrlKey || event.metaKey) || event.altKey) return
@@ -16,6 +22,13 @@ function useUndoShortcuts() {
       const { undo, redo } = useTopology.getState()
       if (key === 'z' && !event.shiftKey) undo()
       else if (key === 'y' || (key === 'z' && event.shiftKey)) redo()
+      // Copy / paste act on the canvas; not while a dialog covers it.
+      else if (useUi.getState().dialog && ['c', 'v', 'd'].includes(key)) return
+      else if (key === 'c' && !event.shiftKey) {
+        if (window.getSelection()?.toString()) return
+        copySelection()
+      } else if (key === 'v' && !event.shiftKey) pasteClipboard()
+      else if (key === 'd' && !event.shiftKey) duplicateSelection()
       else return
       event.preventDefault()
     }
@@ -35,7 +48,7 @@ export function ProjectBar() {
   const canRedo = useTopology((s) => s.canRedo)
   const { openProject, deleteProject, setProjectName, undo, redo } = useTopology.getState()
   const [creating, setCreating] = useState(false)
-  useUndoShortcuts()
+  useEditShortcuts()
 
   function remove() {
     if (window.confirm(t('project.confirmDelete', { name: projectName }))) {

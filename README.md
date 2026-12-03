@@ -79,6 +79,11 @@ and a list of every end device.
   the project name. Covers every change to the drawing and lists — deleting, moving, editing,
   importing — up to 100 steps per project; a whole drag or a typed word is one step. Inside a text
   field Ctrl+Z still undoes typing.
+- **Copy, paste and duplicate:** select devices or locations and press Ctrl+C / Ctrl+V, or Ctrl+D
+  (also the **Duplicate** button in the right panel). A copied location brings its devices and
+  client devices; links between copied devices come along. Copies get free names (SW-01 → SW-02,
+  Lobby → Lobby 2); serial numbers and MAC addresses are cleared and an IP is kept only if it is not
+  used yet. Copied location frames are placed beside the original. Works between projects too.
 - **New project dialog:** project name and an initial VLAN list. Start from a suggested list
   (1 Management, 10 Server, 20 Camera, 30 IP Phone, 40 Wi-Fi, 50 Guest), copy the VLANs of the open
   project, or start empty.

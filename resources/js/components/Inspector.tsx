@@ -1,4 +1,4 @@
-import { FileText, ListChecks, MonitorSmartphone, Pencil, Plus, Replace, Tags, Trash2 } from 'lucide-react'
+import { CopyPlus, FileText, ListChecks, MonitorSmartphone, Pencil, Plus, Replace, Tags, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +6,7 @@ import { DeviceColorPicker } from '@/components/DeviceColorPicker'
 import { ImageList } from '@/components/ImageList'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { duplicateSelection } from '@/lib/editActions'
 import { cn } from '@/lib/utils'
 import { useTopology } from '@/stores/topology'
 import { useUi } from '@/stores/ui'
@@ -104,10 +105,16 @@ function LocationEditor({ location }: { location: LocationNode }) {
         images={location.data.images}
         onChange={(images) => updateLocation(location.id, { images })}
       />
-      <Button variant="destructive" size="sm" onClick={remove}>
-        <Trash2 />
-        {t('location.delete')}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" onClick={duplicateSelection} title={t('clipboard.duplicateHint')}>
+          <CopyPlus />
+          {t('clipboard.duplicate')}
+        </Button>
+        <Button variant="destructive" size="sm" onClick={remove}>
+          <Trash2 />
+          {t('location.delete')}
+        </Button>
+      </div>
     </Section>
   )
 }
@@ -356,6 +363,10 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
           }
         >
           {t('device.selectAll')}
+        </Button>
+        <Button variant="outline" size="sm" onClick={duplicateSelection} title={t('clipboard.duplicateHint')}>
+          <CopyPlus />
+          {t('clipboard.duplicate')}
         </Button>
         <Button variant="destructive" size="sm" onClick={removeSelected}>
           <Trash2 />
