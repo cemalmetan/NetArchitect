@@ -282,30 +282,3 @@ async function compose(
 
   return canvas.toDataURL('image/png')
 }
-
-/**
- * Resmi yazdırma penceresine verir; tarayıcının yazdır penceresinden "PDF olarak kaydet" seçilir.
- * Görünmeyen bir çerçeve kullanılır; ana sayfa etkilenmez.
- */
-export function printImage(dataUrl: string, title: string) {
-  const frame = document.createElement('iframe')
-  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'
-  document.body.appendChild(frame)
-  const doc = frame.contentDocument as Document
-  const safeTitle = title.replace(/[<>&"]/g, '')
-  doc.open()
-  doc.write(`<!doctype html><html><head><title>${safeTitle}</title><style>
-    @page { size: landscape; margin: 8mm; }
-    html, body { margin: 0; height: 100%; }
-    body { display: flex; align-items: center; justify-content: center; }
-    img { max-width: 100%; max-height: 100vh; object-fit: contain; }
-  </style></head><body><img alt=""></body></html>`)
-  doc.close()
-  const image = doc.querySelector('img') as HTMLImageElement
-  image.onload = () => {
-    frame.contentWindow?.focus()
-    frame.contentWindow?.print()
-    setTimeout(() => frame.remove(), 1000)
-  }
-  image.src = dataUrl
-}

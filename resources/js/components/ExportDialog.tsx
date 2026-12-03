@@ -1,20 +1,41 @@
 import { FileImage, FileJson, FileUp, Image as ImageIcon, Printer } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '@/components/Modal'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { useAuth } from '@/stores/auth'
 import { useTopology } from '@/stores/topology'
 import { useTheme } from '@/stores/theme'
 import { download } from '@/topology/csv'
-import { printImage, renderPng, renderSvg } from '@/topology/exportImage'
+import { renderPng, renderSvg } from '@/topology/exportImage'
+import { PRINT_PAGES, printDocument } from '@/topology/printDoc'
+import type { PrintSettings } from '@/topology/printDoc'
 import type { ExportOptions, LegendText } from '@/topology/exportImage'
 import { LINK_TYPES } from '@/topology/types'
 import type { LinkType } from '@/topology/types'
 
 /** Proje yedek dosyasının biçim imi; içe aktarırken doğrulanır. */
 const FORMAT = 'netarchitect-project'
+
+/** PDF ayarları proje başına tarayıcıda saklanır (hazırlayan, revizyon, seçili sayfalar). */
+function loadPrintSettings(projectId: number | null, preparer: string): PrintSettings {
+  const fallback: PrintSettings = {
+    paper: 'A3',
+    pages: { diagram: true, vlans: true, clients: true, tasks: false },
+    preparer,
+    revision: '',
+    description: '',
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(`netarchitect:print:${projectId}`) ?? 'null') as Partial<PrintSettings> | null
+    return saved ? { ...fallback, ...saved, pages: { ...fallback.pages, ...saved.pages } } : fallback
+  } catch {
+    return fallback
+  }
+}
 
 function Option({ children }: { children: ReactNode }) {
   return <label className="flex items-center gap-2 text-sm">{children}</label>
@@ -49,6 +70,12 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const theme = useTheme((s) => s.theme)
   const projectName = useTopology((s) => s.projectName)
   const empty = useTopology((s) => s.nodes.length === 0 && s.locations.length === 0)
+  const projectId = useTopology((s) => s.projectId)
+  const userName = useAuth((s) => s.user?.name ?? '')
+  const [print, setPrint] = useState<PrintSettings>(() => loadPrintSettings(projectId, userName))
+  useEffect(() => {
+    localStorage.setItem(`netarchitect:print:${projectId}`, JSON.stringify(print))
+  }, [print, projectId])
 
   const [options, setOptions] = useState<ExportOptions>({
     light: true,
@@ -111,9 +138,12 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
 
   const pdf = () =>
     run('pdf', async () => {
-      // Baskı her zaman açık tema ve lejantlı yapılır; saydam zemin baskıda anlamsız.
-      const url = await renderPng({ ...options, light: true, transparent: false, legend: options.legend }, legendText())
-      printImage(url, `${projectName} ${stamp()}`)
+      // Şema paftada lejant ayrı çizildiği için resim lejantsız ve her zaman açık temayla alınır.
+      const diagram = print.pages.diagram
+        ? await renderPng({ light: true, transparent: false, legend: false, scale: Math.max(2, options.scale) }, legendText())
+        : null
+      const s = useTopology.getState()
+      await printDocument(t, s, print, diagram, new Date().toLocaleDateString(i18n.language, { dateStyle: 'long' }))
       setMessage({ text: t('export.printHint'), error: false })
     })
 
@@ -226,12 +256,56 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
           hint={t('export.pngHint')}
           action={button('png', 'PNG', png)}
         />
-        <Card
-          icon={<Printer className="size-5" />}
-          title={t('export.pdf')}
-          hint={t('export.pdfHint')}
-          action={button('pdf', t('export.print'), pdf)}
-        />
+        <div className="space-y-2 rounded-lg border p-3">
+          <Card
+            icon={<Printer className="size-5" />}
+            title={t('export.pdf')}
+            hint={t('export.pdfHint')}
+            action={button('pdf', t('export.print'), pdf)}
+          />
+          <div className="flex flex-wrap gap-x-4 gap-y-1 pl-8 text-sm">
+            {PRINT_PAGES.map((page) => (
+              <Option key={page}>
+                <input
+                  type="checkbox"
+                  checked={print.pages[page]}
+                  onChange={(e) => setPrint({ ...print, pages: { ...print.pages, [page]: e.target.checked } })}
+                />
+                {t(`print.page.${page}`)}
+              </Option>
+            ))}
+          </div>
+          <div className="grid gap-2 pl-8 sm:grid-cols-[5rem_1fr_7rem]">
+            <label className="space-y-1 text-xs text-muted-foreground">
+              <span>{t('print.paper')}</span>
+              <select
+                value={print.paper}
+                onChange={(e) => setPrint({ ...print, paper: e.target.value as PrintSettings['paper'] })}
+                className="h-8 w-full rounded-md border bg-background px-2 text-sm text-foreground"
+              >
+                <option value="A3">A3</option>
+                <option value="A4">A4</option>
+              </select>
+            </label>
+            <label className="space-y-1 text-xs text-muted-foreground">
+              <span>{t('print.preparer')}</span>
+              <Input value={print.preparer} onChange={(e) => setPrint({ ...print, preparer: e.target.value })} className="h-8" />
+            </label>
+            <label className="space-y-1 text-xs text-muted-foreground">
+              <span>{t('print.revision')}</span>
+              <Input value={print.revision} placeholder="R01" onChange={(e) => setPrint({ ...print, revision: e.target.value })} className="h-8" />
+            </label>
+            <label className="space-y-1 text-xs text-muted-foreground sm:col-span-3">
+              <span>{t('print.description')}</span>
+              <Input
+                value={print.description}
+                placeholder={t('print.descriptionHint')}
+                onChange={(e) => setPrint({ ...print, description: e.target.value })}
+                className="h-8"
+              />
+            </label>
+          </div>
+        </div>
         <Card
           icon={<FileImage className="size-5" />}
           title={t('export.svg')}

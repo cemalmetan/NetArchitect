@@ -50,7 +50,7 @@ interface PortSelection {
   portIds: string[]
 }
 
-interface TopologyState {
+export interface TopologyState {
   status: 'idle' | 'loading' | 'ready' | 'error'
   saveState: 'saved' | 'dirty' | 'saving' | 'error'
   projectId: number | null
