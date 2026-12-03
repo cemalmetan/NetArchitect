@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Disabled accounts are refused on every authenticated request (see EnsureUserIsActive).
-        $middleware->alias(['active' => \App\Http\Middleware\EnsureUserIsActive::class]);
+        $middleware->alias(['active' => EnsureUserIsActive::class]);
 
         // Behind a reverse proxy or load balancer, list its address(es) in TRUSTED_PROXIES (or "*")
         // so the client's real IP is used — login limits are counted per IP.

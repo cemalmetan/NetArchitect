@@ -1,5 +1,8 @@
 # NetArchitect
 
+[![CI](https://github.com/cemalmetan/NetArchitect/actions/workflows/ci.yml/badge.svg)](https://github.com/cemalmetan/NetArchitect/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **NetArchitect** is an open-source web application for designing and documenting network
 topologies. Drag switches, routers, firewalls, modems, access points and end devices onto a canvas,
 connect them port to port, assign VLANs, and get a clear, printable diagram that shows which
@@ -37,10 +40,12 @@ and a list of every end device.
 - [Project structure](#project-structure)
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [Docker](#docker)
 - [Running](#running)
 - [Development](#development)
 - [Tests](#tests)
 - [Adding products to the catalog](#adding-products-to-the-catalog)
+- [Contributing](#contributing)
 - [License](#license)
 
 ---
@@ -264,8 +269,8 @@ NetArchitect is a single Laravel 12 project; the user interface is a React app i
 
 ## Requirements
 
-- PHP 8.2+ and Composer
-- Node.js 20+
+- PHP 8.4+ and Composer
+- Node.js 20.19+ or 22.12+
 - MySQL 8 (InnoDB)
 
 ## Installation
@@ -331,6 +336,35 @@ balancer, list its address(es) in `.env` so the real client IP is used:
 TRUSTED_PROXIES=10.0.0.5,10.0.0.6   # or * to trust any proxy
 ```
 
+## Docker
+
+The repository includes a `Dockerfile` and a `docker-compose.yml` that run NetArchitect with
+MySQL — no PHP, Node or MySQL needed on the host:
+
+```bash
+docker compose up -d
+docker compose exec app php artisan netarchitect:user you@example.com --name="Your Name" --admin
+```
+
+Then open http://localhost:8080. On every start the container applies database migrations and
+updates the product catalog.
+
+- `APP_KEY` and `JWT_SECRET` are generated on first start and kept in the `storage` volume
+  (`storage/docker-keys.env`). **Back this file up** — project data is encrypted with `APP_KEY`.
+  You can also set both yourself as environment variables.
+- Data lives in three volumes: `database` (MySQL), `storage` and `uploads` (images).
+- Settings can be changed in a `.env` file next to `docker-compose.yml`:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `NETARCHITECT_PORT` | `8080` | Port on the host |
+| `NETARCHITECT_URL` | `http://localhost:8080` | Public address (used in password reset links) |
+| `DB_PASSWORD` | `netarchitect` | MySQL password — change it |
+| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | `log` | SMTP for password reset emails |
+| `TRUSTED_PROXIES` | — | Reverse proxy address(es), see [Behind a reverse proxy](#behind-a-reverse-proxy) |
+
+Put the container behind a reverse proxy with HTTPS for anything other than local use.
+
 ## Running
 
 **Apache (e.g. WAMP / XAMPP):** point the virtual host's `DocumentRoot` to the project's `public`
@@ -359,11 +393,16 @@ folder and enable `mod_rewrite`.
 ## Tests
 
 ```bash
-php artisan test            # back-end feature tests
+php artisan test            # back-end feature tests (SQLite in memory)
+vendor/bin/pint --test      # PHP code style
+npm test                    # front-end unit tests (Vitest, tests/js)
 npx tsc -b                  # type check
 npm run lint                # oxlint
 npm run build               # production build
 ```
+
+GitHub Actions runs all of these on every push and pull request, and also builds and starts the
+Docker image.
 
 ## Adding products to the catalog
 
@@ -392,6 +431,12 @@ Each product describes its ports as groups, for example 24 copper ports and 4 SF
 
 Brand names and logos are trademarks of their respective owners; see
 `public/images/brands/README.md`.
+
+## Contributing
+
+Contributions are welcome — please read [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in
+[SECURITY.md](SECURITY.md). Changes are listed in the [CHANGELOG](CHANGELOG.md).
 
 ## License
 

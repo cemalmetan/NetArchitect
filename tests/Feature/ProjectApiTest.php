@@ -6,6 +6,7 @@ use App\Models\DeviceModel;
 use App\Models\User;
 use Database\Seeders\DeviceModelSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ProjectApiTest extends TestCase
@@ -58,7 +59,7 @@ class ProjectApiTest extends TestCase
         $data['nodes'][0]['data']['password'] = 'cok-gizli-parola';
         $project = $user->projects()->create(['name' => 'Otel', 'data' => $data]);
 
-        $raw = \Illuminate\Support\Facades\DB::table('projects')->where('id', $project->id)->value('data');
+        $raw = DB::table('projects')->where('id', $project->id)->value('data');
 
         $this->assertStringNotContainsString('cok-gizli-parola', $raw);
         $this->assertStringNotContainsString('CORE', $raw);

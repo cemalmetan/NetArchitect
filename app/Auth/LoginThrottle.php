@@ -3,8 +3,8 @@
 namespace App\Auth;
 
 use Carbon\CarbonInterface;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Lottery;
 
 /**
