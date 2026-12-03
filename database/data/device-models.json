@@ -6088,7 +6088,7 @@
   {
     "kind": "wan",
     "vendor": "Generic",
-    "model": "Metro Ethernet / fiber hat",
+    "model": "Metro Ethernet / fiber line",
     "description": "Fiber or metro Ethernet line from the provider.",
     "ports": [
       {
@@ -6416,7 +6416,7 @@
   {
     "kind": "pbx",
     "vendor": "Generic",
-    "model": "IP santral 1 LAN",
+    "model": "IP PBX 1 LAN",
     "ports": [
       {
         "prefix": "LAN",
@@ -6449,7 +6449,7 @@
   {
     "kind": "server",
     "vendor": "Generic",
-    "model": "Rack sunucu 2 × 1G + 2 × 10G + IPMI",
+    "model": "Rack server 2 × 1G + 2 × 10G + IPMI",
     "description": "Typical rack server: 2 gigabit, 2 × 10G SFP+, management port.",
     "ports": [
       {
@@ -6475,7 +6475,7 @@
   {
     "kind": "server",
     "vendor": "Generic",
-    "model": "Tower sunucu 2 × 1G",
+    "model": "Tower server 2 × 1G",
     "ports": [
       {
         "prefix": "NIC",
@@ -6502,7 +6502,7 @@
   {
     "kind": "pc",
     "vendor": "Generic",
-    "model": "Masaüstü PC",
+    "model": "Desktop PC",
     "ports": [
       {
         "prefix": "ETH",
@@ -6515,7 +6515,7 @@
   {
     "kind": "iot",
     "vendor": "Generic",
-    "model": "IoT cihazı",
+    "model": "IoT device",
     "ports": [
       {
         "prefix": "ETH",
@@ -6528,7 +6528,7 @@
   {
     "kind": "other",
     "vendor": "Generic",
-    "model": "Ağ yazıcısı",
+    "model": "Network printer",
     "ports": [
       {
         "prefix": "ETH",

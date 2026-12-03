@@ -6,6 +6,15 @@ All notable changes to NetArchitect are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Screenshots of a fictional demo project in the README.
+
+### Changed
+
+- Seven generic catalog products renamed to English (e.g. "Ağ yazıcısı" → "Network printer");
+  existing installations are renamed in place when the catalog seeder runs.
+
 ## [0.1.0] - 2026-12-03
 
 First public release.

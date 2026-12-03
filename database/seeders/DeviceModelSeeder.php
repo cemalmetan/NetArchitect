@@ -12,6 +12,17 @@ use Illuminate\Database\Seeder;
  */
 class DeviceModelSeeder extends Seeder
 {
+    /** Generic products renamed to English; existing rows are renamed instead of duplicated. */
+    private const RENAMED = [
+        'Metro Ethernet / fiber hat' => 'Metro Ethernet / fiber line',
+        'IP santral 1 LAN' => 'IP PBX 1 LAN',
+        'Rack sunucu 2 × 1G + 2 × 10G + IPMI' => 'Rack server 2 × 1G + 2 × 10G + IPMI',
+        'Tower sunucu 2 × 1G' => 'Tower server 2 × 1G',
+        'Masaüstü PC' => 'Desktop PC',
+        'IoT cihazı' => 'IoT device',
+        'Ağ yazıcısı' => 'Network printer',
+    ];
+
     public function run(): void
     {
         $rows = json_decode(
@@ -19,6 +30,13 @@ class DeviceModelSeeder extends Seeder
             associative: true,
             flags: JSON_THROW_ON_ERROR,
         );
+
+        foreach (self::RENAMED as $old => $new) {
+            $exists = DeviceModel::whereNull('user_id')->where('vendor', 'Generic')->where('model', $new)->exists();
+            if (! $exists) {
+                DeviceModel::whereNull('user_id')->where('vendor', 'Generic')->where('model', $old)->update(['model' => $new]);
+            }
+        }
 
         foreach ($rows as $row) {
             $model = DeviceModel::firstOrNew([

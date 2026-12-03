@@ -12,6 +12,23 @@ It is built for network installers and IT teams who need to plan a site (a hotel
 office) and hand over accurate documentation: topology drawings, VLAN and IP plans, port plans
 and a list of every end device.
 
+![NetArchitect editor: a hotel network with server room, lobby and restaurant, VLAN-colored links and port plans](docs/screenshots/editor.png)
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/editor-dark.png" alt="Dark theme"></td>
+    <td><img src="docs/screenshots/clients.png" alt="Client devices table with switch ports, IPs and VLANs"></td>
+    <td><img src="docs/screenshots/catalog.png" alt="Product catalog with brands and port summaries"></td>
+  </tr>
+  <tr>
+    <td align="center">Dark theme</td>
+    <td align="center">Client devices table</td>
+    <td align="center">Product catalog</td>
+  </tr>
+</table>
+
+<sub>The screenshots show a fictional demo project ("Demo Hotel").</sub>
+
 - **Stack:** Laravel 12 (JSON API, JWT) + React 19, TypeScript, React Flow, Tailwind / shadcn/ui
 - **Languages:** English and Turkish (switchable at any time)
 - **Themes:** light and dark
