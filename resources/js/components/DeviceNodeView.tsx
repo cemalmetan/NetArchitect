@@ -7,8 +7,25 @@ import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/utils'
 import { nodeRect, useTopology } from '@/stores/topology'
 import { chooseSide, rowOffset } from '@/topology/route'
-import { DEFAULT_VLAN, GROUP_COLORS, describePort } from '@/topology/types'
+import { DEFAULT_VLAN, GENERIC_LOGO, GROUP_COLORS, describePort, findBrand, isGenericVendor } from '@/topology/types'
 import type { DeviceKind, DeviceNode, InventoryItem, ItemGroup, Port, Vlan } from '@/topology/types'
+
+/**
+ * Başlıktaki küçük marka rozeti: markanın logosu; markasız / "Generic" cihazda varsayılan logo;
+ * logosu olmayan markada marka adı. Beyaz zemin, renkli başlık üstünde logoyu okunur kılar.
+ */
+function BrandBadge({ vendor }: { vendor: string }) {
+  const logo = useTopology((s) => (isGenericVendor(vendor) ? GENERIC_LOGO : (findBrand(s.brands, vendor)?.logo ?? null)))
+  return (
+    <span className="flex h-5 shrink-0 items-center rounded bg-white px-1 shadow-sm" title={isGenericVendor(vendor) ? undefined : vendor}>
+      {logo ? (
+        <img src={logo} alt={vendor || 'Generic'} draggable={false} className="h-3.5 max-w-20 object-contain" />
+      ) : (
+        <span className="max-w-20 truncate text-[10px] font-bold text-neutral-700">{vendor}</span>
+      )}
+    </span>
+  )
+}
 
 const HEADER: Record<DeviceKind, string> = {
   wan: '#b45309',
@@ -310,10 +327,13 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
       style={{ borderColor: HEADER[data.kind] }}
     >
       <div
-        className="relative z-10 flex items-baseline justify-between gap-3 px-3 py-1.5 text-white"
+        className="relative z-10 flex items-center justify-between gap-3 px-3 py-1.5 text-white"
         style={{ background: HEADER[data.kind] }}
       >
-        <span className="font-mono text-sm font-semibold">{data.name}</span>
+        <span className="flex items-center gap-2">
+          <BrandBadge vendor={data.vendor} />
+          <span className="font-mono text-sm font-semibold">{data.name}</span>
+        </span>
         <span className="text-[11px] opacity-90">{t(`kind.${data.kind}`)}</span>
       </div>
 

@@ -294,6 +294,12 @@ export interface Brand {
 /** Marka adı eşleştirmesi büyük / küçük harfe duyarsızdır. */
 export const brandKey = (name: string) => name.trim().toLocaleLowerCase('en')
 
+/** Markası olmayan (genel) cihazların varsayılan logosu. */
+export const GENERIC_LOGO = '/images/brands/generic.svg'
+
+/** Markasız ya da "Generic" cihaz mı? */
+export const isGenericVendor = (vendor: string) => vendor.trim() === '' || brandKey(vendor) === 'generic'
+
 export function findBrand(brands: Brand[], vendor: string): Brand | undefined {
   const key = brandKey(vendor)
   return brands.find((b) => brandKey(b.name) === key)
