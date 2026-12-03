@@ -20,6 +20,8 @@ export interface ExportOptions {
 }
 
 export interface LegendText {
+  /** Başlık şeridinde logo ve firma adı. */
+  company?: { logo: string; name: string }
   title: string
   date: string
   vlans: string
@@ -168,6 +170,8 @@ async function compose(
   rules: Rule[],
 ): Promise<string> {
   const diagram = await loadImage(diagramUrl)
+  // Logo yüklenemezse başlık logosuz çizilir.
+  const logo = text.company?.logo ? await loadImage(text.company.logo).catch(() => null) : null
   const u = ratio // ölçek birimi: lejant da diyagramla aynı çözünürlükte çizilir
   const colors = light
     ? { bg: '#ffffff', fg: '#111111', muted: '#6b7280', line: '#e5e7eb', strong: '#111111' }
@@ -175,7 +179,7 @@ async function compose(
   const font = (size: number, weight = 400, mono = false) =>
     `${weight} ${size * u}px ${mono ? 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' : "'Geist Variable', system-ui, sans-serif"}`
 
-  const header = 56 * u
+  const header = (logo ? 72 : 56) * u
   const side = 300 * u
   const gap = 16 * u
 
@@ -201,7 +205,22 @@ async function compose(
   c.fillStyle = colors.strong
   c.font = font(20, 700)
   c.textBaseline = 'middle'
-  c.fillText(text.title, 24 * u, header / 2)
+  let titleX = 24 * u
+  if (logo) {
+    const h = 44 * u
+    const w = Math.min((logo.width / logo.height) * h, 220 * u)
+    c.drawImage(logo, titleX, (header - h) / 2, w, h)
+    titleX += w + 20 * u
+    c.fillStyle = colors.line
+    c.fillRect(titleX - 10 * u, header * 0.25, u, header * 0.5)
+    c.fillStyle = colors.strong
+  }
+  c.fillText(text.title, titleX, header / 2 - (text.company?.name ? 9 * u : 0))
+  if (text.company?.name) {
+    c.fillStyle = colors.muted
+    c.font = font(12)
+    c.fillText(text.company.name, titleX, header / 2 + 14 * u)
+  }
   c.fillStyle = colors.muted
   c.font = font(12)
   const dateWidth = c.measureText(text.date).width

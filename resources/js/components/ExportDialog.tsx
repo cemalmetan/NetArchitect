@@ -6,7 +6,7 @@ import { Modal } from '@/components/Modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
-import { useAuth } from '@/stores/auth'
+import { companyInfo, useAuth } from '@/stores/auth'
 import { useTopology } from '@/stores/topology'
 import { useTheme } from '@/stores/theme'
 import { download } from '@/topology/csv'
@@ -71,8 +71,8 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const projectName = useTopology((s) => s.projectName)
   const empty = useTopology((s) => s.nodes.length === 0 && s.locations.length === 0)
   const projectId = useTopology((s) => s.projectId)
-  const userName = useAuth((s) => s.user?.name ?? '')
-  const [print, setPrint] = useState<PrintSettings>(() => loadPrintSettings(projectId, userName))
+  const user = useAuth((s) => s.user)
+  const [print, setPrint] = useState<PrintSettings>(() => loadPrintSettings(projectId, companyInfo(user).preparer))
   useEffect(() => {
     localStorage.setItem(`netarchitect:print:${projectId}`, JSON.stringify(print))
   }, [print, projectId])
@@ -92,6 +92,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const base = (projectName || 'netarchitect').replace(/[^\p{L}\p{N}_-]+/gu, '-')
 
   const legendText = (): LegendText => ({
+    company: companyInfo(user),
     title: projectName || t('app.name'),
     date: new Date().toLocaleString(i18n.language, { dateStyle: 'long', timeStyle: 'short' }),
     vlans: t('vlan.title'),
@@ -143,7 +144,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         ? await renderPng({ light: true, transparent: false, legend: false, scale: Math.max(2, options.scale) }, legendText())
         : null
       const s = useTopology.getState()
-      await printDocument(t, s, print, diagram, new Date().toLocaleDateString(i18n.language, { dateStyle: 'long' }))
+      await printDocument(t, s, print, diagram, new Date().toLocaleDateString(i18n.language, { dateStyle: 'long' }), companyInfo(user))
       setMessage({ text: t('export.printHint'), error: false })
     })
 

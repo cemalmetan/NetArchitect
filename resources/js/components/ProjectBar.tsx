@@ -22,7 +22,7 @@ export function ProjectBar() {
   }
 
   return (
-    <div className="ml-2 flex min-w-0 flex-1 items-center gap-1">
+    <div className="order-last flex w-full min-w-0 items-center gap-1 sm:order-none sm:ml-2 sm:w-auto sm:flex-1">
       {projects.length > 1 && (
         <select
           value={projectId ?? ''}

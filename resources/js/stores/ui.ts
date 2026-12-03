@@ -5,6 +5,7 @@ export type Dialog =
   | { type: 'vlans' }
   | { type: 'workflow' }
   | { type: 'export' }
+  | { type: 'profile' }
   | { type: 'catalog'; kind?: string }
   | { type: 'device'; nodeId: string }
   /** `back` verilirse pencere kapanınca oraya dönülür (ör. client tablosu). */

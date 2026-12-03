@@ -22,6 +22,13 @@ export interface PrintSettings {
   description: string
 }
 
+/** Antet için firma bilgisi (logo adresi, ad, iletişim satırları). */
+export interface Company {
+  logo: string
+  name: string
+  lines: string[]
+}
+
 type Data = Pick<TopologyState, 'projectName' | 'vlans' | 'nodes' | 'edges' | 'locations' | 'items' | 'rules' | 'tasks'>
 
 interface Cell {
@@ -254,6 +261,7 @@ body { font: ${base}pt/1.3 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
 .sheet:last-child { page-break-after: auto; break-after: auto; }
 .head { display: flex; align-items: flex-end; gap: 6mm; border-bottom: 0.6mm solid #111; padding-bottom: 2.5mm; }
 .head .titles { flex: 1; min-width: 0; }
+.head .logo { height: ${paper === 'A3' ? 15 : 11}mm; max-width: 60mm; object-fit: contain; align-self: center; }
 .kicker { font-size: 0.85em; letter-spacing: 0.35em; text-transform: uppercase; color: #6b7280; font-weight: 600; }
 .head h1 { margin: 1mm 0 0; font-size: 2em; line-height: 1.1; }
 .badge { display: inline-block; margin-left: 2mm; padding: 0.4mm 2mm; border: 0.3mm solid #111; border-radius: 1mm; font-size: 0.45em; vertical-align: middle; letter-spacing: 0.08em; }
@@ -263,7 +271,9 @@ body { font: ${base}pt/1.3 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
 .pafta b { font-size: 2.2em; }
 .body { flex: 1; min-height: 0; display: flex; gap: 6mm; padding: 4mm 0; }
 .col { flex: 1; min-width: 0; height: 100%; overflow: hidden; }
-.foot { display: grid; grid-template-columns: 2.2fr 1.4fr 1fr 1fr 1.4fr 1fr; border: 0.3mm solid #111; }
+.foot { display: grid; grid-template-columns: 2.4fr 1.8fr 1.6fr 1fr 0.9fr 1.3fr; border: 0.3mm solid #111; }
+.foot .company b { display: block; }
+.foot .company span { display: block; font-size: 0.85em; color: #4b5563; line-height: 1.25; }
 .foot div { padding: 1.2mm 2.5mm; border-left: 0.3mm solid #d1d5db; }
 .foot div:first-child { border-left: 0; }
 .foot small { display: block; font-size: 0.75em; letter-spacing: 0.2em; color: #6b7280; text-transform: uppercase; }
@@ -312,6 +322,7 @@ export async function printDocument(
   settings: PrintSettings,
   diagramUrl: string | null,
   date: string,
+  company: Company,
 ): Promise<void> {
   const frame = document.createElement('iframe')
   frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'
@@ -324,18 +335,22 @@ export async function printDocument(
 
   const kicker = `${data.projectName || 'NetArchitect'} · ${t('print.docTitle')}`
   const foot = `
+    <div class="company"><small>${esc(t('print.company'))}</small><b>${esc(company.name || '—')}</b>${company.lines
+      .map((line) => `<span>${esc(line)}</span>`)
+      .join('')}</div>
     <div><small>${esc(t('print.project'))}</small><b>${esc(data.projectName)}</b></div>
     <div><small>${esc(t('print.preparer'))}</small><b>${esc(settings.preparer)}</b></div>
     <div><small>${esc(t('print.date'))}</small><b>${esc(date)}</b></div>
     <div><small>${esc(t('print.revision'))}</small><b>${esc(settings.revision || '—')}</b></div>
-    <div><small>${esc(t('print.privacy'))}</small><b>${esc(t('print.privacyValue'))}</b></div>
-    <div><small>NetArchitect</small><b>${esc(settings.paper)} ${esc(t('print.landscape'))}</b></div>`
+    <div><small>${esc(t('print.privacy'))} · ${esc(settings.paper)}</small><b>${esc(t('print.privacyValue'))}</b></div>
+`
 
   function sheet(text: SheetText, body: string): HTMLElement {
     const el = doc.createElement('section')
     el.className = 'sheet'
     el.innerHTML = `
       <header class="head">
+        ${company.logo ? `<img class="logo" alt="" src="${esc(company.logo)}">` : ''}
         <div class="titles">
           <div class="kicker">${esc(kicker)}</div>
           <h1>${esc(text.title)}${settings.revision ? `<span class="badge">${esc(settings.revision)}</span>` : ''}</h1>

@@ -12,6 +12,7 @@ import {
   Pencil,
   Printer,
   Tags,
+  UserRound,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent } from 'react'
@@ -28,6 +29,7 @@ import { LinkEdgeView } from '@/components/LinkEdgeView'
 import { LocationNodeView } from '@/components/LocationNodeView'
 import { Locations } from '@/components/Locations'
 import { Modal } from '@/components/Modal'
+import { ProfileDialog } from '@/components/ProfileDialog'
 import { ProjectBar } from '@/components/ProjectBar'
 import { TopBarActions } from '@/components/TopBarActions'
 import { VlanDialog } from '@/components/VlanDialog'
@@ -126,7 +128,7 @@ function Legend() {
 }
 
 /** Açık olan pencere (VLAN listesi, iş akışı ya da cihaz ayrıntıları). */
-function Dialogs() {
+function Dialogs({ onLogout }: { onLogout: () => void }) {
   const { t } = useTranslation()
   const dialog = useUi((s) => s.dialog)
   const close = useUi((s) => s.close)
@@ -134,6 +136,7 @@ function Dialogs() {
   if (dialog?.type === 'vlans') return <VlanDialog onClose={close} />
   if (dialog?.type === 'device') return <DeviceDialog nodeId={dialog.nodeId} onClose={close} />
   if (dialog?.type === 'export') return <ExportDialog onClose={close} />
+  if (dialog?.type === 'profile') return <ProfileDialog onClose={close} onLogout={onLogout} />
   if (dialog?.type === 'catalog') return <CatalogDialog kind={dialog.kind} onClose={close} />
   if (dialog?.type === 'clients') return <ClientTable locationId={dialog.locationId} onClose={close} />
   if (dialog?.type === 'item') {
@@ -331,7 +334,7 @@ export function EditorPage() {
 
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">
-      <header className="flex h-12 shrink-0 items-center gap-0.5 border-b px-1.5 sm:gap-1 sm:px-2">
+      <header className="flex min-h-12 shrink-0 flex-wrap items-center gap-0.5 border-b px-1.5 py-1 sm:flex-nowrap sm:gap-1 sm:px-2 sm:py-0">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -356,7 +359,17 @@ export function EditorPage() {
         >
           {status === 'ready' && t(`save.${saveState}`)}
         </span>
-        <span className="ml-auto hidden text-sm text-muted-foreground lg:inline">{user?.name}</span>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="ml-auto max-w-48 px-1.5 text-muted-foreground lg:px-2.5"
+          title={t('profile.title')}
+          aria-label={t('profile.title')}
+          onClick={() => useUi.getState().open({ type: 'profile' })}
+        >
+          <UserRound />
+          <span className="hidden truncate lg:inline">{user?.name}</span>
+        </Button>
         <Button
           variant="ghost"
           size="sm"
@@ -412,6 +425,7 @@ export function EditorPage() {
         <Button
           variant="ghost"
           size="icon-sm"
+          className="hidden sm:inline-flex"
           aria-label={t('actions.logout')}
           title={t('actions.logout')}
           onClick={() => void logout()}
@@ -539,7 +553,7 @@ export function EditorPage() {
           <Inspector />
         </aside>
       </div>
-      <Dialogs />
+      <Dialogs onLogout={() => void logout()} />
     </div>
   )
 }

@@ -411,7 +411,7 @@
     "title": "Çıktı al",
     "short": "Çıktı",
     "options": "Seçenekler",
-    "legend": "Başlık ve lejant ekle (proje adı, tarih, VLAN’lar ve IP ağları, hat tipleri, kurallar)",
+    "legend": "Başlık ve lejant ekle (logo, proje adı, tarih, VLAN’lar ve IP ağları, hat tipleri, kurallar)",
     "light": "Açık tema ile çiz (beyaz zemin, baskı için önerilir)",
     "darkNote": "koyu tema ile çizilecek",
     "transparent": "Saydam zemin (yalnızca lejantsız PNG / SVG)",
@@ -508,6 +508,42 @@
       "serial": "Seri no",
       "place": "Konum",
       "step": "Adım"
-    }
+    },
+    "company": "Firma"
+  },
+  "profile": {
+    "title": "Profil ve firma bilgileri",
+    "tab": {
+      "user": "Kullanıcı bilgileri",
+      "company": "Firma bilgileri",
+      "password": "Parola"
+    },
+    "name": "Ad soyad",
+    "email": "E-posta",
+    "phone": "Telefon",
+    "jobTitle": "Unvan",
+    "jobTitleHint": "ör. Ağ uzmanı",
+    "admin": "Yönetici hesabı: ana ürün listesini düzenleyebilirsiniz.",
+    "user": "Standart kullanıcı hesabı.",
+    "save": "Kaydet",
+    "saved": "Bilgiler kaydedildi.",
+    "failed": "Kaydedilemedi.",
+    "logo": "Firma logosu",
+    "logoOwn": "Yüklediğiniz logo çıktılarda kullanılır.",
+    "logoDefault": "Logo yüklenmedi; çıktılarda varsayılan logo kullanılır.",
+    "logoHint": "Logo yüklendi. Kalıcı olması için Kaydet'e basın.",
+    "uploadLogo": "Logo yükle",
+    "defaultLogo": "Varsayılan logoya dön",
+    "companyName": "Firma adı",
+    "address": "Adres",
+    "website": "Web sitesi",
+    "tax": "Vergi dairesi / no",
+    "taxHint": "ör. Merkez VD · 1234567890",
+    "companyHint": "Firma adı, logo ve iletişim bilgileri PDF ve PNG çıktılarının antetinde görünür.",
+    "currentPassword": "Mevcut parola",
+    "newPassword": "Yeni parola (en az 8 karakter)",
+    "confirmPassword": "Yeni parola (tekrar)",
+    "changePassword": "Parolayı değiştir",
+    "passwordChanged": "Parola değiştirildi."
   }
 }

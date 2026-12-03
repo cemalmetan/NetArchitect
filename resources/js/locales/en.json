@@ -411,7 +411,7 @@
     "title": "Export",
     "short": "Export",
     "options": "Options",
-    "legend": "Add title and legend (project name, date, VLANs and IP networks, link types, rules)",
+    "legend": "Add header and legend (logo, project name, date, VLANs and IP networks, link types, rules)",
     "light": "Draw in light theme (white background, recommended for print)",
     "darkNote": "will be drawn in dark theme",
     "transparent": "Transparent background (PNG / SVG without legend only)",
@@ -508,6 +508,42 @@
       "serial": "Serial",
       "place": "Placement",
       "step": "Step"
-    }
+    },
+    "company": "Company"
+  },
+  "profile": {
+    "title": "Profile and company",
+    "tab": {
+      "user": "User details",
+      "company": "Company details",
+      "password": "Password"
+    },
+    "name": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "jobTitle": "Job title",
+    "jobTitleHint": "e.g. Network engineer",
+    "admin": "Administrator account: you can edit the master product list.",
+    "user": "Standard user account.",
+    "save": "Save",
+    "saved": "Details saved.",
+    "failed": "Could not save.",
+    "logo": "Company logo",
+    "logoOwn": "Your uploaded logo is used in exports.",
+    "logoDefault": "No logo uploaded; exports use the default logo.",
+    "logoHint": "Logo uploaded. Press Save to keep it.",
+    "uploadLogo": "Upload logo",
+    "defaultLogo": "Back to default logo",
+    "companyName": "Company name",
+    "address": "Address",
+    "website": "Website",
+    "tax": "Tax office / no",
+    "taxHint": "e.g. Tax office · 1234567890",
+    "companyHint": "Company name, logo and contact details appear in the header of PDF and PNG exports.",
+    "currentPassword": "Current password",
+    "newPassword": "New password (at least 8 characters)",
+    "confirmPassword": "New password (again)",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed."
   }
 }
