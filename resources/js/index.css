@@ -48,7 +48,9 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
+/* Koyu temada renk verilmiş cihaz kutusu açık temanın renkleriyle çizilir (pastel zeminde okunur yazı). */
+:root,
+.dark .device-box[data-tinted] {
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -149,4 +151,16 @@
   .link-flow {
     display: none;
   }
+}
+
+/* Cihaz kutusunun zemini; cihaza renk verilmişse kutunun kendi stili (--device-bg) bunu ezer. */
+.device-box {
+  --device-bg: #fff;
+}
+.dark .device-box {
+  --device-bg: #000;
+}
+/* Hattın kutu içindeki ucu tuvaldeki hatla aynı renkte kalsın: renkli kutuda --foreground açık temanınkine döner. */
+.react-flow__node {
+  --lead-foreground: var(--foreground);
 }

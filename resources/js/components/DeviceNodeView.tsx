@@ -7,7 +7,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/utils'
 import { nodeRect, useTopology } from '@/stores/topology'
 import { chooseSide, rowOffset } from '@/topology/route'
-import { DEFAULT_VLAN, GENERIC_LOGO, GROUP_COLORS, describePort, findBrand, isGenericVendor, portLayout } from '@/topology/types'
+import { DEFAULT_VLAN, GENERIC_LOGO, deviceColor, GROUP_COLORS, describePort, findBrand, isGenericVendor, portLayout } from '@/topology/types'
 import type { DeviceKind, DeviceNode, InventoryItem, ItemGroup, Port, Vlan } from '@/topology/types'
 
 /**
@@ -245,6 +245,7 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
 
   // Router ve firewall portları kırılmadan tek sırada, yan yana dizilir.
   const { labeled, twoRows, singleRow } = portLayout(data.kind, data.ports.length)
+  const tint = deviceColor(data.color)
 
   // Client satırları: aynı grup ve VLAN'daki cihazlar tek satır ("Kamera ×10 · VLAN 20 · port 1–10").
   // VLAN'ı verilmemiş cihaz varsayılan VLAN 1'de sayılır.
@@ -319,12 +320,13 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
       className={cn(
         // w-max: kutu genişliği tuvalin o anki genişliğine göre değil içeriğe göre belirlenir;
         // aksi hâlde dar ekranda portlar iki satıra kırılır ve uç çizgileri alt satırın üstünden geçer.
-        'w-max overflow-hidden rounded-lg border-2 bg-white text-card-foreground shadow-sm dark:bg-black',
+        'device-box w-max overflow-hidden rounded-lg border-2 bg-(--device-bg) text-card-foreground shadow-sm',
         // Router kutusu diğerlerinden biraz geniş.
         data.kind === 'router' ? 'min-w-64' : 'min-w-44',
         selected && 'ring-2 ring-ring',
       )}
-      style={{ borderColor: HEADER[data.kind] }}
+      data-tinted={tint ? '' : undefined}
+      style={{ borderColor: HEADER[data.kind], ...(tint ? { '--device-bg': tint } : {}) } as CSSProperties}
     >
       <div
         className="relative z-10 flex items-center justify-between gap-3 px-3 py-1.5 text-white"
@@ -337,7 +339,7 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
         <span className="text-[11px] opacity-90">{t(`kind.${data.kind}`)}</span>
       </div>
 
-      <div className="relative z-10 flex items-baseline justify-between gap-3 bg-white px-3 pt-2 pb-1 text-[11px] dark:bg-black">
+      <div className="relative z-10 flex items-baseline justify-between gap-3 bg-(--device-bg) px-3 pt-2 pb-1 text-[11px]">
         <span className="text-muted-foreground">
           {[data.vendor === 'Generic' ? '' : data.vendor, data.model].filter(Boolean).join(' ') ||
             t('catalog.ports', { count: data.ports.length })}
@@ -372,8 +374,8 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
               const gutter = facesUp ? 3 + (lane % 2) * 3 : 5 + (lane % 3) * 4
               const leadColor =
                 port.mode === 'access' && port.vlans.length
-                  ? (vlans.get(port.vlans[0])?.color ?? 'var(--foreground)')
-                  : 'var(--foreground)'
+                  ? (vlans.get(port.vlans[0])?.color ?? 'var(--lead-foreground, var(--foreground))')
+                  : 'var(--lead-foreground, var(--foreground))'
               return (
                 <Handle
                   key={port.id}
@@ -455,7 +457,7 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
 
       {hasFooter && (
         // w-0 + min-w-full: alt bölüm kutuyu genişletmez, portların belirlediği genişliğe sığar.
-        <div className="relative z-10 w-0 min-w-full space-y-1.5 border-t bg-white px-3 py-2.5 text-[11px] dark:bg-black">
+        <div className="relative z-10 w-0 min-w-full space-y-1.5 border-t bg-(--device-bg) px-3 py-2.5 text-[11px]">
           {incoming.length > 0 && <Box title={t('node.incoming')}>{incoming.map(linkRow)}</Box>}
           {outgoing.length > 0 && <Box title={t('node.outgoing')}>{outgoing.map(linkRow)}</Box>}
 

@@ -172,7 +172,14 @@
     "detailsHint": "Vendor, serial no., username / password, note and images.",
     "credentials": "Management login",
     "links": "Links: which port goes where",
-    "changeModel": "Change model"
+    "changeModel": "Change model",
+    "color": "Box color"
+  },
+  "deviceColor": {
+    "default": "Default (theme color)",
+    "white": "White",
+    "powder": "Powder",
+    "more": "More colors"
   },
   "modelChange": {
     "title": "Change model",

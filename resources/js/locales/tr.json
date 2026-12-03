@@ -172,7 +172,14 @@
     "detailsHint": "Marka, seri no, kullanıcı adı / şifre, not ve resimler.",
     "credentials": "Yönetim girişi",
     "links": "Bağlantılar: hangi port nereye gidiyor",
-    "changeModel": "Modeli değiştir"
+    "changeModel": "Modeli değiştir",
+    "color": "Kutu rengi"
+  },
+  "deviceColor": {
+    "default": "Varsayılan (tema rengi)",
+    "white": "Beyaz",
+    "powder": "Pudra",
+    "more": "Diğer renkler"
   },
   "modelChange": {
     "title": "Modeli değiştir",

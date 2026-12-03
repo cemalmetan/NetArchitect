@@ -2,6 +2,7 @@ import { FileText, ListChecks, MonitorSmartphone, Pencil, Plus, Replace, Tags, T
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DeviceColorPicker } from '@/components/DeviceColorPicker'
 import { ImageList } from '@/components/ImageList'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -292,6 +293,11 @@ function DeviceEditor({ node }: { node: DeviceNode }) {
       <Field label={t('device.vlan')}>
         <VlanSelect value={data.vlan} onChange={(vlan) => updateDevice(node.id, { vlan })} />
       </Field>
+      {/* label değil: içindeki ilk düğmeye (varsayılan renk) tıklama aktarılmasın. */}
+      <div role="group" aria-label={t('device.color')} className="space-y-1 text-xs text-muted-foreground">
+        <span>{t('device.color')}</span>
+        <DeviceColorPicker value={data.color} onChange={(color) => updateDevice(node.id, { color })} />
+      </div>
       <Button
         variant="outline"
         size="sm"

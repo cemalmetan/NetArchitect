@@ -68,6 +68,8 @@ export type DeviceData = {
   note: string
   images: string[]
   ports: Port[]
+  /** Kutunun zemin rengi (#rrggbb, pastel paletten). Boşsa temanın rengi. */
+  color?: string
 }
 /** Lokasyona ait cihazlarda `parentId` lokasyonun kimliğidir ve konum çerçeveye göredir. */
 export type DeviceNode = Node<DeviceData, 'device'>
@@ -438,3 +440,36 @@ export function portLayout(kind: DeviceKind, count: number): { labeled: boolean;
   const singleRow = SINGLE_ROW.includes(kind)
   return { labeled, twoRows: !labeled && !singleRow, singleRow }
 }
+
+// ---- Cihaz renkleri -----------------------------------------------------------
+
+/** Beyaz ve pudra; paletin başında, adlarıyla gösterilir. */
+export const DEVICE_WHITE = '#ffffff'
+export const DEVICE_POWDER = '#f8e1e7'
+
+/** Cihaz kutusu için 20 pastel renk. */
+export const DEVICE_PASTELS = [
+  '#fde2e4', '#ffcad4', '#fad2e1', '#ffc6ff', '#e4c1f9',
+  '#bdb2ff', '#cddafd', '#dfe7fd', '#a0c4ff', '#9bf6ff',
+  '#b5ead7', '#d0f4de', '#caffbf', '#e2ece9', '#d8e2dc',
+  '#fdffb6', '#fcf6bd', '#fff1e6', '#ffe5d9', '#ffd6a5',
+] as const
+
+function hslHex(h: number, s: number, l: number): string {
+  const a = s * Math.min(l, 1 - l)
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12
+    const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))
+    return Math.round(c * 255).toString(16).padStart(2, '0')
+  }
+  return `#${f(0)}${f(8)}${f(4)}`
+}
+
+/** "Diğer renkler": 12 ton × 4 açıklık, hepsi pastel; tona göre sıralı (her ton açıktan koyuya). */
+export const DEVICE_MORE_PASTELS: readonly string[] = Array.from({ length: 12 }, (_, i) => i * 30).flatMap((h) =>
+  [0.94, 0.9, 0.86, 0.82].map((l) => hslHex(h, l > 0.9 ? 0.8 : 0.65, l)),
+)
+
+/** Yalnızca #rrggbb biçimindeki renk kabul edilir (içe aktarılan belgedeki bozuk değerler yok sayılır). */
+export const deviceColor = (color: string | undefined) =>
+  color && /^#[0-9a-f]{6}$/i.test(color) ? color : undefined
