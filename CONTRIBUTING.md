@@ -5,6 +5,8 @@ products and code are all welcome.
 
 ## Ways to help
 
+- **Ask a question** or share how you use NetArchitect in
+  [Discussions](https://github.com/cemalmetan/NetArchitect/discussions).
 - **Report a bug** or **suggest a feature** with the issue templates.
 - **Add products to the catalog** — see [Adding products to the catalog](README.md#adding-products-to-the-catalog).
 - **Improve translations** in `resources/js/locales/en.json` and `tr.json` (keep both files in sync).

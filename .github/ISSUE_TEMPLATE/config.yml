@@ -3,3 +3,6 @@ contact_links:
   - name: Report a security vulnerability
     url: https://github.com/cemalmetan/NetArchitect/security/advisories/new
     about: Please report security problems privately, not in a public issue.
+  - name: Ask a question
+    url: https://github.com/cemalmetan/NetArchitect/discussions/categories/q-a
+    about: Questions about installing or using NetArchitect go to Discussions (Q&A).

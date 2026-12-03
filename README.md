@@ -471,7 +471,8 @@ Brand names and logos are trademarks of their respective owners; see
 ## Contributing
 
 Contributions are welcome — please read [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in
+[Code of Conduct](CODE_OF_CONDUCT.md). Questions and ideas are welcome in
+[Discussions](https://github.com/cemalmetan/NetArchitect/discussions). Report security problems privately as described in
 [SECURITY.md](SECURITY.md). Changes are listed in the [CHANGELOG](CHANGELOG.md).
 
 ## License
