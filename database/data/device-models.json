@@ -620,6 +620,2600 @@
   },
   {
     "kind": "router",
+    "vendor": "Ruijie",
+    "model": "RG-RSR20-XA-24",
+    "description": "Erişim router: 4 × 10G SFP+, 4 × 1G SFP, 4 × 1G RJ45 WAN, 12 × 1G RJ45.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 5,
+        "speed": "1G"
+      },
+      {
+        "prefix": "WAN",
+        "count": 4,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "LAN",
+        "count": 12,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/routers/access-routers/rg-rsr20-xa-24"
+  },
+  {
+    "kind": "router",
+    "vendor": "Ruijie",
+    "model": "RG-RSR20-XA-36",
+    "description": "Erişim router: 4 × 10G SFP+, 4 × 1G SFP, 4 × 1G RJ45 WAN, 24 × 1G RJ45.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 5,
+        "speed": "1G"
+      },
+      {
+        "prefix": "WAN",
+        "count": 4,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "LAN",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/routers/access-routers/rg-rsr20-xa-24"
+  },
+  {
+    "kind": "router",
+    "vendor": "Ruijie",
+    "model": "RG-RSR20-XA-54",
+    "description": "Erişim router: 2 × 10G SFP+, 4 × 1G RJ45 WAN, 48 × 1G RJ45.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "WAN",
+        "count": 4,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "LAN",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/routers/access-routers/rg-rsr20-xa-24"
+  },
+  {
+    "kind": "router",
+    "vendor": "Ruijie",
+    "model": "RG-RSR30-XA-24",
+    "description": "Toplama router: 16 × 1G RJ45, 8 × 10G SFP+. WAN / LAN portları yapılandırılabilir.",
+    "ports": [
+      {
+        "prefix": "GE",
+        "count": 16,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 8,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/routers/aggregation-routers/rg-rsr30-xa-24"
+  },
+  {
+    "kind": "router",
+    "vendor": "Ruijie",
+    "model": "RG-CR2010XS",
+    "description": "Cybrey SD-WAN router: 4 × 1G RJ45, 4 × 2.5G RJ45, 2 × 10G SFP+. WAN / LAN portları yapılandırılabilir.",
+    "ports": [
+      {
+        "prefix": "GE",
+        "count": 4,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "GE",
+        "count": 4,
+        "kind": "rj45",
+        "start": 5,
+        "speed": "2.5G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/routers/cybrey-routers/rg-cr2010xs"
+  },
+  {
+    "kind": "router",
+    "vendor": "Ruijie",
+    "model": "RG-CR5016XS",
+    "description": "Cybrey SD-WAN router: 8 × 1G RJ45, 4 × 2.5G RJ45, 4 × 10G SFP+. WAN / LAN portları yapılandırılabilir.",
+    "ports": [
+      {
+        "prefix": "GE",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "GE",
+        "count": 4,
+        "kind": "rj45",
+        "start": 9,
+        "speed": "2.5G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/routers/cybrey-routers/rg-cr5016xs"
+  },
+  {
+    "kind": "router",
+    "vendor": "Ruijie",
+    "model": "RG-CR510XS",
+    "description": "Cybrey SD-WAN router: 6 × 1G RJ45, 2 × 2.5G RJ45, 2 × 10G SFP+. WAN / LAN portları yapılandırılabilir.",
+    "ports": [
+      {
+        "prefix": "GE",
+        "count": 6,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "GE",
+        "count": 2,
+        "kind": "rj45",
+        "start": 7,
+        "speed": "2.5G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/routers/cybrey-routers/rg-cr510xs"
+  },
+  {
+    "kind": "router",
+    "vendor": "Ruijie",
+    "model": "RG-RSR830",
+    "description": "Şube router: 2 × 1G RJ45 WAN, 8 × 1G RJ45.",
+    "ports": [
+      {
+        "prefix": "WAN",
+        "count": 2,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "LAN",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/routers/mobile-routers/rg-rsr830w-p"
+  },
+  {
+    "kind": "router",
+    "vendor": "Ruijie",
+    "model": "RG-RSR830W",
+    "description": "Şube router: 2 × 1G RJ45 WAN, 8 × 1G RJ45.",
+    "ports": [
+      {
+        "prefix": "WAN",
+        "count": 2,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "LAN",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/routers/mobile-routers/rg-rsr830w-p"
+  },
+  {
+    "kind": "router",
+    "vendor": "Ruijie",
+    "model": "RG-RSR830-P",
+    "description": "Şube router: 2 × 1G RJ45 WAN, 8 × 1G RJ45 PoE.",
+    "ports": [
+      {
+        "prefix": "WAN",
+        "count": 2,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "LAN",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/routers/mobile-routers/rg-rsr830w-p"
+  },
+  {
+    "kind": "router",
+    "vendor": "Ruijie",
+    "model": "RG-RSR830W-P",
+    "description": "Şube router: 2 × 1G RJ45 WAN, 8 × 1G RJ45 PoE.",
+    "ports": [
+      {
+        "prefix": "WAN",
+        "count": 2,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "LAN",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/routers/mobile-routers/rg-rsr830w-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "M7000L-5GT-RU",
+    "description": "Kampüs switch: 5 × 1G RJ45. Uzak erişim birimi; uplink portu PoE ile beslenir.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 5,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/m700l-12gt-ru"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "M7000L-8GT-RU",
+    "description": "Kampüs switch: 8 × 1G RJ45. Uzak erişim birimi; uplink portu PoE ile beslenir.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/m700l-12gt-ru"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "M7000L-12GT-RU",
+    "description": "Kampüs switch: 12 × 1G RJ45. Uzak erişim birimi; uplink portu PoE ile beslenir.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 12,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/m700l-12gt-ru"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS83-24GT4XS",
+    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs83-12gt4xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS83-48GT4XS",
+    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs83-12gt4xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS83-12GT4XS-P",
+    "description": "Kampüs switch: 12 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 12,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 13,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs83-12gt4xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS83-24GT4XS-P",
+    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs83-12gt4xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS83-48GT4XS-P",
+    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 405 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 405,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs83-12gt4xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS83-24GT4XS-PD",
+    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs83-48gt4xs-pd"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS83-48GT4XS-PD",
+    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs83-48gt4xs-pd"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS85-24GT8XS-D",
+    "description": "Kampüs switch: 24 × 1G RJ45, 8 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 8,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs85-24gt8xs-d"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS85-24SFP/8GT8XS-D",
+    "description": "Kampüs switch: 24 × 1G SFP, 8 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 24,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 8,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs85-24gt8xs-d"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS85-48GT4XS-D",
+    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs85-24gt8xs-d"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS85-48SFP4XS-D",
+    "description": "Kampüs switch: 48 × 1G SFP, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 48,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs85-24gt8xs-d"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS85-48GT4XS-HPD",
+    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs85-24gt8xs-d"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS86-24MG4VS-UP",
+    "description": "Kampüs switch: 24 × 5G RJ45 PoE, 4 × 25G SFP28. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "5G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "25G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs86-12xmg4vs-up"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS86-12XMG4VS-UP",
+    "description": "Kampüs switch: 12 × 10G RJ45 PoE, 4 × 25G SFP28. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 12,
+        "kind": "rj45",
+        "speed": "10G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 13,
+        "speed": "25G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs86-12xmg4vs-up"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS86-24XMG4XS4VS-UPD",
+    "description": "Kampüs switch: 24 × 10G RJ45 PoE, 4 × 10G SFP+, 4 × 25G SFP28. PoE bütçesi 450 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "10G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 29,
+        "speed": "25G"
+      }
+    ],
+    "poe_budget": 450,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs86-12xmg4vs-up"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS86-48MG4VS2QXS-UPD",
+    "description": "Kampüs switch: 48 × 5G RJ45 PoE, 4 × 25G SFP28, 2 × 40G QSFP. PoE bütçesi 400 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "5G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "25G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 53,
+        "speed": "40G"
+      }
+    ],
+    "poe_budget": 400,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs86-12xmg4vs-up"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS86-20XS4VS2QXS-D",
+    "description": "Kampüs switch: 20 × 10G SFP+, 4 × 25G SFP28, 2 × 40G QSFP.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 20,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 21,
+        "speed": "25G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "40G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-cs86-20xs4vs2qxs-d"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-IS5200-8GT4XS",
+    "description": "Kampüs switch: 8 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 9,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-is5200-8gt4xs"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-IS5200-8GT4XS-DC",
+    "description": "Kampüs switch: 8 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 9,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-is5200-8gt4xs"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-IS5200-8GT4XS-UP-DC",
+    "description": "Kampüs switch: 8 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 480 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 9,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 480,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-is5200-8gt4xs"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-IS5200-24GT4XS-UP-DC",
+    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 480 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 480,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-is5200-8gt4xs"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S2915-48GT4MS-L",
+    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 2.5G SFP.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 49,
+        "speed": "2.5G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s2915-10gt2ms-p-l"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S2915-24GT4MS-L",
+    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 2.5G SFP.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "2.5G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s2915-10gt2ms-p-l"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S2915-24GT4MS-P-L",
+    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 2.5G SFP. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "2.5G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s2915-10gt2ms-p-l"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S2915-10GT2MS-P-L",
+    "description": "Kampüs switch: 8 × 1G RJ45 PoE, 2 × 1G RJ45, 2 × 2.5G SFP. PoE bütçesi 125 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "",
+        "count": 2,
+        "kind": "rj45",
+        "start": 9,
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp",
+        "start": 11,
+        "speed": "2.5G"
+      }
+    ],
+    "poe_budget": 125,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s2915-10gt2ms-p-l"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5000-10GT2MS-E",
+    "description": "Kampüs switch: 10 × 1G RJ45, 2 × 2.5G SFP.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 10,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp",
+        "start": 11,
+        "speed": "2.5G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5000-10gt2ms-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5000-24GT4MS-E",
+    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 2.5G SFP.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "2.5G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5000-10gt2ms-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5000-48GT4MS-E",
+    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 2.5G SFP.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 49,
+        "speed": "2.5G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5000-10gt2ms-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5000-10GT2MS-P-E",
+    "description": "Kampüs switch: 8 × 1G RJ45 PoE, 2 × 1G RJ45, 2 × 2.5G SFP. PoE bütçesi 125 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "",
+        "count": 2,
+        "kind": "rj45",
+        "start": 9,
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp",
+        "start": 11,
+        "speed": "2.5G"
+      }
+    ],
+    "poe_budget": 125,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5000-10gt2ms-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5000-24GT4MS-P-E",
+    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 2.5G SFP. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "2.5G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5000-10gt2ms-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5310-24GT4XS-E",
+    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5310-48sfp4xs-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5310-48GT4XS-E",
+    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5310-48sfp4xs-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5310-24SFP4XS-E",
+    "description": "Kampüs switch: 24 × 1G SFP, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 24,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5310-48sfp4xs-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5310-48SFP4XS-E",
+    "description": "Kampüs switch: 48 × 1G SFP, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 48,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5310-48sfp4xs-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5310-24GT4XS-P-E",
+    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5310-48sfp4xs-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5310-48GT4XS-P-E",
+    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5310-48sfp4xs-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5315-24MG6XS-UP-E",
+    "description": "Kampüs switch: 24 × 2.5G RJ45 PoE, 6 × 10G SFP+. PoE bütçesi 470 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "2.5G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 6,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 470,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5315-24mg6xs-up-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5350-24GT4XS-E",
+    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5350-48gt4xs-p-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5350-48GT4XS-E",
+    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5350-48gt4xs-p-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5350-12GT4XS-P-E",
+    "description": "Kampüs switch: 12 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 12,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 13,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5350-48gt4xs-p-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5350-24GT4XS-P-E",
+    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5350-48gt4xs-p-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5350-48GT4XS-P-E",
+    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 405 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 405,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5350-48gt4xs-p-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5350-24GT4SFP-E",
+    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 1G SFP.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5350-48gt4xs-p-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5350-48GT4SFP-E",
+    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 1G SFP.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 49,
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5350-48gt4xs-p-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5350-24GT4SFP-P-E",
+    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 1G SFP. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "1G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5350-48gt4xs-p-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5350-48GT4SFP-P-E",
+    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 1G SFP. PoE bütçesi 405 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 49,
+        "speed": "1G"
+      }
+    ],
+    "poe_budget": 405,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5350-48gt4xs-p-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5360-24GT4XS-E",
+    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5360-24gt4xs-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5360-48GT4XS-E",
+    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5360-24gt4xs-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5360-24GT4XS-P-E",
+    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5360-24gt4xs-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5360-48GT4XS-P-E",
+    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5360-24gt4xs-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5750C-28GT4XS-H",
+    "description": "Kampüs switch: 28 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 28,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 29,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5750c-28sfp4xs-h"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5750C-48GT4XS-H",
+    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5750c-28sfp4xs-h"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5750C-28SFP4XS-H",
+    "description": "Kampüs switch: 28 × 1G SFP, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 28,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 29,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5750c-28sfp4xs-h"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5750C-48SFP4XS-H",
+    "description": "Kampüs switch: 48 × 1G SFP, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 48,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5750c-28sfp4xs-h"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5750-48GT4XS-HP-H",
+    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 1480 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 1480,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5750c-28sfp4xs-h"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5760C-24GT8XS-X",
+    "description": "Kampüs switch: 24 × 1G RJ45, 8 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 8,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5760c-24gt8xs-x"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5760C-48GT4XS-X",
+    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5760c-24gt8xs-x"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5760C-24SFP/8GT8XS-X",
+    "description": "Kampüs switch: 24 × 1G SFP, 8 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 24,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 8,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5760c-24gt8xs-x"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5760C-48SFP4XS-X",
+    "description": "Kampüs switch: 48 × 1G SFP, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 48,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5760c-24gt8xs-x"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S5760C-48GT4XS-HP-X",
+    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s5760c-24gt8xs-x"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6110-24MG4VS-UP",
+    "description": "Kampüs switch: 24 × 5G RJ45 PoE, 4 × 25G SFP28. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "5G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "25G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s6110-24mg4vs-up"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6120-24XMG4XS4VS-UP-H",
+    "description": "Kampüs switch: 24 × 10G RJ45 PoE, 4 × 10G SFP+, 4 × 25G SFP28. PoE bütçesi 450 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "10G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 29,
+        "speed": "25G"
+      }
+    ],
+    "poe_budget": 450,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s6110-24mg4vs-up"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6110-48MG4VS2QXS-UP",
+    "description": "Kampüs switch: 48 × 5G RJ45 PoE, 4 × 25G SFP28, 2 × 40G QSFP. PoE bütçesi 400 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "5G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "25G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 53,
+        "speed": "40G"
+      }
+    ],
+    "poe_budget": 400,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s6110-24mg4vs-up"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6120-48XMG4VS2QXS-UP-H",
+    "description": "Kampüs switch: 48 × 10G RJ45 PoE, 4 × 25G SFP28, 2 × 40G QSFP. PoE bütçesi 400 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "10G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "25G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 53,
+        "speed": "40G"
+      }
+    ],
+    "poe_budget": 400,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s6110-24mg4vs-up"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6120-20XS4VS2QXS",
+    "description": "Kampüs switch: 20 × 10G SFP+, 4 × 25G SFP28, 2 × 40G QSFP.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 20,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 21,
+        "speed": "25G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "40G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s6120-20xs4vs2qxs"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6150-24VS8CQ-X",
+    "description": "Kampüs switch: 24 × 25G SFP28, 8 × 100G QSFP.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 24,
+        "kind": "sfp+",
+        "speed": "25G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 8,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "100G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s6150-24vs8cq-x"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6150-48VS8CQ-X",
+    "description": "Kampüs switch: 48 × 25G SFP28, 8 × 100G QSFP.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 48,
+        "kind": "sfp+",
+        "speed": "25G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 8,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "100G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s6150-24vs8cq-x"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6160-28VS8CQ-X",
+    "description": "Kampüs switch: 24 × 25G SFP28, 4 × 25G SFP28, 8 × 100G QSFP.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 24,
+        "kind": "sfp+",
+        "speed": "25G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "25G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 8,
+        "kind": "sfp+",
+        "start": 29,
+        "speed": "100G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s6160-28vs8cq-x"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6160-48VS8CQ-X",
+    "description": "Kampüs switch: 48 × 25G SFP28, 8 × 100G QSFP.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 48,
+        "kind": "sfp+",
+        "speed": "25G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 8,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "100G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-s6160-28vs8cq-x"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-SF2920-8GT2MG2XS",
+    "description": "Kampüs switch: 8 × 1G RJ45, 2 × 2.5G RJ45, 2 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "",
+        "count": 2,
+        "kind": "rj45",
+        "start": 9,
+        "speed": "2.5G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 11,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-sf2920-8gt2mg2xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-SF2920-16GT2MG2XS",
+    "description": "Kampüs switch: 16 × 1G RJ45, 2 × 2.5G RJ45, 2 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 16,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "",
+        "count": 2,
+        "kind": "rj45",
+        "start": 17,
+        "speed": "2.5G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 19,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-sf2920-8gt2mg2xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-SF2920-16GT2SFP",
+    "description": "Kampüs switch: 16 × 1G RJ45, 2 × 1G SFP.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 16,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp",
+        "start": 17,
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-sf2920-8gt2mg2xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-SF2920-16GT2SFP-P",
+    "description": "Kampüs switch: 8 × 1G RJ45 PoE, 8 × 1G RJ45, 2 × 1G SFP. PoE bütçesi 125 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "start": 9,
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp",
+        "start": 17,
+        "speed": "1G"
+      }
+    ],
+    "poe_budget": 125,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-sf2920-8gt2mg2xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-SF2920-8GT2MG2XS-P",
+    "description": "Kampüs switch: 8 × 1G RJ45 PoE, 2 × 5G RJ45 PoE, 2 × 10G SFP+. PoE bütçesi 125 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "",
+        "count": 2,
+        "kind": "rj45",
+        "start": 9,
+        "speed": "5G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 11,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 125,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-sf2920-8gt2mg2xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-SF2920-16GT2MG2XS-P",
+    "description": "Kampüs switch: 16 × 1G RJ45 PoE, 2 × 5G RJ45 PoE, 2 × 10G SFP+. PoE bütçesi 125 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 16,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "",
+        "count": 2,
+        "kind": "rj45",
+        "start": 17,
+        "speed": "5G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 19,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 125,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/campus-switches/rg-sf2920-8gt2mg2xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS61-24GT4MS-P",
+    "description": "Cybrey switch: 24 × 1G RJ45 PoE, 4 × 2.5G SFP. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "2.5G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/cybrey-switches/rg-cs61-24gt4ms-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS61-10GT2MS-P",
+    "description": "Cybrey switch: 8 × 1G RJ45 PoE, 2 × 1G RJ45, 2 × 2.5G SFP. PoE bütçesi 125 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "",
+        "count": 2,
+        "kind": "rj45",
+        "start": 9,
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp",
+        "start": 11,
+        "speed": "2.5G"
+      }
+    ],
+    "poe_budget": 125,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/cybrey-switches/rg-cs61-24gt4ms-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS61-24GT4MS",
+    "description": "Cybrey switch: 24 × 1G RJ45, 4 × 2.5G SFP.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 25,
+        "speed": "2.5G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/cybrey-switches/rg-cs61-24gt4ms-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS61-48GT4MS-P",
+    "description": "Cybrey switch: 48 × 1G RJ45 PoE, 4 × 2.5G SFP. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp",
+        "start": 49,
+        "speed": "2.5G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/cybrey-switches/rg-cs61-24gt4ms-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS62-48GT4XS-P",
+    "description": "Cybrey switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/cybrey-switches/rg-cs62-48gt4xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS62-24GT4XS",
+    "description": "Cybrey switch: 24 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/cybrey-switches/rg-cs62-48gt4xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS62-24GT4XS-P",
+    "description": "Cybrey switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 370,
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/cybrey-switches/rg-cs62-48gt4xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS62-48GT4XS",
+    "description": "Cybrey switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/cybrey-switches/rg-cs62-48gt4xs-p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS63-24MG4XS-UPD",
+    "description": "Cybrey switch: 24 × 2.5G RJ45 PoE, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "2.5G",
+        "poe": true
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/cybrey-switches/rg-cs63-24mg4xs-upd"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS65-12XS4VS2QXS-D",
+    "description": "Cybrey switch: 12 × 10G SFP+, 4 × 25G SFP28, 2 × 40G QSFP.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 12,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 13,
+        "speed": "25G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 17,
+        "speed": "40G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/cybrey-switches/rg-cs65-12xs4vs2qxs-d"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS65-24SFP/8GT4XS-D",
+    "description": "Cybrey switch: 24 × 1G SFP, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 24,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/cybrey-switches/rg-cs65-12xs4vs2qxs-d"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-CS65-24XS8VS2QXS-D",
+    "description": "Cybrey switch: 24 × 10G SFP+, 8 × 25G SFP28, 2 × 40G QSFP.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 24,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 8,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "25G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 33,
+        "speed": "40G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/cybrey-switches/rg-cs65-12xs4vs2qxs-d"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6000C-48GT4XS-E",
+    "description": "Veri merkezi switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/data-center-switches/rg-s6000c-48gt4xs-e"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6250-48XS8CQ",
+    "description": "Veri merkezi switch: 48 × 10G SFP+, 8 × 100G QSFP.",
+    "ports": [
+      {
+        "prefix": "SFP",
+        "count": 48,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 8,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "100G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/data-center-switches/rg-s6250-48xs8cq"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6520-64CQ",
+    "description": "Veri merkezi switch: 64 × 100G QSFP.",
+    "ports": [
+      {
+        "prefix": "QSFP",
+        "count": 64,
+        "kind": "sfp+",
+        "speed": "100G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/data-center-switches/rg-s6520-64cq"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6580-48CQ8QC",
+    "description": "Veri merkezi switch: 48 × 100G QSFP, 8 × 400G QSFP.",
+    "ports": [
+      {
+        "prefix": "QSFP",
+        "count": 48,
+        "kind": "sfp+",
+        "speed": "100G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 8,
+        "kind": "sfp+",
+        "start": 49,
+        "speed": "400G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/data-center-switches/rg-s6580-48cq8qc"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6580-24DC8QC",
+    "description": "Veri merkezi switch: 24 × 200G QSFP, 8 × 400G QSFP.",
+    "ports": [
+      {
+        "prefix": "QSFP",
+        "count": 24,
+        "kind": "sfp+",
+        "speed": "200G"
+      },
+      {
+        "prefix": "QSFP",
+        "count": 8,
+        "kind": "sfp+",
+        "start": 25,
+        "speed": "400G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/data-center-switches/rg-s6580-48cq8qc"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6980-64QC",
+    "description": "Veri merkezi switch: 64 × 400G QSFP.",
+    "ports": [
+      {
+        "prefix": "QSFP",
+        "count": 64,
+        "kind": "sfp+",
+        "speed": "400G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/data-center-switches/rg-s6980-64qc"
+  },
+  {
+    "kind": "switch",
+    "vendor": "Ruijie",
+    "model": "RG-S6990-128QC2XS",
+    "description": "Veri merkezi switch: 128 × 400G QSFP, 2 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "QSFP",
+        "count": 128,
+        "kind": "sfp+",
+        "speed": "400G"
+      },
+      {
+        "prefix": "SFP",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 129,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://www.ruijie.com/en-global/products/switches/data-center-switches/rg-s6990-128qc2xs"
+  },
+  {
+    "kind": "router",
     "vendor": "Generic",
     "model": "Router 5 port",
     "ports": [

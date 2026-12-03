@@ -75,6 +75,14 @@ class AuthController extends Controller
         // Guard hâlâ istekteki eski token'ı tutuyor; kullanıcıyı yenisiyle çöz.
         auth('api')->setToken($token);
 
+        // Kullanıcısı silinmiş token yenilenmez: aksi halde istemci her yeni token'la /me'den
+        // yine 401 alıp sonsuz yenileme döngüsüne girer.
+        if (! auth('api')->user()) {
+            auth('api')->invalidate();
+
+            return response()->json(['error' => 'token_invalid'], 401);
+        }
+
         return $this->tokenResponse($token);
     }
 

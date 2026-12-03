@@ -51,6 +51,16 @@ class AuthLockoutTest extends TestCase
         $this->getJson('/api/auth/me', ['Authorization' => "Bearer $new"])->assertOk();
     }
 
+    public function test_token_of_deleted_user_cannot_be_refreshed(): void
+    {
+        $user = User::factory()->create(['email' => 'admin@example.test']);
+        $token = $this->attempt('password')->json('access_token');
+        $user->delete();
+
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/auth/refresh', [], ['Authorization' => "Bearer $token"])->assertUnauthorized();
+    }
+
     public function test_refresh_without_token_is_rejected(): void
     {
         $this->postJson('/api/auth/refresh')->assertUnauthorized();

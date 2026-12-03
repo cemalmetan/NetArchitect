@@ -27,7 +27,7 @@ export type PortMode = 'unset' | 'access' | 'trunk'
 export const DEFAULT_VLAN = 1
 
 /** Port hızı; boş metin "belirtilmedi" demektir. */
-export const PORT_SPEEDS = ['100M', '1G', '2.5G', '10G', '25G', '40G'] as const
+export const PORT_SPEEDS = ['100M', '1G', '2.5G', '5G', '10G', '25G', '40G', '100G', '200G', '400G'] as const
 export type PortSpeed = (typeof PORT_SPEEDS)[number] | ''
 
 export interface Port {
