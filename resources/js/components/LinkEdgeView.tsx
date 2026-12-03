@@ -1,7 +1,7 @@
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, useReactFlow } from '@xyflow/react'
 import type { EdgeProps, XYPosition } from '@xyflow/react'
 import { memo, useEffect } from 'react'
-import type { PointerEvent as ReactPointerEvent } from 'react'
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/utils'
 import { nodeRect, useTopology } from '@/stores/topology'
@@ -420,15 +420,15 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
           role="button"
           aria-label={title}
           className={cn(
-            'nodrag nopan pointer-events-auto absolute rounded border bg-background px-1.5 py-0.5 text-center font-mono text-[11px] leading-tight shadow-sm select-none',
+            'nodrag nopan pointer-events-auto absolute rounded-md border-[3px] bg-background px-1.5 py-0.5 text-center font-mono text-[11px] leading-tight shadow-sm select-none',
             mismatch && 'border-destructive text-destructive',
-            selected && 'ring-2 ring-ring',
+            selected && 'ring-2 ring-ring ring-offset-1',
           )}
           style={{
             ...at(label),
             cursor: !slidable ? 'pointer' : horizontal ? 'ns-resize' : 'ew-resize',
-            // Tek VLAN'lı hatta etiket çerçevesi de aynı renkte olur.
-            borderColor: !mismatch && colors.length === 1 ? colors[0] : undefined,
+            // Kalın çerçeve kablonun rengini taşır; etiket hattın hangi kabloya ait olduğunu gösterir.
+            ...(mismatch ? {} : labelBorder(colors, style.stroke)),
           }}
           onPointerDown={dragLabel}
         >
@@ -483,3 +483,17 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
 }
 
 export const LinkEdgeView = memo(LinkEdgeViewImpl)
+
+/**
+ * Etiket çerçevesi hattın rengindedir: tek VLAN'lı ya da VLAN'sız hatta düz renk, trunk'ta
+ * taşınan VLAN'ların renkleri hattaki gibi şerit şerit. Şerit, köşe yuvarlaklığı korunsun diye
+ * çerçevenin altındaki arka plan katmanıyla çizilir (border-image yuvarlak köşeyi bozar).
+ */
+function labelBorder(colors: string[], fallback: string): CSSProperties {
+  if (colors.length <= 1) return { borderColor: colors[0] ?? fallback }
+  const stops = colors.map((c, i) => `${c} ${i * STRIPE}px ${(i + 1) * STRIPE}px`).join(', ')
+  return {
+    borderColor: 'transparent',
+    background: `linear-gradient(var(--background), var(--background)) padding-box, repeating-linear-gradient(135deg, ${stops}) border-box`,
+  }
+}
