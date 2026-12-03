@@ -1,38 +1,252 @@
 # NetArchitect
 
-Ağ topolojisini sürükle-bırak ile tasarlamak için açık kaynak web uygulaması: switch, router,
-firewall ve uç cihazları ekleyin, portları birbirine bağlayın, hangi hattan hangi VLAN'ın
-geçtiğini görün.
+**NetArchitect** is an open-source web application for designing and documenting network
+topologies. Drag switches, routers, firewalls, modems, access points and end devices onto a canvas,
+connect them port to port, assign VLANs, and get a clear, printable diagram that shows which
+port goes where and which VLANs travel over every link.
 
-*Open-source web app for designing network topologies with drag and drop: add switches, routers,
-firewalls and end devices, connect ports, and see which VLANs travel over each link.*
+It is built for network installers and IT teams who need to plan a site (a hotel, a campus, an
+office) and hand over accurate documentation: topology drawings, VLAN and IP plans, port plans
+and a list of every end device.
 
-> Durum: erken geliştirme. Giriş (JWT + 3 hatalı girişte 3 saat kilit), katalogdan cihaz ekleme,
-> porttan porta hat çekme, VLAN tanımlama ve portlara atama, lokasyonlar ve cihaz envanteri,
-> cihaz sayısına göre otomatik switch ve port ataması, resim ekleme, iş akışı (adımlar ve
-> kurallar), birden fazla proje, otomatik kayıt çalışıyor. Dışa aktarma henüz yok.
+- **Stack:** Laravel 12 (JSON API, JWT) + React 19, TypeScript, React Flow, Tailwind / shadcn/ui
+- **Languages:** English and Turkish (switchable at any time)
+- **Themes:** light and dark
+- **Devices:** works on desktop and mobile (drawer panels on small screens)
+- **License:** [MIT](LICENSE)
 
-## Yapı
+---
 
-Tek bir Laravel 12 projesidir; arayüz Laravel'in içinde React ile yazılmıştır.
+## Contents
 
-| Yer | İçerik |
+- [Features](#features)
+  - [Projects](#projects)
+  - [Canvas and devices](#canvas-and-devices)
+  - [Ports](#ports)
+  - [Links (cables)](#links-cables)
+  - [VLANs and IP networks](#vlans-and-ip-networks)
+  - [Locations](#locations)
+  - [End devices (clients)](#end-devices-clients)
+  - [Client table, Excel / CSV import and export](#client-table-excel--csv-import-and-export)
+  - [Product catalog and brands](#product-catalog-and-brands)
+  - [Workflow: steps and rules](#workflow-steps-and-rules)
+  - [Export and printing](#export-and-printing)
+  - [Profile and company information](#profile-and-company-information)
+  - [Security](#security)
+- [Project structure](#project-structure)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Running](#running)
+- [Development](#development)
+- [Tests](#tests)
+- [Adding products to the catalog](#adding-products-to-the-catalog)
+- [License](#license)
+
+---
+
+## Features
+
+### Projects
+
+- Each user has **multiple projects**; switch between them from the top bar, create new ones or
+  delete them. The last opened project is remembered.
+- Everything (devices, links, VLANs, locations, end devices, workflow) belongs to a project and is
+  **saved automatically** a moment after every change.
+- **New project dialog:** project name and an initial VLAN list. Start from a suggested list
+  (1 Management, 10 Server, 20 Camera, 30 IP Phone, 40 Wi-Fi, 50 Guest), copy the VLANs of the open
+  project, or start empty.
+- **Project backup (JSON):** download the whole project as one file and open it later as a new
+  project.
+
+### Canvas and devices
+
+- Three-part layout: **left panel** (locations and catalog), **canvas** in the middle,
+  **right panel** with the properties of whatever is selected.
+- Add devices by **dragging them from the catalog** or by clicking. Device types: switch, router,
+  firewall, modem, fiber WAN, Wi-Fi AP, camera, NVR, IP phone, IP PBX, server, PC, IoT and other.
+- Each device is drawn as a box with:
+  - a coloured header (by device type, or a **custom header colour** — white, powder and
+    20 pastel colours, plus 48 more pastel tones),
+  - the **brand logo** (a default logo for generic devices), name, model and management IP,
+  - the **port row**, with every port coloured by its VLAN,
+  - sections below listing **incoming and outgoing links**, attached **end devices**
+    (e.g. "Camera ×10 · VLAN 20 · ports 1–10") and VLAN-only ports,
+  - on routers and firewalls, a **VLANs and IP networks** section listing every VLAN that passes
+    through the device with its subnet.
+- Router boxes are slightly wider, and router / firewall ports are always laid out side by side
+  on a single row.
+- **Change model:** switch an existing device to another catalog product. Before applying, a
+  preview shows the old and new port counts, which links are kept and which are removed. Ports are
+  matched by name, then by order (copper with copper, SFP with SFP), so existing links and VLAN
+  settings are preserved wherever possible. You can also change only the brand and model and keep
+  the ports as they are.
+- **Device details:** brand, model, serial number, management username / password, notes and
+  photos.
+
+### Ports
+
+- Port types: RJ45 (LAN), WAN and SFP / SFP+ (including QSFP), with speeds from 100M to 400G and
+  PoE marking.
+- Devices with up to 8 ports show full port names (WAN1, LAN2…); larger devices show compact
+  numbered squares in two rows. Hovering shows the full name, speed, attached device and VLAN.
+- Click a port (Shift-click for several) to set its **mode** (access / trunk), **VLANs**, speed
+  and note.
+- **"Where does it go":** choose the far end of a port from a list
+  (location › device · port) instead of dragging a cable.
+- Add LAN, WAN or SFP ports later from the right panel; remove unused ports.
+- On switches, SFP ports continue the copper numbering (24 copper ports → SFP25, SFP26…).
+
+### Links (cables)
+
+- Draw a link by dragging from one port to another. One cable per port; a device cannot connect
+  to itself. If a connection is refused, a short notice explains why (port taken, already linked…).
+- **Link types:** main, secondary (dashed orange), reserve (dotted) and WAN.
+- **Colours follow the VLAN:** a single-VLAN link is drawn in that VLAN's colour; a trunk link is
+  striped with the colours of all VLANs it carries.
+- **Labels** show both ends and the speed, e.g. `SW-01 · SFP25 → SW-03 · SFP25 · 10G`, plus the
+  VLANs carried. The label has a thick border in the cable's colour. A warning appears if the two
+  ends have different VLAN settings.
+- **Automatic routing:** links leave and enter boxes from the sides or the bottom (never the top),
+  avoid crossing the boxes they connect, and run in separate lanes so they don't overlap.
+- **Editable paths:** add, drag and delete bend points; drag a label to slide its segment;
+  "Reset path" returns to the automatic route. Bend points follow when devices are moved.
+- **Flow animation:** dots travel along each link from source to target, faster on faster links.
+  Can be switched off from the canvas controls and respects the "reduce motion" system setting.
+
+### VLANs and IP networks
+
+- Define VLANs per project: number, name, IP network (subnet) and colour.
+- The VLAN dialog shows how many ports and devices use each VLAN and asks before deleting one that
+  is in use.
+- A **legend** on the canvas lists the VLANs and the link types.
+
+### Locations
+
+- **Locations** (e.g. "Restaurant", "Server room", "Building B") are dashed frames on the canvas
+  with a name, description and photos. Devices placed inside move with the frame.
+- Frames grow automatically to fit their devices. A **lock** keeps the frame from being moved or
+  resized; devices inside can still be arranged but cannot be dragged out.
+- Add devices to a location in bulk: choose a type or a catalog product, a name and a quantity
+  (numbered automatically: CAM-01, CAM-02…).
+- **Automatic port assignment:** "Assign N devices to ports" fills free copper ports of the
+  location's switches and, if needed, adds 8/16/24/48-port switches, reserving the last port of each
+  new switch as a trunk uplink.
+
+### End devices (clients)
+
+- Cameras, APs, phones, PCs, IoT devices and similar can be kept as **lightweight records** instead
+  of boxes: each one is assigned to a switch port, which takes the device's VLAN colour, and the
+  switch shows a counter such as "Camera ×14 · VLAN 20".
+- Fields: name, group, port, IP, VLAN, brand, model, MAC, serial number, location description,
+  username / password and photos.
+- Any client type can also be added as a full box with its own ports.
+- **Reserved ports:** if a port holds a client record and a real client box is later connected
+  to it, the record is replaced by the box and its data (IP, VLAN, serial…) is carried over.
+
+### Client table, Excel / CSV import and export
+
+- A spreadsheet-like **client table** for all end devices: filter by location, group or text, sort,
+  and edit cells in place (Tab / Enter navigation).
+- **Bulk fill** brand, model, credentials, VLAN or location description for the selected rows.
+- **Sequential IPs** from a start address (skipping .0 and .255), with warnings for duplicates and
+  addresses outside the VLAN's network.
+- **Export to Excel (CSV)** — semicolon separated, UTF-8 with BOM, protected against formula
+  injection; passwords only if explicitly included.
+- **Import from Excel / CSV** with a preview before anything changes. English or Turkish headers
+  are recognised; existing records are updated by name, new ones are added and can be attached to a
+  given switch port. Errors are listed with row numbers. A blank template can be downloaded.
+
+### Product catalog and brands
+
+- A shared catalog of **285 products** ready to use:
+
+  | Brand | Products |
+  |---|---|
+  | Ruijie | 113 |
+  | MikroTik | 110 |
+  | Ubiquiti | 8 |
+  | TP-Link | 6 |
+  | Cisco | 4 |
+  | Hikvision | 4 |
+  | HPE Aruba | 3 |
+  | Fortinet, Dahua, Yealink, Grandstream | 2 each |
+  | Netgate, Synology | 1 each |
+  | Generic models | 27 |
+
+  By type: 162 switches, 56 routers, 35 Wi-Fi APs, plus firewalls, cameras, NVRs, IP phones,
+  PBXs, modems, servers, PCs and IoT devices.
+- Each product has its port layout (count, type, speed, PoE, naming), PoE budget, description,
+  datasheet link and an optional image. Adding a product to the canvas creates a box with exactly
+  those ports.
+- Search by any words ("cisco 24"), filter by section, brand and source (shared list / mine).
+- **Your own products:** every user can add, edit and delete private products. The shared list is
+  edited only by administrators.
+- **Brands:** a brands page with logos and websites. Administrators can upload or remove logos,
+  edit websites and add or delete brands. Logos appear in the catalog and on the device boxes.
+
+### Workflow: steps and rules
+
+- **Steps:** an ordered checklist of work to do on the project.
+- **Rules:** standing rules for the installation (e.g. "Uplinks are always SFP"); they are also
+  shown on the canvas.
+
+### Export and printing
+
+- **PNG** of the whole diagram (not just the visible part), with an optional title and legend
+  (project name, date, company logo, VLANs and IP networks, link types, rules), light theme
+  rendering, transparent background and 1x / 2x / 3x resolution.
+- **SVG** vector export.
+- **Multi-page PDF** (via the browser's print dialog, A3 or A4 landscape) in a technical drawing
+  style with sheet numbers and a title block (company, prepared by, date, revision):
+  - network diagram with VLAN / IP legend, link types, location counts and rules,
+  - VLAN structure, device / IP table and a port plan for every network device,
+  - client devices per location,
+  - optional work steps.
+  Long tables flow onto the next column or sheet automatically. Passwords are never printed.
+- **Project backup (JSON)** and restore as a new project.
+
+### Profile and company information
+
+- Edit your name, email, phone and title; change your password.
+- Company details (name, address, phone, email, website, tax office / number and logo) are used on
+  printouts and exports.
+
+### Security
+
+- Login with **JWT** access tokens that refresh automatically while you work.
+- **3 failed logins lock the account for 3 hours.**
+- Project data — including device credentials — is **encrypted in the database** with the
+  application key (`APP_KEY`).
+- Uploaded images are stored under random names, limited to JPG / PNG / WebP / GIF up to 5 MB,
+  and scripts cannot run in the upload folder.
+- Users only see their own projects and private products.
+
+---
+
+## Project structure
+
+NetArchitect is a single Laravel 12 project; the user interface is a React app inside it.
+
+| Path | Contents |
 |---|---|
-| `app/`, `routes/api.php`, `database/` | JSON API, JWT girişi (`php-open-source-saver/jwt-auth`), MySQL |
-| `resources/js/` | Arayüz: React + TypeScript, React Flow, Tailwind + shadcn/ui, Zustand, react-i18next |
-| `resources/js/pages`, `components` | Ekranlar ve bileşenler (tasarım değişiklikleri burada yapılır) |
-| `resources/js/locales` | Türkçe ve İngilizce metinler |
-| `resources/views/app.blade.php` | React uygulamasını yükleyen tek Blade sayfası |
-| `public/uploads/` | Yüklenen cihaz ve lokasyon fotoğrafları (depoya girmez; adresi bilen görebilir) |
-| `database/data/device-models.json` | Ortak cihaz kataloğu (yeni model eklemek için bu dosyayı düzenleyin) |
+| `app/`, `routes/api.php`, `database/` | JSON API, JWT authentication (`php-open-source-saver/jwt-auth`), MySQL migrations and seeders |
+| `resources/js/` | Front end: React + TypeScript, React Flow (`@xyflow/react`), Tailwind CSS + shadcn/ui, Zustand, react-i18next |
+| `resources/js/pages`, `resources/js/components` | Screens and components |
+| `resources/js/topology/` | Topology logic: types, link routing, model change, CSV, exports and print layout |
+| `resources/js/stores/` | Application state (topology, UI, authentication) |
+| `resources/js/locales/` | English and Turkish texts |
+| `resources/views/app.blade.php` | The single Blade page that loads the React app |
+| `database/data/device-models.json` | The shared product catalog |
+| `public/images/brands/` | Brand logos shipped with the app (sources in the folder's README) |
+| `public/uploads/` | Uploaded photos and logos (not in the repository) |
 
-## Gereksinimler
+## Requirements
 
-- PHP 8.2+ ve Composer
+- PHP 8.2+ and Composer
 - Node.js 20+
 - MySQL 8 (InnoDB)
 
-## Kurulum
+## Installation
 
 ```bash
 composer install
@@ -40,28 +254,31 @@ npm install
 cp .env.example .env
 php artisan key:generate
 php artisan jwt:secret
-# .env içinde DB_* değerlerini ayarlayın, "netarchitect" veritabanını oluşturun
+# set the DB_* values in .env and create the "netarchitect" database
 php artisan migrate --seed
 npm run build
 ```
 
-> **APP_KEY'i yedekleyin.** Proje verisi (cihazların kullanıcı adı / şifre notları dahil)
-> veritabanında `.env` içindeki `APP_KEY` ile şifreli saklanır. Bu anahtar kaybolur ya da
-> değişirse mevcut projeler okunamaz.
+> **Back up your `APP_KEY`.** Project data (including device username / password notes) is stored
+> encrypted with the `APP_KEY` in `.env`. If the key is lost or changed, existing projects can no
+> longer be read.
 
-`migrate --seed` yalnızca geliştirme içindir; `test@example.com` / `password` kullanıcısını ve
-cihaz kataloğunu ekler.
+`migrate --seed` loads the product catalog and brands, and creates a **development-only** user
+`test@example.com` / `password` with administrator rights. Do not use it in production.
 
-## Çalıştırma
+Administrators can edit the shared catalog and brands. When the migrations run, the oldest
+existing user becomes an administrator; others can be promoted by setting `users.is_admin` to `1`.
 
-**Apache / WAMP:** sanal sunucunun `DocumentRoot` değeri projenin `public` klasörü olmalı ve
-`mod_rewrite` açık olmalıdır.
+## Running
+
+**Apache (e.g. WAMP / XAMPP):** point the virtual host's `DocumentRoot` to the project's `public`
+folder and enable `mod_rewrite`.
 
 ```apache
 <VirtualHost *:80>
-    ServerName net.localhost.com
-    DocumentRoot "c:/03_projeler/NetArchitect/public"
-    <Directory "c:/03_projeler/NetArchitect/public/">
+    ServerName netarchitect.localhost
+    DocumentRoot "/path/to/NetArchitect/public"
+    <Directory "/path/to/NetArchitect/public/">
         Options +FollowSymLinks
         AllowOverride All
         Require local
@@ -69,22 +286,51 @@ cihaz kataloğunu ekler.
 </VirtualHost>
 ```
 
-**Apache olmadan:** `php artisan serve` komutu uygulamayı http://localhost:8000 adresinde açar.
+**Without Apache:** `php artisan serve` starts the app at http://localhost:8000.
 
-## Arayüzü geliştirme
+## Development
 
-- `npm run dev` çalışırken `resources/js` altındaki değişiklikler tarayıcıya anında yansır
-  (sayfayı Apache ya da `php artisan serve` adresinden açın).
-- `npm run dev` çalışmıyorken uygulama son derlenmiş sürümü kullanır; değişikliklerden sonra
-  `npm run build` çalıştırın.
+- While `npm run dev` is running, changes under `resources/js` appear in the browser immediately
+  (open the app through Apache or `php artisan serve`).
+- Without `npm run dev`, the app uses the last build; run `npm run build` after changes.
 
-## Testler
+## Tests
 
 ```bash
-php artisan test
-npm run build && npm run lint
+php artisan test            # back-end feature tests
+npx tsc -b                  # type check
+npm run lint                # oxlint
+npm run build               # production build
 ```
 
-## Lisans
+## Adding products to the catalog
+
+Products can be added from the app (Catalog → Add product). To add products to the shared list
+for everyone, edit `database/data/device-models.json` and reload it:
+
+```bash
+php artisan db:seed --class=DeviceModelSeeder
+php artisan db:seed --class=BrandSeeder
+```
+
+Each product describes its ports as groups, for example 24 copper ports and 4 SFP+ ports:
+
+```json
+{
+  "kind": "switch",
+  "vendor": "Example",
+  "model": "SW-24G-4X",
+  "ports": [
+    { "prefix": "", "count": 24, "kind": "rj45", "speed": "1G", "poe": true },
+    { "prefix": "SFP", "count": 4, "kind": "sfp+", "start": 25, "speed": "10G" }
+  ],
+  "poe_budget": 370
+}
+```
+
+Brand names and logos are trademarks of their respective owners; see
+`public/images/brands/README.md`.
+
+## License
 
 [MIT](LICENSE)

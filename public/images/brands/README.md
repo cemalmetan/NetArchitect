@@ -1,10 +1,10 @@
-# Marka logoları
+# Brand logos
 
-Katalogdaki markaları tanıtmak için kullanılan logolar. Her logo ilgili şirketin tescilli markasıdır;
-burada yalnızca ürünlerin hangi üreticiye ait olduğunu göstermek için kullanılır ve projenin MIT
-lisansı bu logoları kapsamaz.
+Logos used to identify the brands in the product catalog. Each logo is a registered trademark of its
+respective company; it is used here only to show which manufacturer a product belongs to, and the
+project's MIT license does not cover these logos.
 
-| Dosya | Kaynak |
+| File | Source |
 | --- | --- |
 | cisco.png | Wikimedia Commons: Cisco logo blue 2016.svg (public domain) |
 | dahua.png | Wikimedia Commons: Dahua Technology logo.svg (public domain) |
@@ -19,3 +19,4 @@ lisansı bu logoları kapsamaz.
 | grandstream.png | grandstream.com |
 | netgate.png | netgate.com |
 | ruijie.svg | ruijie.com |
+| generic.svg | NetArchitect (default logo for generic devices, part of this project) |
