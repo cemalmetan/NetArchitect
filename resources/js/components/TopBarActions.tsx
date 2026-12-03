@@ -13,6 +13,15 @@ export function TopBarActions() {
     <>
       <Button
         variant="ghost"
+        size="icon-sm"
+        aria-label={t('actions.theme')}
+        title={t('actions.theme')}
+        onClick={toggle}
+      >
+        {theme === 'dark' ? <Sun /> : <Moon />}
+      </Button>
+      <Button
+        variant="ghost"
         size="sm"
         aria-label={t('actions.language')}
         title={t('actions.language')}
@@ -20,15 +29,6 @@ export function TopBarActions() {
       >
         <Languages />
         {isTr ? 'TR' : 'EN'}
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={t('actions.theme')}
-        title={t('actions.theme')}
-        onClick={toggle}
-      >
-        {theme === 'dark' ? <Sun /> : <Moon />}
       </Button>
     </>
   )

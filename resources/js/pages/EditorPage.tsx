@@ -367,17 +367,7 @@ export function EditorPage() {
         <Button
           variant="ghost"
           size="sm"
-          className="ml-auto max-w-48 px-1.5 text-muted-foreground lg:px-2.5"
-          title={t('profile.title')}
-          aria-label={t('profile.title')}
-          onClick={() => useUi.getState().open({ type: 'profile' })}
-        >
-          <UserRound />
-          <span className="hidden truncate lg:inline">{user?.name}</span>
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
+          className="ml-auto"
           title={t('vlan.title')}
           aria-label={t('vlan.title')}
           onClick={() => useUi.getState().open({ type: 'vlans' })}
@@ -426,7 +416,19 @@ export function EditorPage() {
           <Printer />
           <span className="hidden xl:inline">{t('export.short')}</span>
         </Button>
+        {/* Sağdan sola: çıkış, kullanıcı (profil ve firma), dil, tema. */}
         <TopBarActions />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="max-w-48 px-1.5 text-muted-foreground lg:px-2.5"
+          title={t('profile.title')}
+          aria-label={t('profile.title')}
+          onClick={() => useUi.getState().open({ type: 'profile' })}
+        >
+          <UserRound />
+          <span className="hidden truncate lg:inline">{user?.name}</span>
+        </Button>
         <Button
           variant="ghost"
           size="icon-sm"
