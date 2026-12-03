@@ -8,15 +8,13 @@ import { nodeRect, useTopology } from '@/stores/topology'
 import { useUi } from '@/stores/ui'
 import { autoRoute, crossesRect, manualRoute, roundedPath } from '@/topology/route'
 import type { End } from '@/topology/route'
-import { LINK_STYLES, describePort } from '@/topology/types'
+import { LINK_STYLES, describePort, portLayout } from '@/topology/types'
 import type { DeviceKind, LinkEdge, Port } from '@/topology/types'
 
 /** Çok VLAN'lı hatta her rengin şerit uzunluğu (px). */
 const STRIPE = 12
 /** Köşe sürüklenirken komşu noktayla hizalanma eşiği (dik açı yapmayı kolaylaştırır). */
 const ALIGN = 8
-/** Bu sayıdan fazla portu olan kutular portlarını iki sıralı ızgarada gösterir (bkz. DeviceNodeView). */
-const LABELED_MAX = 8
 
 /** Veri akışı noktalarının aralığı (px); animasyon bir turda noktaları bu kadar ilerletir. */
 const FLOW_GAP = 18
@@ -98,21 +96,25 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
   const to = useTopology((s) =>
     s.nodes.find((n) => n.id === target)?.data.ports.find((p) => p.id === targetHandleId),
   )
-  // Portun kutudaki sırası (paralel hatları ayırmak için) ve kutunun port sayısı.
+  // Portun kutudaki sırası (paralel hatları ayırmak için) ve kutunun portları iki sırada mı gösterdiği.
   const sourceShape = useTopology((s) => {
-    const ports = s.nodes.find((n) => n.id === source)?.data.ports ?? []
-    return `${Math.max(0, ports.findIndex((p) => p.id === sourceHandleId))}/${ports.length}`
+    const node = s.nodes.find((n) => n.id === source)
+    const ports = node?.data.ports ?? []
+    const rows = node && portLayout(node.data.kind, ports.length).twoRows ? 1 : 0
+    return `${Math.max(0, ports.findIndex((p) => p.id === sourceHandleId))}/${rows}`
   })
   const targetShape = useTopology((s) => {
-    const ports = s.nodes.find((n) => n.id === target)?.data.ports ?? []
-    return `${Math.max(0, ports.findIndex((p) => p.id === targetHandleId))}/${ports.length}`
+    const node = s.nodes.find((n) => n.id === target)
+    const ports = node?.data.ports ?? []
+    const rows = node && portLayout(node.data.kind, ports.length).twoRows ? 1 : 0
+    return `${Math.max(0, ports.findIndex((p) => p.id === targetHandleId))}/${rows}`
   })
 
   const stored = data?.points ?? []
   let ends: [End, End] | null = null
   if (sourceRect && targetRect && from && to) {
-    const [sourceLane, sourceCount] = sourceShape.split('/').map(Number)
-    const [targetLane, targetCount] = targetShape.split('/').map(Number)
+    const [sourceLane, sourceRows] = sourceShape.split('/').map(Number)
+    const [targetLane, targetRows] = targetShape.split('/').map(Number)
     ends = [
       {
         port: { x: sourceX, y: sourceY },
@@ -120,7 +122,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
         kind: from.kind,
         rect: sourceRect,
         lane: sourceLane,
-        twoRows: sourceCount > LABELED_MAX,
+        twoRows: sourceRows === 1,
       },
       {
         port: { x: targetX, y: targetY },
@@ -128,7 +130,7 @@ function LinkEdgeViewImpl(props: EdgeProps<LinkEdge>) {
         kind: to.kind,
         rect: targetRect,
         lane: targetLane,
-        twoRows: targetCount > LABELED_MAX,
+        twoRows: targetRows === 1,
       },
     ]
   }

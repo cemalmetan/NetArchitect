@@ -7,7 +7,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { cn } from '@/lib/utils'
 import { nodeRect, useTopology } from '@/stores/topology'
 import { chooseSide, rowOffset } from '@/topology/route'
-import { DEFAULT_VLAN, GENERIC_LOGO, GROUP_COLORS, describePort, findBrand, isGenericVendor } from '@/topology/types'
+import { DEFAULT_VLAN, GENERIC_LOGO, GROUP_COLORS, describePort, findBrand, isGenericVendor, portLayout } from '@/topology/types'
 import type { DeviceKind, DeviceNode, InventoryItem, ItemGroup, Port, Vlan } from '@/topology/types'
 
 /**
@@ -46,8 +46,6 @@ const HEADER: Record<DeviceKind, string> = {
 
 /** Çok portlu cihazlarda port karesinin kenarı; içine port numarası sığacak kadar. */
 const PORT_SIZE = 20
-/** Bu sayıya kadar portu olan cihazlarda portlar tam adlarıyla (WAN1, LAN2…) gösterilir. */
-const LABELED_MAX = 8
 /** Seçici, satır alanlarını tek metinde taşır (yüzeysel karşılaştırma için); ayırıcı karakter. */
 const SEP = '\u0001'
 
@@ -245,8 +243,8 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
     return map
   }, [allItems, id])
 
-  const labeled = data.ports.length <= LABELED_MAX
-  const twoRows = !labeled
+  // Router ve firewall portları kırılmadan tek sırada, yan yana dizilir.
+  const { labeled, twoRows, singleRow } = portLayout(data.kind, data.ports.length)
 
   // Client satırları: aynı grup ve VLAN'daki cihazlar tek satır ("Kamera ×10 · VLAN 20 · port 1–10").
   // VLAN'ı verilmemiş cihaz varsayılan VLAN 1'de sayılır.
@@ -321,7 +319,9 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
       className={cn(
         // w-max: kutu genişliği tuvalin o anki genişliğine göre değil içeriğe göre belirlenir;
         // aksi hâlde dar ekranda portlar iki satıra kırılır ve uç çizgileri alt satırın üstünden geçer.
-        'w-max min-w-44 overflow-hidden rounded-lg border-2 bg-white text-card-foreground shadow-sm dark:bg-black',
+        'w-max overflow-hidden rounded-lg border-2 bg-white text-card-foreground shadow-sm dark:bg-black',
+        // Router kutusu diğerlerinden biraz geniş.
+        data.kind === 'router' ? 'min-w-64' : 'min-w-44',
         selected && 'ring-2 ring-ring',
       )}
       style={{ borderColor: HEADER[data.kind] }}
@@ -345,16 +345,16 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
         {data.ip && <span className="font-mono font-medium">{data.ip}</span>}
       </div>
 
-      <div className="nodrag flex flex-wrap items-end gap-3 px-3 pt-2 pb-4">
+      <div className={cn('nodrag flex items-end gap-3 px-3 pt-2 pb-4', singleRow ? 'flex-nowrap' : 'flex-wrap')}>
         {groupByKind(data.ports).map((group) => (
           <div
             key={group[0].id}
-            className={labeled ? 'flex flex-wrap gap-1.5' : 'grid gap-[3px]'}
+            className={labeled ? cn('flex gap-1.5', !singleRow && 'flex-wrap') : 'grid gap-[3px]'}
             style={
               labeled
                 ? undefined
                 : {
-                    gridTemplateRows: `repeat(2, ${PORT_SIZE}px)`,
+                    gridTemplateRows: `repeat(${twoRows ? 2 : 1}, ${PORT_SIZE}px)`,
                     gridAutoFlow: 'column',
                     gridAutoColumns: PORT_SIZE,
                   }

@@ -425,3 +425,16 @@ export function newId(): string {
 export const CATALOG_SECTIONS: readonly DeviceKind[] = [
   'switch', 'router', 'firewall', 'modem', 'wan', 'ap', 'camera', 'nvr', 'phone', 'pbx', 'server', 'pc', 'iot', 'other',
 ]
+
+/** Bu sayıya kadar portu olan cihazda portlar adı ve hızı yazılı büyük düğmeler olarak çizilir. */
+export const LABELED_MAX = 8
+
+/** Portları her zaman tek sırada, yan yana gösterilen cihaz türleri. */
+const SINGLE_ROW: readonly DeviceKind[] = ['router', 'firewall']
+
+/** Cihaz kutusundaki port dizilişi; kutu (DeviceNodeView) ve hat yolu (LinkEdgeView) aynı kararı kullanır. */
+export function portLayout(kind: DeviceKind, count: number): { labeled: boolean; twoRows: boolean; singleRow: boolean } {
+  const labeled = count <= LABELED_MAX
+  const singleRow = SINGLE_ROW.includes(kind)
+  return { labeled, twoRows: !labeled && !singleRow, singleRow }
+}
