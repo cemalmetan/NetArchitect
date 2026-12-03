@@ -27,7 +27,7 @@ export type PortMode = 'unset' | 'access' | 'trunk'
 export const DEFAULT_VLAN = 1
 
 /** Port hızı; boş metin "belirtilmedi" demektir. */
-export const PORT_SPEEDS = ['100M', '1G', '2.5G', '5G', '10G', '25G', '40G', '100G', '200G', '400G'] as const
+export const PORT_SPEEDS = ['100M', '1G', '2.5G', '5G', '10G', '25G', '40G', '50G', '100G', '200G', '400G'] as const
 export type PortSpeed = (typeof PORT_SPEEDS)[number] | ''
 
 export interface Port {
@@ -281,6 +281,22 @@ export interface DeviceModel {
   poe_budget: number | null
   datasheet_url: string | null
   image: string | null
+}
+
+/** Ürün markası; ürünlere adıyla (DeviceModel.vendor) bağlanır. */
+export interface Brand {
+  id: number
+  name: string
+  logo: string | null
+  website: string | null
+}
+
+/** Marka adı eşleştirmesi büyük / küçük harfe duyarsızdır. */
+export const brandKey = (name: string) => name.trim().toLocaleLowerCase('en')
+
+export function findBrand(brands: Brand[], vendor: string): Brand | undefined {
+  const key = brandKey(vendor)
+  return brands.find((b) => brandKey(b.name) === key)
 }
 
 /** Katalog ürünü kısa port özeti: "24× 1G PoE · 4× SFP+ 10G". */

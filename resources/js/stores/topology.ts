@@ -16,6 +16,7 @@ import {
 import type {
   CanvasNode,
   DeviceData,
+  Brand,
   DeviceModel,
   DeviceNode,
   InventoryItem,
@@ -65,6 +66,8 @@ export interface TopologyState {
   rules: Rule[]
   tasks: Task[]
   catalog: DeviceModel[]
+  /** Markalar (logo ve web adresi); ürünlere adıyla bağlanır. */
+  brands: Brand[]
   selectedPorts: PortSelection | null
   selectedItemId: string | null
   /** Sol panelde açık olan lokasyon. */
@@ -115,6 +118,9 @@ export interface TopologyState {
   /** Katalog ürününü kaydeder (id varsa günceller). `shared`: yeni ürünü ana listeye ekle (yönetici). */
   saveProduct: (product: Omit<DeviceModel, 'id' | 'user_id'> & { id?: number }, shared: boolean) => Promise<DeviceModel>
   removeProduct: (id: number) => Promise<void>
+  /** Markayı kaydeder (id varsa günceller); yalnızca yönetici. */
+  saveBrand: (brand: Omit<Brand, 'id'> & { id?: number }) => Promise<Brand>
+  removeBrand: (id: number) => Promise<void>
   /** Cihaza sonradan LAN, WAN ya da (hızıyla birlikte) SFP portu ekler. */
   addPort: (nodeId: string, kind: 'rj45' | 'wan' | 'sfp', speed?: PortSpeed) => void
   /**
@@ -174,6 +180,7 @@ const EMPTY = {
   rules: [],
   tasks: [],
   catalog: [],
+  brands: [],
   selectedPorts: null,
   selectedItemId: null,
   activeLocationId: null,
@@ -387,9 +394,10 @@ export const useTopology = create<TopologyState>((set, get) => ({
     if (get().status === 'loading' || get().status === 'ready') return
     set({ status: 'loading' })
     try {
-      const [projects, catalog] = await Promise.all([
+      const [projects, catalog, brands] = await Promise.all([
         api.get<{ id: number; name: string }[]>('/projects'),
         api.get<DeviceModel[]>('/device-models'),
+        api.get<Brand[]>('/brands'),
       ])
       // Son açılan proje hatırlanır; yoksa ilki, hiç proje yoksa yeni bir tane.
       const remembered = Number(localStorage.getItem(PROJECT_KEY))
@@ -400,6 +408,7 @@ export const useTopology = create<TopologyState>((set, get) => ({
 
       set({
         catalog: catalog.data,
+        brands: brands.data,
         projects: target
           ? projects.data.map(({ id, name }) => ({ id, name }))
           : [{ id: project.id, name: project.name }],
@@ -470,6 +479,22 @@ export const useTopology = create<TopologyState>((set, get) => ({
   removeProduct: async (id) => {
     await api.delete(`/device-models/${id}`)
     set((state) => ({ catalog: state.catalog.filter((m) => m.id !== id) }))
+  },
+
+  saveBrand: async (brand) => {
+    const { id, ...body } = brand
+    const { data } = id ? await api.put<Brand>(`/brands/${id}`, body) : await api.post<Brand>('/brands', body)
+    set((state) => ({
+      brands: (id ? state.brands.map((b) => (b.id === id ? data : b)) : [...state.brands, data]).sort((a, b) =>
+        a.name.localeCompare(b.name, 'tr'),
+      ),
+    }))
+    return data
+  },
+
+  removeBrand: async (id) => {
+    await api.delete(`/brands/${id}`)
+    set((state) => ({ brands: state.brands.filter((b) => b.id !== id) }))
   },
 
   importProject: async (name, doc) => {

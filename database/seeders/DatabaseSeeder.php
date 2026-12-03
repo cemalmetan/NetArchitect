@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        $this->call(DeviceModelSeeder::class);
+        $this->call([DeviceModelSeeder::class, BrandSeeder::class]);
 
         User::factory()->create([
             'name' => 'Test User',

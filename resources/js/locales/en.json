@@ -116,6 +116,32 @@
     },
     "deleted": "{{name}} deleted."
   },
+  "brands": {
+    "title": "Brands",
+    "all": "All brands",
+    "filter": "Brand",
+    "search": "Search brands",
+    "count": "{{count}} brands",
+    "products": "{{count}} products",
+    "none": "No brands found.",
+    "newName": "New brand name",
+    "add": "Add brand",
+    "website": "Website",
+    "noWebsite": "No website",
+    "unregistered": "Not registered yet",
+    "save": "Save",
+    "showProducts": "Products",
+    "uploadLogo": "Upload logo",
+    "removeLogo": "Remove logo",
+    "editWebsite": "Edit website",
+    "delete": "Delete brand",
+    "confirmDelete": "Delete the brand \"{{name}}\"? Its products stay; only the logo and website are lost.",
+    "saved": "{{name}} saved.",
+    "deleted": "{{name}} deleted.",
+    "failed": "Could not save the brand.",
+    "hintAdmin": "Logos appear next to the brand in the catalog and product list. Brands with a dashed border are not registered yet; uploading a logo registers them.",
+    "hintUser": "Only an administrator can change brand logos and websites."
+  },
   "panel": {
     "title": "Properties",
     "empty": "Select a location, device, port or link to see its properties."

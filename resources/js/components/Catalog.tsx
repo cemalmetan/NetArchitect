@@ -1,6 +1,7 @@
 import { BookOpen } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BrandLogo } from '@/components/Brands'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTopology } from '@/stores/topology'
@@ -98,6 +99,7 @@ export function Catalog({ onAdd }: { onAdd: (model: DeviceModel) => void }) {
                       className="w-full cursor-grab select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-md border bg-background px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground active:cursor-grabbing"
                     >
                       <span className="block truncate font-medium">
+                        <BrandLogo vendor={model.vendor} className="mr-1.5 -mt-0.5 h-3.5 max-w-12 align-middle" />
                         {model.vendor === 'Generic' ? '' : `${model.vendor} `}
                         {model.model}
                         {model.user_id !== null && (

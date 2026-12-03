@@ -1,8 +1,9 @@
 import axios from 'axios'
-import { ExternalLink, ImagePlus, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
+import { ExternalLink, ImagePlus, Pencil, Plus, Search, Tags, Trash2, X } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BrandLogo, BrandsPanel } from '@/components/Brands'
 import { Modal } from '@/components/Modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,7 +11,7 @@ import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/stores/auth'
 import { useTopology } from '@/stores/topology'
-import { CATALOG_SECTIONS, DEVICE_KINDS, PORT_SPEEDS, expandPorts, portSummary } from '@/topology/types'
+import { CATALOG_SECTIONS, DEVICE_KINDS, PORT_SPEEDS, brandKey, expandPorts, findBrand, portSummary } from '@/topology/types'
 import type { DeviceKind, DeviceModel, PortGroup, PortKind, PortSpeed } from '@/topology/types'
 
 const selectClass =
@@ -20,6 +21,8 @@ const SECTIONS = CATALOG_SECTIONS
 const PORT_KINDS: PortKind[] = ['rj45', 'sfp', 'sfp+', 'wan']
 
 type Source = 'all' | 'master' | 'mine'
+/** Sol menüde ürün bölümleri ve en altta markalar. */
+type Section = DeviceKind | 'all' | 'brands'
 
 /** Formda düzenlenen ürün. */
 interface Draft {
@@ -367,10 +370,13 @@ export function CatalogDialog({ kind, onClose }: { kind?: string; onClose: () =>
   const userId = useAuth((s) => s.user?.id)
   const isAdmin = useAuth((s) => s.user?.is_admin ?? false)
 
-  const [section, setSection] = useState<DeviceKind | 'all'>(
-    (DEVICE_KINDS as readonly string[]).includes(kind ?? '') ? (kind as DeviceKind) : 'all',
+  const brands = useTopology((s) => s.brands)
+  const [section, setSection] = useState<Section>(
+    kind === 'brands' ? 'brands' : (DEVICE_KINDS as readonly string[]).includes(kind ?? '') ? (kind as DeviceKind) : 'all',
   )
   const [query, setQuery] = useState('')
+  /** Marka süzgeci (marka adı; boşsa tümü). */
+  const [brand, setBrand] = useState('')
   const [source, setSource] = useState<Source>('all')
   const [editing, setEditing] = useState<Draft | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -385,7 +391,8 @@ export function CatalogDialog({ kind, onClose }: { kind?: string; onClose: () =>
   // Arama: her kelime marka, model ya da açıklamada geçmeli ("cisco 24p" gibi).
   const words = query.toLocaleLowerCase('tr').split(/\s+/).filter(Boolean)
   const rows = catalog
-    .filter((m) => section === 'all' || m.kind === section)
+    .filter((m) => section === 'all' || section === 'brands' || m.kind === section)
+    .filter((m) => brand === '' || brandKey(m.vendor) === brandKey(brand))
     .filter((m) => source === 'all' || (source === 'master' ? m.user_id === null : m.user_id !== null))
     .filter((m) => {
       const text = `${m.vendor} ${m.model} ${m.description ?? ''}`.toLocaleLowerCase('tr')
@@ -429,6 +436,21 @@ export function CatalogDialog({ kind, onClose }: { kind?: string; onClose: () =>
               </span>
             </button>
           ))}
+          <div className="my-1.5 border-t" />
+          <button
+            type="button"
+            onClick={() => setSection('brands')}
+            className={cn(
+              'flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent',
+              section === 'brands' && 'bg-accent font-medium',
+            )}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Tags className="size-3.5" />
+              {t('brands.title')}
+            </span>
+            <span className="font-mono text-xs text-muted-foreground">{brands.length}</span>
+          </button>
         </nav>
 
         <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto">
@@ -441,18 +463,43 @@ export function CatalogDialog({ kind, onClose }: { kind?: string; onClose: () =>
                 if (saved) {
                   // Kaydedilen ürün listede görünsün: aramayı temizle, ürünün bölümüne geç.
                   setQuery('')
+                  setBrand('')
                   setSection(saved.kind)
                   setMessage(t('catalog.saved', { name: `${saved.vendor} ${saved.model}` }))
                 }
               }}
             />
+          ) : section === 'brands' ? (
+            <>
+              <select
+                value={section}
+                onChange={(e) => setSection(e.target.value as Section)}
+                aria-label={t('catalog.sections')}
+                className={cn(selectClass, 'sm:hidden')}
+              >
+                <option value="all">{t('catalog.all')}</option>
+                {SECTIONS.map((k) => (
+                  <option key={k} value={k}>
+                    {t(`kind.${k}`)}
+                  </option>
+                ))}
+                <option value="brands">{t('brands.title')}</option>
+              </select>
+              <BrandsPanel
+                onShowProducts={(vendor) => {
+                  setBrand(vendor)
+                  setQuery('')
+                  setSection('all')
+                }}
+              />
+            </>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2">
                 {/* Dar ekranda bölüm listesi yerine açılır menü. */}
                 <select
                   value={section}
-                  onChange={(e) => setSection(e.target.value as DeviceKind | 'all')}
+                  onChange={(e) => setSection(e.target.value as Section)}
                   aria-label={t('catalog.sections')}
                   className={cn(selectClass, 'sm:hidden')}
                 >
@@ -462,6 +509,7 @@ export function CatalogDialog({ kind, onClose }: { kind?: string; onClose: () =>
                       {t(`kind.${k}`)}
                     </option>
                   ))}
+                  <option value="brands">{t('brands.title')}</option>
                 </select>
                 <div className="relative w-full sm:w-72">
                   <Search className="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -474,6 +522,16 @@ export function CatalogDialog({ kind, onClose }: { kind?: string; onClose: () =>
                     className="h-8 pl-7"
                   />
                 </div>
+                <select value={brand} onChange={(e) => setBrand(e.target.value)} className={cn(selectClass, 'max-w-40')} aria-label={t('brands.filter')}>
+                  <option value="">{t('brands.all')}</option>
+                  {vendors
+                    .filter((v) => v !== 'Generic')
+                    .map((v) => (
+                      <option key={v} value={v}>
+                        {v}
+                      </option>
+                    ))}
+                </select>
                 <select value={source} onChange={(e) => setSource(e.target.value as Source)} className={selectClass} aria-label={t('catalog.source')}>
                   <option value="all">{t('catalog.sourceAll')}</option>
                   <option value="master">{t('catalog.master')}</option>
@@ -509,6 +567,10 @@ export function CatalogDialog({ kind, onClose }: { kind?: string; onClose: () =>
                           <td className="hidden px-2 py-1.5 sm:table-cell">
                             {m.image ? (
                               <img src={m.image} alt="" loading="lazy" className="size-9 rounded border object-contain" />
+                            ) : findBrand(brands, m.vendor)?.logo ? (
+                              <div className="flex size-9 items-center justify-center rounded border bg-white p-0.5">
+                                <BrandLogo vendor={m.vendor} className="max-h-full max-w-full" />
+                              </div>
                             ) : (
                               <div className="size-9 rounded border bg-muted" />
                             )}

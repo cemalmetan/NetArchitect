@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\DeviceModelController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ProjectController;
@@ -21,6 +22,7 @@ Route::prefix('auth')->group(function () {
 Route::middleware('auth:api')->group(function () {
     Route::apiResource('projects', ProjectController::class);
     Route::apiResource('device-models', DeviceModelController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::apiResource('brands', BrandController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::put('profile', [ProfileController::class, 'update']);
     Route::put('profile/password', [ProfileController::class, 'password'])->middleware('throttle:10,1');

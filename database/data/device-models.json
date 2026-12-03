@@ -3308,6 +3308,2578 @@
   },
   {
     "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hEX S (2025) (E60iUGS)",
+    "description": "Router: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 2.5G SFP. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 5,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "2.5G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/hex_s_2025"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "RB5009UPr+S+IN",
+    "description": "Router: 1 × 2.5G RJ45 (WAN) PoE, 7 × 1G RJ45 PoE, 1 × 10G SFP+. PoE bütçesi 130 W.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "2.5G",
+        "poe": true
+      },
+      {
+        "prefix": "ether",
+        "count": 7,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 130,
+    "datasheet_url": "https://mikrotik.com/product/rb5009upr_s_in"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "ROSE Data server (RDS) (RDS2216-2XG-4S+4XS-2XQ)",
+    "description": "Router: 1 × 1G RJ45 (WAN), 2 × 10G RJ45, 4 × 10G SFP+, 4 × 25G SFP28, 2 × 100G QSFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 2,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "10G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 5,
+        "speed": "25G"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "100G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/rds2216"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "RB5009UPr+S+OUT",
+    "description": "Router: 1 × 2.5G RJ45 (WAN) PoE, 7 × 1G RJ45 PoE, 1 × 10G SFP+. PoE bütçesi 130 W.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "2.5G",
+        "poe": true
+      },
+      {
+        "prefix": "ether",
+        "count": 7,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 130,
+    "datasheet_url": "https://mikrotik.com/product/rb5009_out"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "RB4011iGS+RM",
+    "description": "Router: 1 × 1G RJ45 (WAN), 8 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 10G SFP+. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 8,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 10,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/rb4011igs_rm"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "L009UiGS-RM",
+    "description": "Router: 1 × 1G RJ45 (WAN), 6 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 2.5G SFP. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 6,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 8,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "2.5G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/l009uigs_rm"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hEX refresh (E50UG)",
+    "description": "Router: 1 × 1G RJ45 (WAN), 4 × 1G RJ45.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/hex_2024"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "CCR2216-1G-12XS-2XQ",
+    "description": "Router: 1 × 1G RJ45 (WAN), 12 × 25G SFP28, 2 × 100G QSFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 12,
+        "kind": "sfp+",
+        "speed": "25G"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "100G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/ccr2216_1g_12xs_2xq"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "CCR2116-12G-4S+",
+    "description": "Router: 1 × 1G RJ45 (WAN), 12 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 12,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/ccr2116_12g_4splus"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hEX lite (RB750r2)",
+    "description": "Router: 1 × 100M RJ45 (WAN), 4 × 100M RJ45.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "100M"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB750r2"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hEX PoE lite (RB750UPr2)",
+    "description": "Router: 1 × 100M RJ45 (WAN), 4 × 100M RJ45 PoE. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "100M",
+        "poe": true
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB750UPr2"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hEX S (RB760iGS)",
+    "description": "Router: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 1G SFP. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 5,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/hex_s"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hEX PoE (RB960PGS)",
+    "description": "Router: 1 × 1G RJ45 (WAN), 4 × 1G RJ45 PoE, 1 × 1G SFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB960PGS"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "PowerBox Pro (RB960PGS-PB)",
+    "description": "Router: 1 × 1G RJ45 (WAN), 4 × 1G RJ45 PoE, 1 × 1G SFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB960PGS-PB"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "CCR2004-1G-2XS-PCIe",
+    "description": "Router: 1 × 1G RJ45 (WAN), 2 × 25G SFP28.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "25G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/ccr2004_1g_2xs_pcie"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "RB1100AHx4 (RB1100x4)",
+    "description": "Router: 1 × 1G RJ45 (WAN), 12 × 1G RJ45.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 12,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/rb1100ahx4"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "RB1100AHx4 Dude Edition (RB1100Dx4)",
+    "description": "Router: 1 × 1G RJ45 (WAN), 12 × 1G RJ45.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 12,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB1100Dx4"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "CCR2004-16G-2S+PC",
+    "description": "Router: 1 × 1G RJ45 (WAN), 15 × 1G RJ45, 2 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 15,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/ccr2004_16g_2s_pc"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "CCR2004-1G-12S+2XS",
+    "description": "Router: 1 × 1G RJ45 (WAN), 12 × 10G SFP+, 2 × 25G SFP28.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 12,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 13,
+        "speed": "25G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/ccr2004_1g_12s_2xs"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP ax S (E62iUGS-2axD5axT)",
+    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 2.5G SFP. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE bütçesi 17 W. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 5,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "2.5G"
+      }
+    ],
+    "poe_budget": 17,
+    "datasheet_url": "https://mikrotik.com/product/hap_ax_s"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP ax² (C52iG-5HaxD2HaxD-TC)",
+    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN) PoE, 4 × 1G RJ45. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE bütçesi 17 W. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      }
+    ],
+    "poe_budget": 17,
+    "datasheet_url": "https://mikrotik.com/product/hap_ax2"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP ax³ (C53UiG+5HPaxD2HPaxD)",
+    "description": "İç ortam kablosuz: 1 × 2.5G RJ45 (WAN) PoE, 4 × 1G RJ45. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE bütçesi 15 W. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "2.5G",
+        "poe": true
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      }
+    ],
+    "poe_budget": 15,
+    "datasheet_url": "https://mikrotik.com/product/hap_ax3"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "L009UiGS-2HaxD-IN",
+    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 6 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 2.5G SFP. Wi-Fi 6 (2.4 GHz). PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 6,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 8,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "2.5G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/l009uigs_2haxd_in"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "RB4011iGS+5HacQ2HnD-IN",
+    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 8 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 10G SFP+. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 8,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 10,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/rb4011igs_5hacq2hnd_in"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "wAP ax (wAPG-5HaxD2HaxD)",
+    "description": "İç ortam kablosuz: 2 × 1G RJ45. Wi-Fi 6 (2.4 GHz, 5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 2,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/wap_ax"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP ax lite (L41G-2axD)",
+    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 3 × 1G RJ45. Wi-Fi 6 (2.4 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/hap_ax_lite"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP lite (RB941-2nD)",
+    "description": "İç ortam kablosuz: 1 × 100M RJ45 (WAN), 3 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "100M"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB941-2nD"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP lite TC (RB941-2nD-TC)",
+    "description": "İç ortam kablosuz: 1 × 100M RJ45 (WAN), 3 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "100M"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB941-2nD-TC"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "cAP lite (RBcAPL-2nD)",
+    "description": "İç ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RBcAPL-2nD-307"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "mAP lite (RBmAPL-2nD)",
+    "description": "İç ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RBmAPL-2nD"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "mAP (RBmAP2nD)",
+    "description": "İç ortam kablosuz: 1 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 (2.4 GHz). PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "100M",
+        "poe": true
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RBmAP2nD"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP (RB951Ui-2nD)",
+    "description": "İç ortam kablosuz: 1 × 100M RJ45 (WAN), 3 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 (2.4 GHz). PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 5,
+        "speed": "100M",
+        "poe": true
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB951Ui-2nD"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "cAP (RBcAP2nD)",
+    "description": "İç ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RBcAP2nD"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "RB951Ui-2HnD",
+    "description": "İç ortam kablosuz: 1 × 100M RJ45 (WAN), 3 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 (2.4 GHz). PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 5,
+        "speed": "100M",
+        "poe": true
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB951Ui-2HnD"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP ac lite (RB952Ui-5ac2nD)",
+    "description": "İç ortam kablosuz: 1 × 100M RJ45 (WAN), 3 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 5,
+        "speed": "100M",
+        "poe": true
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB952Ui-5ac2nD"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP ac lite TC (RB952Ui-5ac2nD-TC)",
+    "description": "İç ortam kablosuz: 1 × 100M RJ45 (WAN), 3 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 5,
+        "speed": "100M",
+        "poe": true
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB952Ui-5ac2nD-TC"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP ac² (RBD52G-5HacD2HnD-TC)",
+    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 4 × 1G RJ45. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/hap_ac2"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP be lite (A42G-HbeP)",
+    "description": "İç ortam kablosuz: 1 × 2.5G RJ45 (WAN), 3 × 1G RJ45. Wi-Fi 7 (2.4 GHz, 5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "2.5G"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/hap_be_lite"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "cAP ac (RBcAPGi-5acD2nD)",
+    "description": "İç ortam kablosuz: 1 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G",
+        "poe": true
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/cap_ac"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "wAP R (RBwAPR-2nD)",
+    "description": "İç ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RBwAPR-2nD"
+  },
+  {
+    "kind": "iot",
+    "vendor": "MikroTik",
+    "model": "KNOT (RB924i-2nD-BT5&BG77)",
+    "description": "İç ortam kablosuz: 1 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 (2.4 GHz). PoE bütçesi 12 W. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "100M",
+        "poe": true
+      }
+    ],
+    "poe_budget": 12,
+    "datasheet_url": "https://mikrotik.com/product/knot"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "cAP XL ac (RBcAPGi-5acD2nD-XL)",
+    "description": "İç ortam kablosuz: 1 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G",
+        "poe": true
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/cap_xl_ac"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP ac³ (RBD53iG-5HacD2HnD)",
+    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 5,
+        "speed": "1G",
+        "poe": true
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/hap_ac3"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP ac (RB962UiGS-5HacT2HnT)",
+    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 1G SFP. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 5,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB962UiGS-5HacT2HnT"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "cAP ax (cAPGi-5HaxD2HaxD)",
+    "description": "İç ortam kablosuz: 1 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE bütçesi 19 W. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G",
+        "poe": true
+      }
+    ],
+    "poe_budget": 19,
+    "datasheet_url": "https://mikrotik.com/product/cap_ax"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "hAP be³ Media (MA53UG+HbeH)",
+    "description": "İç ortam kablosuz: 1 × 2.5G RJ45 (WAN), 4 × 2.5G RJ45. Wi-Fi 7 (2.4 GHz, 5 GHz, 6 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "2.5G"
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "2.5G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/hap_be3_media"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "Chateau LTE6-US (D53G-5HacD2HnD-TC&EG06-A)",
+    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 4 × 1G RJ45. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/chateau_lte6_us"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "Chateau PRO ax (H53UiG-5HaxQ2HaxQ)",
+    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE bütçesi 23 W. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 3,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 5,
+        "speed": "1G",
+        "poe": true
+      }
+    ],
+    "poe_budget": 23,
+    "datasheet_url": "https://mikrotik.com/product/chateau_pro_ax"
+  },
+  {
+    "kind": "router",
+    "vendor": "MikroTik",
+    "model": "Chateau LTE18 ax (S53UG+5HaxD2HaxD-TC&EG18-EA)",
+    "description": "İç ortam kablosuz: 1 × 2.5G RJ45 (WAN), 4 × 1G RJ45. Wi-Fi 6 (2.4 GHz, 5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "wan",
+        "speed": "2.5G"
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/chateaulte18_ax"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS304-4XG-IN",
+    "description": "Switch: 4 × 10G RJ45, 1 × 1G RJ45.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "speed": "10G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 5,
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs304_4xg_in"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS305-1G-4S+IN",
+    "description": "Switch: 1 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs305_1g_4s_in"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS312-4C+8XG-RM",
+    "description": "Switch: 8 × 10G RJ45, 1 × 100M RJ45, 4 × 10G combo.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "10G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 9,
+        "speed": "100M"
+      },
+      {
+        "prefix": "combo",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs312_4c_8xg_rm"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS320-8P-8B-4S+RM",
+    "description": "Switch: 16 × 1G RJ45 PoE, 1 × 1G RJ45, 4 × 10G SFP+. PoE bütçesi 963 W.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 16,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 17,
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 963,
+    "datasheet_url": "https://mikrotik.com/product/crs320_8p_8b_4s_rm"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS317-1G-16S+RM",
+    "description": "Switch: 1 × 1G RJ45, 16 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 16,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs317_1g_16s_rm"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS309-1G-8S+IN",
+    "description": "Switch: 1 × 1G RJ45, 8 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 8,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs309_1g_8s_in"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS518-16XS-2XQ-RM",
+    "description": "Switch: 1 × 100M RJ45, 16 × 25G SFP28, 2 × 100G QSFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      },
+      {
+        "prefix": "sfp",
+        "count": 16,
+        "kind": "sfp+",
+        "speed": "25G"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "100G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs518_16xs_2xq"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS310-1G-5S-4S+IN",
+    "description": "Switch: 1 × 1G RJ45, 5 × 1G SFP, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 5,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 6,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs310_1g_5s_4s_in"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS310-8G+2S+IN",
+    "description": "Switch: 8 × 2.5G RJ45, 2 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "2.5G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs310_8g_2s_in"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "netPower 16P (CRS318-16P-2S+OUT)",
+    "description": "Switch: 16 × 1G RJ45 PoE, 2 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 16,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/netpower_16p"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "netPower 15FR (CRS318-1Fi-15Fr-2S-OUT)",
+    "description": "Switch: 14 × 100M RJ45, 1 × 100M RJ45 PoE, 1 × 100M RJ45, 2 × 1G SFP. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 14,
+        "kind": "rj45",
+        "speed": "100M"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 15,
+        "speed": "100M",
+        "poe": true
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 16,
+        "speed": "100M"
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs318_1fi_15fr_2s_out"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "netFiber 9 (CRS310-1G-5S-4S+OUT)",
+    "description": "Switch: 1 × 1G RJ45, 5 × 1G SFP, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 5,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 6,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/netfiber_9"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS326-24G-2S+IN",
+    "description": "Switch: 24 × 1G RJ45, 2 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs326_24g_2s_in"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS326-24S+2Q+RM",
+    "description": "Switch: 1 × 100M RJ45, 24 × 10G SFP+, 2 × 40G QSFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      },
+      {
+        "prefix": "sfp",
+        "count": 24,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "40G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs326_24s_2q_rm"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS326-4C+20G+2Q+RM",
+    "description": "Switch: 20 × 2.5G RJ45, 1 × 100M RJ45, 4 × 10G combo, 2 × 40G QSFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 20,
+        "kind": "rj45",
+        "speed": "2.5G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 21,
+        "speed": "100M"
+      },
+      {
+        "prefix": "combo",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "40G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs326_4c_20g_2q_rm"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS328-4C-20S-4S+RM",
+    "description": "Switch: 4 × 1G combo, 20 × 1G SFP, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "combo",
+        "count": 4,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 20,
+        "kind": "sfp",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 4,
+        "kind": "sfp+",
+        "start": 21,
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs328_4c_20s_4s_rm"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS354-48G-4S+2Q+RM",
+    "description": "Switch: 48 × 1G RJ45, 1 × 100M RJ45, 4 × 10G SFP+, 2 × 40G QSFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 49,
+        "speed": "100M"
+      },
+      {
+        "prefix": "sfp",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "40G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs354_48g_4splus2qplusrm"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS354-48P-4S+2Q+RM",
+    "description": "Switch: 48 × 1G RJ45 PoE, 1 × 100M RJ45, 4 × 10G SFP+, 2 × 40G QSFP. PoE bütçesi 700 W.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 48,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 49,
+        "speed": "100M"
+      },
+      {
+        "prefix": "sfp",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "10G"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "40G"
+      }
+    ],
+    "poe_budget": 700,
+    "datasheet_url": "https://mikrotik.com/product/crs354_48p_4s_2q_rm"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS520-4XS-16XQ-RM",
+    "description": "Switch: 2 × 10G RJ45, 4 × 25G SFP28, 16 × 100G QSFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 2,
+        "kind": "rj45",
+        "speed": "10G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "25G"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 16,
+        "kind": "sfp+",
+        "speed": "100G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs520_4xs_16xq_rm"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CSS318-16G-2S+IN",
+    "description": "Switch: 16 × 1G RJ45, 2 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 16,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/css318_16g_2s_in"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CSS326-24G-2S+RM",
+    "description": "Switch: 24 × 1G RJ45, 2 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 24,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/CSS326-24G-2SplusRM"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "RB260GS (CSS106-5G-1S)",
+    "description": "Switch: 5 × 1G RJ45, 1 × 1G SFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 5,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB260GS"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "RB260GSP (CSS106-1G-4P-1S)",
+    "description": "Switch: 1 × 1G RJ45, 4 × 1G RJ45 PoE, 1 × 1G SFP. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB260GSP"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CSS610-8G-2S+IN",
+    "description": "Switch: 8 × 1G RJ45, 2 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/css610_8g_2s_in"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "netPower Lite 7R (CSS610-1Gi-7R-2S+OUT)",
+    "description": "Switch: 7 × 1G RJ45, 1 × 1G RJ45 PoE, 2 × 10G SFP+. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 7,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 8,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/netpower_lite_7r"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "GPERx6 (CSS606-1G-2Gi-3S+OUT)",
+    "description": "Switch: 1 × 1G RJ45, 2 × 1G RJ45 PoE, 3 × 10G SFP+. PoE bütçesi 150 W. PoE çıkışı pasif.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 2,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 3,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 150,
+    "datasheet_url": "https://mikrotik.com/product/gperx6"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "netPower Lite 8P (CSS610-8P-2S+OUT)",
+    "description": "Switch: 8 × 1G RJ45 PoE, 2 × 10G SFP+. PoE bütçesi 120 W.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 120,
+    "datasheet_url": "https://mikrotik.com/product/netpower_lite_ups"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS112-8P-4S-IN",
+    "description": "Switch: 8 × 1G RJ45 PoE, 4 × 1G SFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 4,
+        "kind": "sfp",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs112_8p_4s_in"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CSS610-8P-2S+IN",
+    "description": "Switch: 8 × 1G RJ45 PoE, 2 × 10G SFP+. PoE bütçesi 140 W.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 140,
+    "datasheet_url": "https://mikrotik.com/product/css610_8p_2s_in"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "FiberBox Plus (CRS305-1G-4S+OUT)",
+    "description": "Switch: 1 × 1G RJ45, 4 × 10G SFP+.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/fiberboxplus"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS418-8P-8G-2S+RM",
+    "description": "Switch: 8 × 1G RJ45, 8 × 1G RJ45 PoE, 1 × 1G RJ45, 2 × 10G SFP+. PoE bütçesi 150 W.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 8,
+        "kind": "rj45",
+        "start": 9,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 17,
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 150,
+    "datasheet_url": "https://mikrotik.com/product/crs418_8p_8g_2s_rm"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS418-8P-8G-2S+5axQ2axQ-RM",
+    "description": "Switch: 8 × 1G RJ45, 8 × 1G RJ45 PoE, 1 × 1G RJ45, 2 × 10G SFP+. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE bütçesi 150 W.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 8,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 8,
+        "kind": "rj45",
+        "start": 9,
+        "speed": "1G",
+        "poe": true
+      },
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "start": 17,
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "10G"
+      }
+    ],
+    "poe_budget": 150,
+    "datasheet_url": "https://mikrotik.com/product/crs418_8p_8g_2s_wifi"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS504-4XQ-IN",
+    "description": "Switch: 1 × 100M RJ45, 4 × 100G QSFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "100G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs504_4xq_in"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS504-4XQ-OUT",
+    "description": "Switch: 1 × 100M RJ45, 4 × 100G QSFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "100G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs504_4xq_out"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS510-8XS-2XQ-IN",
+    "description": "Switch: 1 × 100M RJ45, 8 × 25G SFP28, 2 × 100G QSFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      },
+      {
+        "prefix": "sfp",
+        "count": 8,
+        "kind": "sfp+",
+        "speed": "25G"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "100G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs510_8xs_2xq_in"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS812 DDQ (CRS812-8DS-2DQ-2DDQ-RM)",
+    "description": "Switch: 2 × 10G RJ45, 8 × 50G SFP56, 2 × 200G QSFP, 2 × 400G QSFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 2,
+        "kind": "rj45",
+        "speed": "10G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 8,
+        "kind": "sfp+",
+        "speed": "50G"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 2,
+        "kind": "sfp+",
+        "speed": "200G"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 2,
+        "kind": "sfp+",
+        "start": 3,
+        "speed": "400G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs812_ddq"
+  },
+  {
+    "kind": "switch",
+    "vendor": "MikroTik",
+    "model": "CRS804 DDQ (CRS804-4DDQ-hRM)",
+    "description": "Switch: 2 × 10G RJ45, 4 × 400G QSFP.",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 2,
+        "kind": "rj45",
+        "speed": "10G"
+      },
+      {
+        "prefix": "qsfp",
+        "count": 4,
+        "kind": "sfp+",
+        "speed": "400G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/crs804_ddq"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "SXTsq 5 ax (SXTsq-5axD)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 6 (5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/sxtsq_5ax"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "NetMetal ax (L23UGSR-5HaxD2HaxD-NM)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45, 1 × 2.5G SFP. Wi-Fi 6 (2.4 GHz, 5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "2.5G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/netmetal_ax"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "NetBox 5 ax (L11UG-5HaxD-NB)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 6 (5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/netbox_5_ax"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "LHG XL 5 ax (LHG-5axD-XL)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 6 (5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/lhg_5_ax_xl"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "LHG 5 ax (LHG-5axD)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 6 (5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/lhg_5_ax"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "SXTsq Lite2 (RBSXTsq2nD)",
+    "description": "Dış ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/sxtsq_lite2"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "SXTsq Lite5 (RBSXTsq5nD)",
+    "description": "Dış ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RBSXTsq5nD"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "LDF 5 (RBLDF-5nD)",
+    "description": "Dış ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/rbldf_5nd"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "LHG 5 (RBLHG-5nD)",
+    "description": "Dış ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RBLHG-5nD"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "BaseBox 5 (RB912UAG-5HPnD-OUT)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 4 (5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB912UAG-5HPnD-OUT"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "LHG XL HP5 (RBLHG-5HPnD-XL)",
+    "description": "Dış ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "100M"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RBLHG-5HPnD-XL"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "GrooveA 52 ac (RBGrooveGA-52HPacn)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 5 (2.4 + 5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RBGrooveGA-52HPacn"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "mANTBox 2 12s (RB911G-2HPnD-12S)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 4 (2.4 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/mantbox_2_12s"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "SXT SA5 ac (RBSXTG-5HPacD-SA)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 5 (5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RBSXTG-5HPacD-SAr2"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "Metal 52 ac (RBMetalG-52SHPacn)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 5 (2.4 + 5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RBMetalG-52SHPacn"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "OmniTIK 5 PoE ac (RBOmniTikPG-5HacD)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45, 4 × 1G RJ45 PoE. Wi-Fi 5 (5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "ether",
+        "count": 4,
+        "kind": "rj45",
+        "start": 2,
+        "speed": "1G",
+        "poe": true
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/rbomnitikpg_5hacd"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "NetMetal 5 (RB922UAGS-5HPacD-NM)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45, 1 × 1G SFP. Wi-Fi 5 (5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB922UAGS-5HPacD-NM"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "QRT 5 (RB911G-5HPnD-QRT)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 4 (5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/RB911G-5HPnD-QRT"
+  },
+  {
+    "kind": "ap",
+    "vendor": "MikroTik",
+    "model": "mANTBox ax 15s (L22UGS-5HaxD2HaxD-15S)",
+    "description": "Dış ortam kablosuz: 1 × 1G RJ45, 1 × 2.5G SFP. Wi-Fi 6 (2.4 GHz, 5 GHz).",
+    "ports": [
+      {
+        "prefix": "ether",
+        "count": 1,
+        "kind": "rj45",
+        "speed": "1G"
+      },
+      {
+        "prefix": "sfp",
+        "count": 1,
+        "kind": "sfp",
+        "speed": "2.5G"
+      }
+    ],
+    "datasheet_url": "https://mikrotik.com/product/mantbox_ax_15s"
+  },
+  {
+    "kind": "router",
     "vendor": "TP-Link",
     "model": "ER7206",
     "description": "Omada VPN router: 1 SFP WAN, 1 WAN, 2 WAN/LAN, 2 LAN.",

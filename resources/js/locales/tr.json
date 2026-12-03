@@ -116,6 +116,32 @@
     },
     "deleted": "{{name}} silindi."
   },
+  "brands": {
+    "title": "Markalar",
+    "all": "Tüm markalar",
+    "filter": "Marka",
+    "search": "Marka ara",
+    "count": "{{count}} marka",
+    "products": "{{count}} ürün",
+    "none": "Marka bulunamadı.",
+    "newName": "Yeni marka adı",
+    "add": "Marka ekle",
+    "website": "Web adresi",
+    "noWebsite": "Web adresi yok",
+    "unregistered": "Henüz kaydı yok",
+    "save": "Kaydet",
+    "showProducts": "Ürünleri",
+    "uploadLogo": "Logo yükle",
+    "removeLogo": "Logoyu kaldır",
+    "editWebsite": "Web adresini düzenle",
+    "delete": "Markayı sil",
+    "confirmDelete": "\"{{name}}\" markası silinsin mi? Ürünleri silinmez, yalnızca logo ve web adresi kaybolur.",
+    "saved": "{{name}} kaydedildi.",
+    "deleted": "{{name}} silindi.",
+    "failed": "Marka kaydedilemedi.",
+    "hintAdmin": "Logolar katalogda ve ürün listesinde markanın yanında görünür. Kesikli çerçeveli markaların henüz kaydı yok; logo yüklediğinizde kaydı açılır.",
+    "hintUser": "Marka logolarını ve web adreslerini yalnızca yönetici değiştirebilir."
+  },
   "panel": {
     "title": "Özellikler",
     "empty": "Özelliklerini görmek için bir lokasyon, cihaz, port veya hat seçin."
