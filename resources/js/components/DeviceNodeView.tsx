@@ -246,6 +246,8 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
   // Router ve firewall portları kırılmadan tek sırada, yan yana dizilir.
   const { labeled, twoRows, singleRow } = portLayout(data.kind, data.ports.length)
   const tint = deviceColor(data.color)
+  // Model satırı ve port şeridi başlık renginin çok açık tonunu alır; alttaki açıklamalar zemin renginde kalır.
+  const lightTint = tint ? { background: `color-mix(in oklab, ${tint} 50%, var(--device-bg))` } : undefined
 
   // Client satırları: aynı grup ve VLAN'daki cihazlar tek satır ("Kamera ×10 · VLAN 20 · port 1–10").
   // VLAN'ı verilmemiş cihaz varsayılan VLAN 1'de sayılır.
@@ -340,7 +342,10 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
         <span className="text-[11px] opacity-90">{t(`kind.${data.kind}`)}</span>
       </div>
 
-      <div className="relative z-10 flex items-baseline justify-between gap-3 bg-(--device-bg) px-3 pt-2 pb-1 text-[11px]">
+      <div
+        className="relative z-10 flex items-baseline justify-between gap-3 bg-(--device-bg) px-3 pt-2 pb-1 text-[11px]"
+        style={lightTint}
+      >
         <span className="text-muted-foreground">
           {[data.vendor === 'Generic' ? '' : data.vendor, data.model].filter(Boolean).join(' ') ||
             t('catalog.ports', { count: data.ports.length })}
@@ -350,8 +355,7 @@ function DeviceNodeViewImpl({ id, data, selected }: NodeProps<DeviceNode>) {
 
       <div
         className={cn('nodrag flex items-end gap-3 px-3 pt-2 pb-4', singleRow ? 'flex-nowrap' : 'flex-wrap')}
-        // Port şeridi başlık renginin çok açık tonu; alttaki açıklamalar zemin renginde kalır.
-        style={tint ? { background: `color-mix(in oklab, ${tint} 50%, var(--device-bg))` } : undefined}
+        style={lightTint}
       >
         {groupByKind(data.ports).map((group) => (
           <div
