@@ -32,6 +32,7 @@ and a list of every end device.
   - [Workflow: steps and rules](#workflow-steps-and-rules)
   - [Export and printing](#export-and-printing)
   - [Profile and company information](#profile-and-company-information)
+  - [Users and accounts](#users-and-accounts)
   - [Security](#security)
 - [Project structure](#project-structure)
 - [Requirements](#requirements)
@@ -209,12 +210,26 @@ and a list of every end device.
 
 - Edit your name, email, phone and title; change your password.
 - Company details (name, address, phone, email, website, tax office / number and logo) are used on
-  printouts and exports.
+  printouts and exports. Until a company uploads its own logo, the NetArchitect logo is used.
+
+### Users and accounts
+
+- **User management** for administrators (Profile → Users): add users, set a new password, unlock
+  an account locked by failed logins, grant or remove administrator rights, and disable or
+  re-enable accounts. Users are never deleted, so their projects are kept; a disabled user cannot
+  sign in and any open session ends immediately.
+- An administrator cannot remove their own rights or disable themselves, and there is always at
+  least one active administrator.
+- **Forgot password:** users request a reset link by email from the sign-in page. The link is
+  valid for 60 minutes and works once. The form gives the same answer for unknown addresses, so it
+  cannot be used to find accounts.
+- **Command line:** `php artisan netarchitect:user` creates users and resets passwords — for the
+  first administrator of a new installation, or when nobody can sign in.
 
 ### Security
 
 - Login with **JWT** access tokens that refresh automatically while you work.
-- **3 failed logins lock the account for 3 hours.**
+- **3 failed logins lock the account for 3 hours.** Administrators can unlock it earlier.
 - Project data — including device credentials — is **encrypted in the database** with the
   application key (`APP_KEY`).
 - Uploaded images are stored under random names, limited to JPG / PNG / WebP / GIF up to 5 MB,
@@ -263,11 +278,42 @@ npm run build
 > encrypted with the `APP_KEY` in `.env`. If the key is lost or changed, existing projects can no
 > longer be read.
 
-`migrate --seed` loads the product catalog and brands, and creates a **development-only** user
-`test@example.com` / `password` with administrator rights. Do not use it in production.
+`migrate --seed` loads the product catalog and brands. When `APP_ENV=local` it also creates a
+**development-only** administrator `test@example.com` / `password`; on any other environment no
+user is created.
 
-Administrators can edit the shared catalog and brands. When the migrations run, the oldest
-existing user becomes an administrator; others can be promoted by setting `users.is_admin` to `1`.
+### First administrator
+
+Create the first user from the command line (the password is asked for securely):
+
+```bash
+php artisan netarchitect:user admin@example.com --name="Your Name" --admin
+```
+
+After that, administrators add and manage everyone else in the app (Profile → Users). The same
+command resets a password and unlocks the account if nobody can sign in:
+
+```bash
+php artisan netarchitect:user admin@example.com
+```
+
+### Email (password reset)
+
+"Forgot password" sends a reset link by email. Set the `MAIL_*` values in `.env` to your SMTP
+server and `APP_URL` to the address users open, for example:
+
+```dotenv
+APP_URL=https://netarchitect.example.com
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.example.com
+MAIL_PORT=587
+MAIL_USERNAME=netarchitect@example.com
+MAIL_PASSWORD=your-smtp-password
+MAIL_FROM_ADDRESS=netarchitect@example.com
+```
+
+With the default `MAIL_MAILER=log`, emails are written to `storage/logs/laravel.log` instead of
+being sent — handy for development.
 
 ## Running
 

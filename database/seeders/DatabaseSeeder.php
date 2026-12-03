@@ -15,13 +15,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         $this->call([DeviceModelSeeder::class, BrandSeeder::class]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ])->forceFill(['is_admin' => true])->save();
+        // Known-password admin account for local development only; never created on a real server.
+        // Real installations create their first administrator with: php artisan netarchitect:user
+        if (app()->environment('local', 'testing')) {
+            User::factory()->create([
+                'name' => 'Test User',
+                'email' => 'test@example.com',
+            ])->forceFill(['is_admin' => true])->save();
+        }
     }
 }

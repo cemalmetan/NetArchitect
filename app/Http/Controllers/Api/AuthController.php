@@ -55,6 +55,11 @@ class AuthController extends Controller
 
         $user->forceFill(['failed_login_attempts' => 0, 'locked_until' => null])->save();
 
+        // Checked only after a correct password, so strangers cannot learn which accounts are disabled.
+        if ($user->isDisabled()) {
+            return response()->json(['error' => 'account_disabled'], 403);
+        }
+
         return $this->tokenResponse(auth('api')->login($user));
     }
 
@@ -77,7 +82,8 @@ class AuthController extends Controller
 
         // Kullanıcısı silinmiş token yenilenmez: aksi halde istemci her yeni token'la /me'den
         // yine 401 alıp sonsuz yenileme döngüsüne girer.
-        if (! auth('api')->user()) {
+        // A disabled account cannot extend its session either.
+        if (! auth('api')->user() || auth('api')->user()->isDisabled()) {
             auth('api')->invalidate();
 
             return response()->json(['error' => 'token_invalid'], 401);

@@ -1,17 +1,18 @@
 import axios from 'axios'
-import { Building2, ImagePlus, KeyRound, LogOut, RotateCcw, UserRound } from 'lucide-react'
+import { Building2, ImagePlus, KeyRound, LogOut, RotateCcw, UserRound, UsersRound } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '@/components/Modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { UsersPanel } from '@/components/UsersPanel'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { DEFAULT_LOGO, useAuth } from '@/stores/auth'
 import type { User } from '@/stores/auth'
 
-type Tab = 'user' | 'company' | 'password'
+type Tab = 'user' | 'company' | 'password' | 'users'
 
 /** Formda tüm alanlar düz metin; boş metin kaydederken null olur. */
 type Form = Record<Exclude<keyof User, 'id' | 'is_admin'>, string>
@@ -107,10 +108,12 @@ export function ProfileDialog({ onClose, onLogout }: { onClose: () => void; onLo
     { id: 'user', icon: <UserRound /> },
     { id: 'company', icon: <Building2 /> },
     { id: 'password', icon: <KeyRound /> },
+    // User management is only offered to administrators.
+    ...(user?.is_admin ? [{ id: 'users' as const, icon: <UsersRound /> }] : []),
   ]
 
   return (
-    <Modal title={t('profile.title')} onClose={onClose} className="max-w-2xl">
+    <Modal title={t('profile.title')} onClose={onClose} className={tab === 'users' ? 'max-w-3xl' : 'max-w-2xl'}>
       <div className="space-y-4">
         <div className="flex flex-wrap gap-1" role="tablist">
           {tabs.map(({ id, icon }) => (
@@ -257,6 +260,8 @@ export function ProfileDialog({ onClose, onLogout }: { onClose: () => void; onLo
             </div>
           </form>
         )}
+
+        {tab === 'users' && <UsersPanel />}
 
         {message && (
           <p role="status" className={cn('text-sm', message.error ? 'text-destructive' : 'text-muted-foreground')}>

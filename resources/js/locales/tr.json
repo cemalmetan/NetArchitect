@@ -11,7 +11,24 @@
     "invalid": "E-posta veya parola hatalı.",
     "remaining": "Kalan deneme hakkı: {{count}}",
     "locked": "Hesap kilitlendi. Tekrar deneyebileceğiniz saat: {{time}}",
-    "network": "Sunucuya ulaşılamadı."
+    "network": "Sunucuya ulaşılamadı.",
+    "disabled": "Bu hesap yönetici tarafından kapatılmış.",
+    "tooMany": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.",
+    "forgot": "Parolamı unuttum",
+    "forgotHint": "Hesabınızın e-posta adresini yazın; parolanızı yenilemeniz için bir bağlantı gönderelim.",
+    "sendLink": "Bağlantı gönder",
+    "resetSent": "Bu adres kayıtlıysa parola yenileme bağlantısı gönderildi. E-postanızı kontrol edin (bağlantı 60 dakika geçerli).",
+    "backToLogin": "Girişe dön"
+  },
+  "reset": {
+    "title": "Yeni parola belirleyin",
+    "password": "Yeni parola (en az 8 karakter)",
+    "confirm": "Yeni parola (tekrar)",
+    "submit": "Parolayı kaydet",
+    "mismatch": "Parolalar aynı değil.",
+    "weak": "Parola en az 8 karakter olmalı.",
+    "invalid": "Bu bağlantı geçersiz ya da süresi dolmuş. Girişteki \"Parolamı unuttum\" ile yeni bağlantı isteyin.",
+    "done": "Parolanız değiştirildi. Yeni parolanızla giriş yapın."
   },
   "project": {
     "defaultName": "İlk proje",
@@ -568,7 +585,8 @@
     "tab": {
       "user": "Kullanıcı bilgileri",
       "company": "Firma bilgileri",
-      "password": "Parola"
+      "password": "Parola",
+      "users": "Kullanıcılar"
     },
     "name": "Ad soyad",
     "email": "E-posta",
@@ -597,5 +615,34 @@
     "confirmPassword": "Yeni parola (tekrar)",
     "changePassword": "Parolayı değiştir",
     "passwordChanged": "Parola değiştirildi."
+  },
+  "users": {
+    "hint": "Kullanıcı ekleyin, parola belirleyin, kilidi açın, hesabı kapatın ya da yönetici yapın. Kullanıcılar silinmez; kapatılan hesabın projeleri durur.",
+    "add": "Kullanıcı ekle",
+    "create": "Oluştur",
+    "password": "Parola (en az 8 karakter)",
+    "admin": "Yönetici",
+    "you": "siz",
+    "projects": "{{count}} proje",
+    "since": "{{date}} tarihinden beri",
+    "disabled": "Kapalı",
+    "locked": "Kilitli · {{time}}'e kadar",
+    "setPassword": "Parola belirle",
+    "unlock": "Kilidi aç",
+    "makeAdmin": "Yönetici yap",
+    "removeAdmin": "Yöneticiliği kaldır",
+    "disable": "Hesabı kapat",
+    "enable": "Hesabı aç",
+    "disableConfirm": "{{name}} adlı kullanıcının hesabı kapatılsın mı? Giriş yapamaz; projeleri silinmez.",
+    "added": "{{name}} eklendi.",
+    "passwordSet": "{{name}} için yeni parola belirlendi.",
+    "unlocked": "{{name}} kullanıcısının kilidi açıldı.",
+    "adminGranted": "{{name}} artık yönetici.",
+    "adminRemoved": "{{name}} artık standart kullanıcı.",
+    "disabledDone": "{{name}} kullanıcısının hesabı kapatıldı.",
+    "enabledDone": "{{name}} kullanıcısının hesabı açıldı.",
+    "failed": "İşlem yapılamadı.",
+    "loadFailed": "Kullanıcılar yüklenemedi.",
+    "loading": "Yükleniyor…"
   }
 }

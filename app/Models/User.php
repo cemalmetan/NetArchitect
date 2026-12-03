@@ -36,6 +36,7 @@ class User extends Authenticatable implements JWTSubject
         'remember_token',
         'failed_login_attempts',
         'locked_until',
+        'disabled_at',
     ];
 
     /** @return HasMany<Project, $this> */
@@ -47,6 +48,12 @@ class User extends Authenticatable implements JWTSubject
     public function isLocked(): bool
     {
         return $this->locked_until !== null && $this->locked_until->isFuture();
+    }
+
+    /** Disabled by an administrator: cannot sign in, existing sessions are refused. */
+    public function isDisabled(): bool
+    {
+        return $this->disabled_at !== null;
     }
 
     public function getJWTIdentifier(): mixed
@@ -71,6 +78,7 @@ class User extends Authenticatable implements JWTSubject
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'locked_until' => 'datetime',
+            'disabled_at' => 'datetime',
             'is_admin' => 'boolean',
         ];
     }

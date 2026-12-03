@@ -11,7 +11,24 @@
     "invalid": "Incorrect email or password.",
     "remaining": "Attempts remaining: {{count}}",
     "locked": "Account locked. You can try again at {{time}}",
-    "network": "Could not reach the server."
+    "network": "Could not reach the server.",
+    "disabled": "This account has been disabled by an administrator.",
+    "tooMany": "Too many attempts. Please wait a moment and try again.",
+    "forgot": "Forgot password?",
+    "forgotHint": "Enter your account email and we will send you a link to set a new password.",
+    "sendLink": "Send link",
+    "resetSent": "If this address is registered, a password reset link has been sent. Check your email (the link is valid for 60 minutes).",
+    "backToLogin": "Back to sign in"
+  },
+  "reset": {
+    "title": "Set a new password",
+    "password": "New password (at least 8 characters)",
+    "confirm": "New password (again)",
+    "submit": "Save password",
+    "mismatch": "The passwords do not match.",
+    "weak": "The password must be at least 8 characters.",
+    "invalid": "This link is invalid or has expired. Request a new one with \"Forgot password?\" on the sign-in page.",
+    "done": "Your password has been changed. Sign in with your new password."
   },
   "project": {
     "defaultName": "First project",
@@ -568,7 +585,8 @@
     "tab": {
       "user": "User details",
       "company": "Company details",
-      "password": "Password"
+      "password": "Password",
+      "users": "Users"
     },
     "name": "Full name",
     "email": "Email",
@@ -597,5 +615,34 @@
     "confirmPassword": "New password (again)",
     "changePassword": "Change password",
     "passwordChanged": "Password changed."
+  },
+  "users": {
+    "hint": "Add users, set passwords, unlock, disable accounts or grant administrator rights. Users are never deleted; a disabled account keeps its projects.",
+    "add": "Add user",
+    "create": "Create",
+    "password": "Password (at least 8 characters)",
+    "admin": "Administrator",
+    "you": "you",
+    "projects": "{{count}} projects",
+    "since": "since {{date}}",
+    "disabled": "Disabled",
+    "locked": "Locked until {{time}}",
+    "setPassword": "Set password",
+    "unlock": "Unlock",
+    "makeAdmin": "Make administrator",
+    "removeAdmin": "Remove administrator",
+    "disable": "Disable account",
+    "enable": "Enable account",
+    "disableConfirm": "Disable the account of {{name}}? They will not be able to sign in; their projects are kept.",
+    "added": "{{name}} added.",
+    "passwordSet": "New password set for {{name}}.",
+    "unlocked": "{{name}} unlocked.",
+    "adminGranted": "{{name}} is now an administrator.",
+    "adminRemoved": "{{name}} is now a standard user.",
+    "disabledDone": "Account of {{name}} disabled.",
+    "enabledDone": "Account of {{name}} enabled.",
+    "failed": "The change could not be made.",
+    "loadFailed": "Users could not be loaded.",
+    "loading": "Loading…"
   }
 }

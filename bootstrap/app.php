@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Disabled accounts are refused on every authenticated request (see EnsureUserIsActive).
+        $middleware->alias(['active' => \App\Http\Middleware\EnsureUserIsActive::class]);
+
         // Proje belgesi olduğu gibi saklanmalı: varsayılan ara katmanlar boş metinleri null'a
         // çevirir ve metinlerin başındaki / sonundaki boşluğu kırpar; bu, belgedeki boş alanları
         // bozar ve notlardaki satır sonlarını siler.

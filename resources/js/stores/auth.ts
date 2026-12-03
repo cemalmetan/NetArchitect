@@ -21,7 +21,7 @@ export interface User {
 }
 
 /** Çıktılarda kullanılan varsayılan logo. */
-export const DEFAULT_LOGO = '/images/default-logo.png'
+export const DEFAULT_LOGO = '/images/netarchitect-logo.svg'
 
 /** Çıktılardaki firma bilgisi: logo, ad ve iletişim satırları. */
 export function companyInfo(user: User | null) {

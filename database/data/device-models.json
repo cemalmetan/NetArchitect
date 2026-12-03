@@ -3,7 +3,7 @@
     "kind": "switch",
     "vendor": "Generic",
     "model": "Switch 8 port",
-    "description": "8 port gigabit, yönetilmeyen.",
+    "description": "8-port gigabit, unmanaged.",
     "ports": [
       {
         "prefix": "",
@@ -17,7 +17,7 @@
     "kind": "switch",
     "vendor": "Generic",
     "model": "Switch 8 port PoE + 2 SFP",
-    "description": "8 port PoE+ ve 2 SFP uplink.",
+    "description": "8 PoE+ ports and 2 SFP uplinks.",
     "ports": [
       {
         "prefix": "",
@@ -142,7 +142,7 @@
     "kind": "switch",
     "vendor": "Generic",
     "model": "Aggregation 24 SFP+",
-    "description": "Omurga / toplama switch’i: 24 × 10G SFP+.",
+    "description": "Core / aggregation switch: 24 × 10G SFP+.",
     "ports": [
       {
         "prefix": "SFP",
@@ -156,7 +156,7 @@
     "kind": "switch",
     "vendor": "Cisco",
     "model": "CBS350-24P-4G",
-    "description": "Yönetilen L3 lite, 24 PoE+, 4 SFP.",
+    "description": "Managed L3 lite, 24 PoE+, 4 SFP.",
     "poe_budget": 195,
     "ports": [
       {
@@ -179,7 +179,7 @@
     "kind": "switch",
     "vendor": "Cisco",
     "model": "CBS350-48P-4G",
-    "description": "Yönetilen L3 lite, 48 PoE+, 4 SFP.",
+    "description": "Managed L3 lite, 48 PoE+, 4 SFP.",
     "poe_budget": 370,
     "ports": [
       {
@@ -361,7 +361,7 @@
     "kind": "switch",
     "vendor": "Ubiquiti",
     "model": "USW-Lite-8-PoE",
-    "description": "8 port, 4’ü PoE+.",
+    "description": "8 ports, 4 of them PoE+.",
     "poe_budget": 52,
     "ports": [
       {
@@ -384,7 +384,7 @@
     "kind": "switch",
     "vendor": "Ubiquiti",
     "model": "USW-24-PoE",
-    "description": "24 port, 16’sı PoE+, 2 SFP.",
+    "description": "24 ports, 16 of them PoE+, 2 SFP.",
     "poe_budget": 95,
     "ports": [
       {
@@ -503,7 +503,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-NBS3200-24SFP/8GT4XS",
-    "description": "Omurga: 24 SFP, 8 bakır (kombo), 4 × 10G SFP+.",
+    "description": "Core: 24 SFP, 8 copper (combo), 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "SFP",
@@ -622,7 +622,7 @@
     "kind": "router",
     "vendor": "Ruijie",
     "model": "RG-RSR20-XA-24",
-    "description": "Erişim router: 4 × 10G SFP+, 4 × 1G SFP, 4 × 1G RJ45 WAN, 12 × 1G RJ45.",
+    "description": "Access router: 4 × 10G SFP+, 4 × 1G SFP, 4 × 1G RJ45 WAN, 12 × 1G RJ45.",
     "ports": [
       {
         "prefix": "SFP",
@@ -656,7 +656,7 @@
     "kind": "router",
     "vendor": "Ruijie",
     "model": "RG-RSR20-XA-36",
-    "description": "Erişim router: 4 × 10G SFP+, 4 × 1G SFP, 4 × 1G RJ45 WAN, 24 × 1G RJ45.",
+    "description": "Access router: 4 × 10G SFP+, 4 × 1G SFP, 4 × 1G RJ45 WAN, 24 × 1G RJ45.",
     "ports": [
       {
         "prefix": "SFP",
@@ -690,7 +690,7 @@
     "kind": "router",
     "vendor": "Ruijie",
     "model": "RG-RSR20-XA-54",
-    "description": "Erişim router: 2 × 10G SFP+, 4 × 1G RJ45 WAN, 48 × 1G RJ45.",
+    "description": "Access router: 2 × 10G SFP+, 4 × 1G RJ45 WAN, 48 × 1G RJ45.",
     "ports": [
       {
         "prefix": "SFP",
@@ -717,7 +717,7 @@
     "kind": "router",
     "vendor": "Ruijie",
     "model": "RG-RSR30-XA-24",
-    "description": "Toplama router: 16 × 1G RJ45, 8 × 10G SFP+. WAN / LAN portları yapılandırılabilir.",
+    "description": "Aggregation router: 16 × 1G RJ45, 8 × 10G SFP+. WAN / LAN ports are configurable.",
     "ports": [
       {
         "prefix": "GE",
@@ -738,7 +738,7 @@
     "kind": "router",
     "vendor": "Ruijie",
     "model": "RG-CR2010XS",
-    "description": "Cybrey SD-WAN router: 4 × 1G RJ45, 4 × 2.5G RJ45, 2 × 10G SFP+. WAN / LAN portları yapılandırılabilir.",
+    "description": "Cybrey SD-WAN router: 4 × 1G RJ45, 4 × 2.5G RJ45, 2 × 10G SFP+. WAN / LAN ports are configurable.",
     "ports": [
       {
         "prefix": "GE",
@@ -766,7 +766,7 @@
     "kind": "router",
     "vendor": "Ruijie",
     "model": "RG-CR5016XS",
-    "description": "Cybrey SD-WAN router: 8 × 1G RJ45, 4 × 2.5G RJ45, 4 × 10G SFP+. WAN / LAN portları yapılandırılabilir.",
+    "description": "Cybrey SD-WAN router: 8 × 1G RJ45, 4 × 2.5G RJ45, 4 × 10G SFP+. WAN / LAN ports are configurable.",
     "ports": [
       {
         "prefix": "GE",
@@ -794,7 +794,7 @@
     "kind": "router",
     "vendor": "Ruijie",
     "model": "RG-CR510XS",
-    "description": "Cybrey SD-WAN router: 6 × 1G RJ45, 2 × 2.5G RJ45, 2 × 10G SFP+. WAN / LAN portları yapılandırılabilir.",
+    "description": "Cybrey SD-WAN router: 6 × 1G RJ45, 2 × 2.5G RJ45, 2 × 10G SFP+. WAN / LAN ports are configurable.",
     "ports": [
       {
         "prefix": "GE",
@@ -822,7 +822,7 @@
     "kind": "router",
     "vendor": "Ruijie",
     "model": "RG-RSR830",
-    "description": "Şube router: 2 × 1G RJ45 WAN, 8 × 1G RJ45.",
+    "description": "Branch router: 2 × 1G RJ45 WAN, 8 × 1G RJ45.",
     "ports": [
       {
         "prefix": "WAN",
@@ -843,7 +843,7 @@
     "kind": "router",
     "vendor": "Ruijie",
     "model": "RG-RSR830W",
-    "description": "Şube router: 2 × 1G RJ45 WAN, 8 × 1G RJ45.",
+    "description": "Branch router: 2 × 1G RJ45 WAN, 8 × 1G RJ45.",
     "ports": [
       {
         "prefix": "WAN",
@@ -864,7 +864,7 @@
     "kind": "router",
     "vendor": "Ruijie",
     "model": "RG-RSR830-P",
-    "description": "Şube router: 2 × 1G RJ45 WAN, 8 × 1G RJ45 PoE.",
+    "description": "Branch router: 2 × 1G RJ45 WAN, 8 × 1G RJ45 PoE.",
     "ports": [
       {
         "prefix": "WAN",
@@ -886,7 +886,7 @@
     "kind": "router",
     "vendor": "Ruijie",
     "model": "RG-RSR830W-P",
-    "description": "Şube router: 2 × 1G RJ45 WAN, 8 × 1G RJ45 PoE.",
+    "description": "Branch router: 2 × 1G RJ45 WAN, 8 × 1G RJ45 PoE.",
     "ports": [
       {
         "prefix": "WAN",
@@ -908,7 +908,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "M7000L-5GT-RU",
-    "description": "Kampüs switch: 5 × 1G RJ45. Uzak erişim birimi; uplink portu PoE ile beslenir.",
+    "description": "Campus switch: 5 × 1G RJ45. Remote access unit, powered by PoE on the uplink port.",
     "ports": [
       {
         "prefix": "",
@@ -923,7 +923,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "M7000L-8GT-RU",
-    "description": "Kampüs switch: 8 × 1G RJ45. Uzak erişim birimi; uplink portu PoE ile beslenir.",
+    "description": "Campus switch: 8 × 1G RJ45. Remote access unit, powered by PoE on the uplink port.",
     "ports": [
       {
         "prefix": "",
@@ -938,7 +938,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "M7000L-12GT-RU",
-    "description": "Kampüs switch: 12 × 1G RJ45. Uzak erişim birimi; uplink portu PoE ile beslenir.",
+    "description": "Campus switch: 12 × 1G RJ45. Remote access unit, powered by PoE on the uplink port.",
     "ports": [
       {
         "prefix": "",
@@ -953,7 +953,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS83-24GT4XS",
-    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 24 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -975,7 +975,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS83-48GT4XS",
-    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 48 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -997,7 +997,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS83-12GT4XS-P",
-    "description": "Kampüs switch: 12 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W.",
+    "description": "Campus switch: 12 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -1021,7 +1021,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS83-24GT4XS-P",
-    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W.",
+    "description": "Campus switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -1045,7 +1045,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS83-48GT4XS-P",
-    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 405 W.",
+    "description": "Campus switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 405 W.",
     "ports": [
       {
         "prefix": "",
@@ -1069,7 +1069,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS83-24GT4XS-PD",
-    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -1093,7 +1093,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS83-48GT4XS-PD",
-    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -1117,7 +1117,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS85-24GT8XS-D",
-    "description": "Kampüs switch: 24 × 1G RJ45, 8 × 10G SFP+.",
+    "description": "Campus switch: 24 × 1G RJ45, 8 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -1139,7 +1139,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS85-24SFP/8GT8XS-D",
-    "description": "Kampüs switch: 24 × 1G SFP, 8 × 10G SFP+.",
+    "description": "Campus switch: 24 × 1G SFP, 8 × 10G SFP+.",
     "ports": [
       {
         "prefix": "SFP",
@@ -1161,7 +1161,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS85-48GT4XS-D",
-    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 48 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -1183,7 +1183,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS85-48SFP4XS-D",
-    "description": "Kampüs switch: 48 × 1G SFP, 4 × 10G SFP+.",
+    "description": "Campus switch: 48 × 1G SFP, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "SFP",
@@ -1205,7 +1205,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS85-48GT4XS-HPD",
-    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -1229,7 +1229,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS86-24MG4VS-UP",
-    "description": "Kampüs switch: 24 × 5G RJ45 PoE, 4 × 25G SFP28. PoE bütçesi 370 W.",
+    "description": "Campus switch: 24 × 5G RJ45 PoE, 4 × 25G SFP28. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -1253,7 +1253,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS86-12XMG4VS-UP",
-    "description": "Kampüs switch: 12 × 10G RJ45 PoE, 4 × 25G SFP28. PoE bütçesi 370 W.",
+    "description": "Campus switch: 12 × 10G RJ45 PoE, 4 × 25G SFP28. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -1277,7 +1277,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS86-24XMG4XS4VS-UPD",
-    "description": "Kampüs switch: 24 × 10G RJ45 PoE, 4 × 10G SFP+, 4 × 25G SFP28. PoE bütçesi 450 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 24 × 10G RJ45 PoE, 4 × 10G SFP+, 4 × 25G SFP28. PoE budget 450 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -1308,7 +1308,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS86-48MG4VS2QXS-UPD",
-    "description": "Kampüs switch: 48 × 5G RJ45 PoE, 4 × 25G SFP28, 2 × 40G QSFP. PoE bütçesi 400 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 48 × 5G RJ45 PoE, 4 × 25G SFP28, 2 × 40G QSFP. PoE budget 400 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -1339,7 +1339,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS86-20XS4VS2QXS-D",
-    "description": "Kampüs switch: 20 × 10G SFP+, 4 × 25G SFP28, 2 × 40G QSFP.",
+    "description": "Campus switch: 20 × 10G SFP+, 4 × 25G SFP28, 2 × 40G QSFP.",
     "ports": [
       {
         "prefix": "SFP",
@@ -1368,7 +1368,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-IS5200-8GT4XS",
-    "description": "Kampüs switch: 8 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 8 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -1390,7 +1390,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-IS5200-8GT4XS-DC",
-    "description": "Kampüs switch: 8 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 8 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -1412,7 +1412,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-IS5200-8GT4XS-UP-DC",
-    "description": "Kampüs switch: 8 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 480 W.",
+    "description": "Campus switch: 8 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 480 W.",
     "ports": [
       {
         "prefix": "",
@@ -1436,7 +1436,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-IS5200-24GT4XS-UP-DC",
-    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 480 W.",
+    "description": "Campus switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 480 W.",
     "ports": [
       {
         "prefix": "",
@@ -1460,7 +1460,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S2915-48GT4MS-L",
-    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 2.5G SFP.",
+    "description": "Campus switch: 48 × 1G RJ45, 4 × 2.5G SFP.",
     "ports": [
       {
         "prefix": "",
@@ -1482,7 +1482,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S2915-24GT4MS-L",
-    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 2.5G SFP.",
+    "description": "Campus switch: 24 × 1G RJ45, 4 × 2.5G SFP.",
     "ports": [
       {
         "prefix": "",
@@ -1504,7 +1504,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S2915-24GT4MS-P-L",
-    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 2.5G SFP. PoE bütçesi 370 W.",
+    "description": "Campus switch: 24 × 1G RJ45 PoE, 4 × 2.5G SFP. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -1528,7 +1528,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S2915-10GT2MS-P-L",
-    "description": "Kampüs switch: 8 × 1G RJ45 PoE, 2 × 1G RJ45, 2 × 2.5G SFP. PoE bütçesi 125 W.",
+    "description": "Campus switch: 8 × 1G RJ45 PoE, 2 × 1G RJ45, 2 × 2.5G SFP. PoE budget 125 W.",
     "ports": [
       {
         "prefix": "",
@@ -1559,7 +1559,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5000-10GT2MS-E",
-    "description": "Kampüs switch: 10 × 1G RJ45, 2 × 2.5G SFP.",
+    "description": "Campus switch: 10 × 1G RJ45, 2 × 2.5G SFP.",
     "ports": [
       {
         "prefix": "",
@@ -1581,7 +1581,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5000-24GT4MS-E",
-    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 2.5G SFP.",
+    "description": "Campus switch: 24 × 1G RJ45, 4 × 2.5G SFP.",
     "ports": [
       {
         "prefix": "",
@@ -1603,7 +1603,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5000-48GT4MS-E",
-    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 2.5G SFP.",
+    "description": "Campus switch: 48 × 1G RJ45, 4 × 2.5G SFP.",
     "ports": [
       {
         "prefix": "",
@@ -1625,7 +1625,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5000-10GT2MS-P-E",
-    "description": "Kampüs switch: 8 × 1G RJ45 PoE, 2 × 1G RJ45, 2 × 2.5G SFP. PoE bütçesi 125 W.",
+    "description": "Campus switch: 8 × 1G RJ45 PoE, 2 × 1G RJ45, 2 × 2.5G SFP. PoE budget 125 W.",
     "ports": [
       {
         "prefix": "",
@@ -1656,7 +1656,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5000-24GT4MS-P-E",
-    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 2.5G SFP. PoE bütçesi 370 W.",
+    "description": "Campus switch: 24 × 1G RJ45 PoE, 4 × 2.5G SFP. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -1680,7 +1680,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5310-24GT4XS-E",
-    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 24 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -1702,7 +1702,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5310-48GT4XS-E",
-    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 48 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -1724,7 +1724,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5310-24SFP4XS-E",
-    "description": "Kampüs switch: 24 × 1G SFP, 4 × 10G SFP+.",
+    "description": "Campus switch: 24 × 1G SFP, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "SFP",
@@ -1746,7 +1746,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5310-48SFP4XS-E",
-    "description": "Kampüs switch: 48 × 1G SFP, 4 × 10G SFP+.",
+    "description": "Campus switch: 48 × 1G SFP, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "SFP",
@@ -1768,7 +1768,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5310-24GT4XS-P-E",
-    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -1792,7 +1792,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5310-48GT4XS-P-E",
-    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -1816,7 +1816,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5315-24MG6XS-UP-E",
-    "description": "Kampüs switch: 24 × 2.5G RJ45 PoE, 6 × 10G SFP+. PoE bütçesi 470 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 24 × 2.5G RJ45 PoE, 6 × 10G SFP+. PoE budget 470 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -1840,7 +1840,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5350-24GT4XS-E",
-    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 24 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -1862,7 +1862,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5350-48GT4XS-E",
-    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 48 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -1884,7 +1884,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5350-12GT4XS-P-E",
-    "description": "Kampüs switch: 12 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W.",
+    "description": "Campus switch: 12 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -1908,7 +1908,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5350-24GT4XS-P-E",
-    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W.",
+    "description": "Campus switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -1932,7 +1932,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5350-48GT4XS-P-E",
-    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 405 W.",
+    "description": "Campus switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 405 W.",
     "ports": [
       {
         "prefix": "",
@@ -1956,7 +1956,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5350-24GT4SFP-E",
-    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 1G SFP.",
+    "description": "Campus switch: 24 × 1G RJ45, 4 × 1G SFP.",
     "ports": [
       {
         "prefix": "",
@@ -1978,7 +1978,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5350-48GT4SFP-E",
-    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 1G SFP.",
+    "description": "Campus switch: 48 × 1G RJ45, 4 × 1G SFP.",
     "ports": [
       {
         "prefix": "",
@@ -2000,7 +2000,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5350-24GT4SFP-P-E",
-    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 1G SFP. PoE bütçesi 370 W.",
+    "description": "Campus switch: 24 × 1G RJ45 PoE, 4 × 1G SFP. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -2024,7 +2024,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5350-48GT4SFP-P-E",
-    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 1G SFP. PoE bütçesi 405 W.",
+    "description": "Campus switch: 48 × 1G RJ45 PoE, 4 × 1G SFP. PoE budget 405 W.",
     "ports": [
       {
         "prefix": "",
@@ -2048,7 +2048,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5360-24GT4XS-E",
-    "description": "Kampüs switch: 24 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 24 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -2070,7 +2070,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5360-48GT4XS-E",
-    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 48 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -2092,7 +2092,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5360-24GT4XS-P-E",
-    "description": "Kampüs switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -2116,7 +2116,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5360-48GT4XS-P-E",
-    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -2140,7 +2140,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5750C-28GT4XS-H",
-    "description": "Kampüs switch: 28 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 28 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -2162,7 +2162,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5750C-48GT4XS-H",
-    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 48 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -2184,7 +2184,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5750C-28SFP4XS-H",
-    "description": "Kampüs switch: 28 × 1G SFP, 4 × 10G SFP+.",
+    "description": "Campus switch: 28 × 1G SFP, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "SFP",
@@ -2206,7 +2206,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5750C-48SFP4XS-H",
-    "description": "Kampüs switch: 48 × 1G SFP, 4 × 10G SFP+.",
+    "description": "Campus switch: 48 × 1G SFP, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "SFP",
@@ -2228,7 +2228,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5750-48GT4XS-HP-H",
-    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 1480 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 1480 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -2252,7 +2252,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5760C-24GT8XS-X",
-    "description": "Kampüs switch: 24 × 1G RJ45, 8 × 10G SFP+.",
+    "description": "Campus switch: 24 × 1G RJ45, 8 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -2274,7 +2274,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5760C-48GT4XS-X",
-    "description": "Kampüs switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Campus switch: 48 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -2296,7 +2296,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5760C-24SFP/8GT8XS-X",
-    "description": "Kampüs switch: 24 × 1G SFP, 8 × 10G SFP+.",
+    "description": "Campus switch: 24 × 1G SFP, 8 × 10G SFP+.",
     "ports": [
       {
         "prefix": "SFP",
@@ -2318,7 +2318,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5760C-48SFP4XS-X",
-    "description": "Kampüs switch: 48 × 1G SFP, 4 × 10G SFP+.",
+    "description": "Campus switch: 48 × 1G SFP, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "SFP",
@@ -2340,7 +2340,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S5760C-48GT4XS-HP-X",
-    "description": "Kampüs switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -2364,7 +2364,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6110-24MG4VS-UP",
-    "description": "Kampüs switch: 24 × 5G RJ45 PoE, 4 × 25G SFP28. PoE bütçesi 370 W.",
+    "description": "Campus switch: 24 × 5G RJ45 PoE, 4 × 25G SFP28. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -2388,7 +2388,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6120-24XMG4XS4VS-UP-H",
-    "description": "Kampüs switch: 24 × 10G RJ45 PoE, 4 × 10G SFP+, 4 × 25G SFP28. PoE bütçesi 450 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 24 × 10G RJ45 PoE, 4 × 10G SFP+, 4 × 25G SFP28. PoE budget 450 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -2419,7 +2419,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6110-48MG4VS2QXS-UP",
-    "description": "Kampüs switch: 48 × 5G RJ45 PoE, 4 × 25G SFP28, 2 × 40G QSFP. PoE bütçesi 400 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 48 × 5G RJ45 PoE, 4 × 25G SFP28, 2 × 40G QSFP. PoE budget 400 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -2450,7 +2450,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6120-48XMG4VS2QXS-UP-H",
-    "description": "Kampüs switch: 48 × 10G RJ45 PoE, 4 × 25G SFP28, 2 × 40G QSFP. PoE bütçesi 400 W. İkinci güç modülüyle PoE bütçesi artar.",
+    "description": "Campus switch: 48 × 10G RJ45 PoE, 4 × 25G SFP28, 2 × 40G QSFP. PoE budget 400 W. A second power supply increases the PoE budget.",
     "ports": [
       {
         "prefix": "",
@@ -2481,7 +2481,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6120-20XS4VS2QXS",
-    "description": "Kampüs switch: 20 × 10G SFP+, 4 × 25G SFP28, 2 × 40G QSFP.",
+    "description": "Campus switch: 20 × 10G SFP+, 4 × 25G SFP28, 2 × 40G QSFP.",
     "ports": [
       {
         "prefix": "SFP",
@@ -2510,7 +2510,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6150-24VS8CQ-X",
-    "description": "Kampüs switch: 24 × 25G SFP28, 8 × 100G QSFP.",
+    "description": "Campus switch: 24 × 25G SFP28, 8 × 100G QSFP.",
     "ports": [
       {
         "prefix": "SFP",
@@ -2532,7 +2532,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6150-48VS8CQ-X",
-    "description": "Kampüs switch: 48 × 25G SFP28, 8 × 100G QSFP.",
+    "description": "Campus switch: 48 × 25G SFP28, 8 × 100G QSFP.",
     "ports": [
       {
         "prefix": "SFP",
@@ -2554,7 +2554,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6160-28VS8CQ-X",
-    "description": "Kampüs switch: 24 × 25G SFP28, 4 × 25G SFP28, 8 × 100G QSFP.",
+    "description": "Campus switch: 24 × 25G SFP28, 4 × 25G SFP28, 8 × 100G QSFP.",
     "ports": [
       {
         "prefix": "SFP",
@@ -2583,7 +2583,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6160-48VS8CQ-X",
-    "description": "Kampüs switch: 48 × 25G SFP28, 8 × 100G QSFP.",
+    "description": "Campus switch: 48 × 25G SFP28, 8 × 100G QSFP.",
     "ports": [
       {
         "prefix": "SFP",
@@ -2605,7 +2605,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-SF2920-8GT2MG2XS",
-    "description": "Kampüs switch: 8 × 1G RJ45, 2 × 2.5G RJ45, 2 × 10G SFP+.",
+    "description": "Campus switch: 8 × 1G RJ45, 2 × 2.5G RJ45, 2 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -2634,7 +2634,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-SF2920-16GT2MG2XS",
-    "description": "Kampüs switch: 16 × 1G RJ45, 2 × 2.5G RJ45, 2 × 10G SFP+.",
+    "description": "Campus switch: 16 × 1G RJ45, 2 × 2.5G RJ45, 2 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -2663,7 +2663,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-SF2920-16GT2SFP",
-    "description": "Kampüs switch: 16 × 1G RJ45, 2 × 1G SFP.",
+    "description": "Campus switch: 16 × 1G RJ45, 2 × 1G SFP.",
     "ports": [
       {
         "prefix": "",
@@ -2685,7 +2685,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-SF2920-16GT2SFP-P",
-    "description": "Kampüs switch: 8 × 1G RJ45 PoE, 8 × 1G RJ45, 2 × 1G SFP. PoE bütçesi 125 W.",
+    "description": "Campus switch: 8 × 1G RJ45 PoE, 8 × 1G RJ45, 2 × 1G SFP. PoE budget 125 W.",
     "ports": [
       {
         "prefix": "",
@@ -2716,7 +2716,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-SF2920-8GT2MG2XS-P",
-    "description": "Kampüs switch: 8 × 1G RJ45 PoE, 2 × 5G RJ45 PoE, 2 × 10G SFP+. PoE bütçesi 125 W.",
+    "description": "Campus switch: 8 × 1G RJ45 PoE, 2 × 5G RJ45 PoE, 2 × 10G SFP+. PoE budget 125 W.",
     "ports": [
       {
         "prefix": "",
@@ -2748,7 +2748,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-SF2920-16GT2MG2XS-P",
-    "description": "Kampüs switch: 16 × 1G RJ45 PoE, 2 × 5G RJ45 PoE, 2 × 10G SFP+. PoE bütçesi 125 W.",
+    "description": "Campus switch: 16 × 1G RJ45 PoE, 2 × 5G RJ45 PoE, 2 × 10G SFP+. PoE budget 125 W.",
     "ports": [
       {
         "prefix": "",
@@ -2780,7 +2780,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS61-24GT4MS-P",
-    "description": "Cybrey switch: 24 × 1G RJ45 PoE, 4 × 2.5G SFP. PoE bütçesi 370 W.",
+    "description": "Cybrey switch: 24 × 1G RJ45 PoE, 4 × 2.5G SFP. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -2804,7 +2804,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS61-10GT2MS-P",
-    "description": "Cybrey switch: 8 × 1G RJ45 PoE, 2 × 1G RJ45, 2 × 2.5G SFP. PoE bütçesi 125 W.",
+    "description": "Cybrey switch: 8 × 1G RJ45 PoE, 2 × 1G RJ45, 2 × 2.5G SFP. PoE budget 125 W.",
     "ports": [
       {
         "prefix": "",
@@ -2857,7 +2857,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS61-48GT4MS-P",
-    "description": "Cybrey switch: 48 × 1G RJ45 PoE, 4 × 2.5G SFP. PoE bütçesi 370 W.",
+    "description": "Cybrey switch: 48 × 1G RJ45 PoE, 4 × 2.5G SFP. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -2881,7 +2881,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS62-48GT4XS-P",
-    "description": "Cybrey switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W.",
+    "description": "Cybrey switch: 48 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -2927,7 +2927,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-CS62-24GT4XS-P",
-    "description": "Cybrey switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE bütçesi 370 W.",
+    "description": "Cybrey switch: 24 × 1G RJ45 PoE, 4 × 10G SFP+. PoE budget 370 W.",
     "ports": [
       {
         "prefix": "",
@@ -3076,7 +3076,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6000C-48GT4XS-E",
-    "description": "Veri merkezi switch: 48 × 1G RJ45, 4 × 10G SFP+.",
+    "description": "Data center switch: 48 × 1G RJ45, 4 × 10G SFP+.",
     "ports": [
       {
         "prefix": "",
@@ -3098,7 +3098,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6250-48XS8CQ",
-    "description": "Veri merkezi switch: 48 × 10G SFP+, 8 × 100G QSFP.",
+    "description": "Data center switch: 48 × 10G SFP+, 8 × 100G QSFP.",
     "ports": [
       {
         "prefix": "SFP",
@@ -3120,7 +3120,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6520-64CQ",
-    "description": "Veri merkezi switch: 64 × 100G QSFP.",
+    "description": "Data center switch: 64 × 100G QSFP.",
     "ports": [
       {
         "prefix": "QSFP",
@@ -3135,7 +3135,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6580-48CQ8QC",
-    "description": "Veri merkezi switch: 48 × 100G QSFP, 8 × 400G QSFP.",
+    "description": "Data center switch: 48 × 100G QSFP, 8 × 400G QSFP.",
     "ports": [
       {
         "prefix": "QSFP",
@@ -3157,7 +3157,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6580-24DC8QC",
-    "description": "Veri merkezi switch: 24 × 200G QSFP, 8 × 400G QSFP.",
+    "description": "Data center switch: 24 × 200G QSFP, 8 × 400G QSFP.",
     "ports": [
       {
         "prefix": "QSFP",
@@ -3179,7 +3179,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6980-64QC",
-    "description": "Veri merkezi switch: 64 × 400G QSFP.",
+    "description": "Data center switch: 64 × 400G QSFP.",
     "ports": [
       {
         "prefix": "QSFP",
@@ -3194,7 +3194,7 @@
     "kind": "switch",
     "vendor": "Ruijie",
     "model": "RG-S6990-128QC2XS",
-    "description": "Veri merkezi switch: 128 × 400G QSFP, 2 × 10G SFP+.",
+    "description": "Data center switch: 128 × 400G QSFP, 2 × 10G SFP+.",
     "ports": [
       {
         "prefix": "QSFP",
@@ -3235,7 +3235,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hEX RB750Gr3",
-    "description": "5 gigabit port; ether1 genelde WAN.",
+    "description": "5 gigabit ports; ether1 is usually WAN.",
     "ports": [
       {
         "prefix": "ether",
@@ -3310,7 +3310,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hEX S (2025) (E60iUGS)",
-    "description": "Router: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 2.5G SFP. PoE çıkışı pasif.",
+    "description": "Router: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 2.5G SFP. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -3346,7 +3346,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "RB5009UPr+S+IN",
-    "description": "Router: 1 × 2.5G RJ45 (WAN) PoE, 7 × 1G RJ45 PoE, 1 × 10G SFP+. PoE bütçesi 130 W.",
+    "description": "Router: 1 × 2.5G RJ45 (WAN) PoE, 7 × 1G RJ45 PoE, 1 × 10G SFP+. PoE budget 130 W.",
     "ports": [
       {
         "prefix": "ether",
@@ -3418,7 +3418,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "RB5009UPr+S+OUT",
-    "description": "Router: 1 × 2.5G RJ45 (WAN) PoE, 7 × 1G RJ45 PoE, 1 × 10G SFP+. PoE bütçesi 130 W.",
+    "description": "Router: 1 × 2.5G RJ45 (WAN) PoE, 7 × 1G RJ45 PoE, 1 × 10G SFP+. PoE budget 130 W.",
     "ports": [
       {
         "prefix": "ether",
@@ -3449,7 +3449,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "RB4011iGS+RM",
-    "description": "Router: 1 × 1G RJ45 (WAN), 8 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 10G SFP+. PoE çıkışı pasif.",
+    "description": "Router: 1 × 1G RJ45 (WAN), 8 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 10G SFP+. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -3485,7 +3485,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "L009UiGS-RM",
-    "description": "Router: 1 × 1G RJ45 (WAN), 6 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 2.5G SFP. PoE çıkışı pasif.",
+    "description": "Router: 1 × 1G RJ45 (WAN), 6 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 2.5G SFP. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -3620,7 +3620,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hEX PoE lite (RB750UPr2)",
-    "description": "Router: 1 × 100M RJ45 (WAN), 4 × 100M RJ45 PoE. PoE çıkışı pasif.",
+    "description": "Router: 1 × 100M RJ45 (WAN), 4 × 100M RJ45 PoE. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -3643,7 +3643,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hEX S (RB760iGS)",
-    "description": "Router: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 1G SFP. PoE çıkışı pasif.",
+    "description": "Router: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 1G SFP. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -3858,7 +3858,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP ax S (E62iUGS-2axD5axT)",
-    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 2.5G SFP. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE bütçesi 17 W. PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 2.5G SFP. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE budget 17 W. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -3895,7 +3895,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP ax² (C52iG-5HaxD2HaxD-TC)",
-    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN) PoE, 4 × 1G RJ45. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE bütçesi 17 W. PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 1G RJ45 (WAN) PoE, 4 × 1G RJ45. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE budget 17 W. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -3919,7 +3919,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP ax³ (C53UiG+5HPaxD2HPaxD)",
-    "description": "İç ortam kablosuz: 1 × 2.5G RJ45 (WAN) PoE, 4 × 1G RJ45. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE bütçesi 15 W. PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 2.5G RJ45 (WAN) PoE, 4 × 1G RJ45. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE budget 15 W. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -3943,7 +3943,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "L009UiGS-2HaxD-IN",
-    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 6 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 2.5G SFP. Wi-Fi 6 (2.4 GHz). PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 1G RJ45 (WAN), 6 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 2.5G SFP. Wi-Fi 6 (2.4 GHz). Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -3979,7 +3979,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "RB4011iGS+5HacQ2HnD-IN",
-    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 8 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 10G SFP+. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 1G RJ45 (WAN), 8 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 10G SFP+. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -4015,7 +4015,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "wAP ax (wAPG-5HaxD2HaxD)",
-    "description": "İç ortam kablosuz: 2 × 1G RJ45. Wi-Fi 6 (2.4 GHz, 5 GHz).",
+    "description": "Indoor wireless: 2 × 1G RJ45. Wi-Fi 6 (2.4 GHz, 5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -4030,7 +4030,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP ax lite (L41G-2axD)",
-    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 3 × 1G RJ45. Wi-Fi 6 (2.4 GHz).",
+    "description": "Indoor wireless: 1 × 1G RJ45 (WAN), 3 × 1G RJ45. Wi-Fi 6 (2.4 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -4052,7 +4052,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP lite (RB941-2nD)",
-    "description": "İç ortam kablosuz: 1 × 100M RJ45 (WAN), 3 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "description": "Indoor wireless: 1 × 100M RJ45 (WAN), 3 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -4074,7 +4074,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP lite TC (RB941-2nD-TC)",
-    "description": "İç ortam kablosuz: 1 × 100M RJ45 (WAN), 3 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "description": "Indoor wireless: 1 × 100M RJ45 (WAN), 3 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -4096,7 +4096,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "cAP lite (RBcAPL-2nD)",
-    "description": "İç ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "description": "Indoor wireless: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -4111,7 +4111,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "mAP lite (RBmAPL-2nD)",
-    "description": "İç ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "description": "Indoor wireless: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -4126,7 +4126,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "mAP (RBmAP2nD)",
-    "description": "İç ortam kablosuz: 1 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 (2.4 GHz). PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 (2.4 GHz). Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -4149,7 +4149,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP (RB951Ui-2nD)",
-    "description": "İç ortam kablosuz: 1 × 100M RJ45 (WAN), 3 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 (2.4 GHz). PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 100M RJ45 (WAN), 3 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 (2.4 GHz). Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -4179,7 +4179,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "cAP (RBcAP2nD)",
-    "description": "İç ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "description": "Indoor wireless: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -4194,7 +4194,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "RB951Ui-2HnD",
-    "description": "İç ortam kablosuz: 1 × 100M RJ45 (WAN), 3 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 (2.4 GHz). PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 100M RJ45 (WAN), 3 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 (2.4 GHz). Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -4224,7 +4224,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP ac lite (RB952Ui-5ac2nD)",
-    "description": "İç ortam kablosuz: 1 × 100M RJ45 (WAN), 3 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 100M RJ45 (WAN), 3 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -4254,7 +4254,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP ac lite TC (RB952Ui-5ac2nD-TC)",
-    "description": "İç ortam kablosuz: 1 × 100M RJ45 (WAN), 3 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 100M RJ45 (WAN), 3 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -4284,7 +4284,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP ac² (RBD52G-5HacD2HnD-TC)",
-    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 4 × 1G RJ45. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz).",
+    "description": "Indoor wireless: 1 × 1G RJ45 (WAN), 4 × 1G RJ45. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -4306,7 +4306,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP be lite (A42G-HbeP)",
-    "description": "İç ortam kablosuz: 1 × 2.5G RJ45 (WAN), 3 × 1G RJ45. Wi-Fi 7 (2.4 GHz, 5 GHz).",
+    "description": "Indoor wireless: 1 × 2.5G RJ45 (WAN), 3 × 1G RJ45. Wi-Fi 7 (2.4 GHz, 5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -4328,7 +4328,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "cAP ac (RBcAPGi-5acD2nD)",
-    "description": "İç ortam kablosuz: 1 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -4351,7 +4351,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "wAP R (RBwAPR-2nD)",
-    "description": "İç ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "description": "Indoor wireless: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -4366,7 +4366,7 @@
     "kind": "iot",
     "vendor": "MikroTik",
     "model": "KNOT (RB924i-2nD-BT5&BG77)",
-    "description": "İç ortam kablosuz: 1 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 (2.4 GHz). PoE bütçesi 12 W. PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 100M RJ45, 1 × 100M RJ45 PoE. Wi-Fi 4 (2.4 GHz). PoE budget 12 W. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -4390,7 +4390,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "cAP XL ac (RBcAPGi-5acD2nD-XL)",
-    "description": "İç ortam kablosuz: 1 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -4413,7 +4413,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP ac³ (RBD53iG-5HacD2HnD)",
-    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -4443,7 +4443,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP ac (RB962UiGS-5HacT2HnT)",
-    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 1G SFP. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE, 1 × 1G SFP. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz). Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -4479,7 +4479,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "cAP ax (cAPGi-5HaxD2HaxD)",
-    "description": "İç ortam kablosuz: 1 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE bütçesi 19 W. PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE budget 19 W. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -4503,7 +4503,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "hAP be³ Media (MA53UG+HbeH)",
-    "description": "İç ortam kablosuz: 1 × 2.5G RJ45 (WAN), 4 × 2.5G RJ45. Wi-Fi 7 (2.4 GHz, 5 GHz, 6 GHz).",
+    "description": "Indoor wireless: 1 × 2.5G RJ45 (WAN), 4 × 2.5G RJ45. Wi-Fi 7 (2.4 GHz, 5 GHz, 6 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -4525,7 +4525,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "Chateau LTE6-US (D53G-5HacD2HnD-TC&EG06-A)",
-    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 4 × 1G RJ45. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz).",
+    "description": "Indoor wireless: 1 × 1G RJ45 (WAN), 4 × 1G RJ45. Wi-Fi 4 / Wi-Fi 5 (2.4 GHz, 5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -4547,7 +4547,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "Chateau PRO ax (H53UiG-5HaxQ2HaxQ)",
-    "description": "İç ortam kablosuz: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE bütçesi 23 W. PoE çıkışı pasif.",
+    "description": "Indoor wireless: 1 × 1G RJ45 (WAN), 3 × 1G RJ45, 1 × 1G RJ45 PoE. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE budget 23 W. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -4578,7 +4578,7 @@
     "kind": "router",
     "vendor": "MikroTik",
     "model": "Chateau LTE18 ax (S53UG+5HaxD2HaxD-TC&EG18-EA)",
-    "description": "İç ortam kablosuz: 1 × 2.5G RJ45 (WAN), 4 × 1G RJ45. Wi-Fi 6 (2.4 GHz, 5 GHz).",
+    "description": "Indoor wireless: 1 × 2.5G RJ45 (WAN), 4 × 1G RJ45. Wi-Fi 6 (2.4 GHz, 5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -4671,7 +4671,7 @@
     "kind": "switch",
     "vendor": "MikroTik",
     "model": "CRS320-8P-8B-4S+RM",
-    "description": "Switch: 16 × 1G RJ45 PoE, 1 × 1G RJ45, 4 × 10G SFP+. PoE bütçesi 963 W.",
+    "description": "Switch: 16 × 1G RJ45 PoE, 1 × 1G RJ45, 4 × 10G SFP+. PoE budget 963 W.",
     "ports": [
       {
         "prefix": "ether",
@@ -4841,7 +4841,7 @@
     "kind": "switch",
     "vendor": "MikroTik",
     "model": "netPower 15FR (CRS318-1Fi-15Fr-2S-OUT)",
-    "description": "Switch: 14 × 100M RJ45, 1 × 100M RJ45 PoE, 1 × 100M RJ45, 2 × 1G SFP. PoE çıkışı pasif.",
+    "description": "Switch: 14 × 100M RJ45, 1 × 100M RJ45 PoE, 1 × 100M RJ45, 2 × 1G SFP. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -5049,7 +5049,7 @@
     "kind": "switch",
     "vendor": "MikroTik",
     "model": "CRS354-48P-4S+2Q+RM",
-    "description": "Switch: 48 × 1G RJ45 PoE, 1 × 100M RJ45, 4 × 10G SFP+, 2 × 40G QSFP. PoE bütçesi 700 W.",
+    "description": "Switch: 48 × 1G RJ45 PoE, 1 × 100M RJ45, 4 × 10G SFP+, 2 × 40G QSFP. PoE budget 700 W.",
     "ports": [
       {
         "prefix": "ether",
@@ -5175,7 +5175,7 @@
     "kind": "switch",
     "vendor": "MikroTik",
     "model": "RB260GSP (CSS106-1G-4P-1S)",
-    "description": "Switch: 1 × 1G RJ45, 4 × 1G RJ45 PoE, 1 × 1G SFP. PoE çıkışı pasif.",
+    "description": "Switch: 1 × 1G RJ45, 4 × 1G RJ45 PoE, 1 × 1G SFP. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -5225,7 +5225,7 @@
     "kind": "switch",
     "vendor": "MikroTik",
     "model": "netPower Lite 7R (CSS610-1Gi-7R-2S+OUT)",
-    "description": "Switch: 7 × 1G RJ45, 1 × 1G RJ45 PoE, 2 × 10G SFP+. PoE çıkışı pasif.",
+    "description": "Switch: 7 × 1G RJ45, 1 × 1G RJ45 PoE, 2 × 10G SFP+. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -5254,7 +5254,7 @@
     "kind": "switch",
     "vendor": "MikroTik",
     "model": "GPERx6 (CSS606-1G-2Gi-3S+OUT)",
-    "description": "Switch: 1 × 1G RJ45, 2 × 1G RJ45 PoE, 3 × 10G SFP+. PoE bütçesi 150 W. PoE çıkışı pasif.",
+    "description": "Switch: 1 × 1G RJ45, 2 × 1G RJ45 PoE, 3 × 10G SFP+. PoE budget 150 W. Passive PoE output.",
     "ports": [
       {
         "prefix": "ether",
@@ -5284,7 +5284,7 @@
     "kind": "switch",
     "vendor": "MikroTik",
     "model": "netPower Lite 8P (CSS610-8P-2S+OUT)",
-    "description": "Switch: 8 × 1G RJ45 PoE, 2 × 10G SFP+. PoE bütçesi 120 W.",
+    "description": "Switch: 8 × 1G RJ45 PoE, 2 × 10G SFP+. PoE budget 120 W.",
     "ports": [
       {
         "prefix": "ether",
@@ -5329,7 +5329,7 @@
     "kind": "switch",
     "vendor": "MikroTik",
     "model": "CSS610-8P-2S+IN",
-    "description": "Switch: 8 × 1G RJ45 PoE, 2 × 10G SFP+. PoE bütçesi 140 W.",
+    "description": "Switch: 8 × 1G RJ45 PoE, 2 × 10G SFP+. PoE budget 140 W.",
     "ports": [
       {
         "prefix": "ether",
@@ -5373,7 +5373,7 @@
     "kind": "switch",
     "vendor": "MikroTik",
     "model": "CRS418-8P-8G-2S+RM",
-    "description": "Switch: 8 × 1G RJ45, 8 × 1G RJ45 PoE, 1 × 1G RJ45, 2 × 10G SFP+. PoE bütçesi 150 W.",
+    "description": "Switch: 8 × 1G RJ45, 8 × 1G RJ45 PoE, 1 × 1G RJ45, 2 × 10G SFP+. PoE budget 150 W.",
     "ports": [
       {
         "prefix": "ether",
@@ -5410,7 +5410,7 @@
     "kind": "switch",
     "vendor": "MikroTik",
     "model": "CRS418-8P-8G-2S+5axQ2axQ-RM",
-    "description": "Switch: 8 × 1G RJ45, 8 × 1G RJ45 PoE, 1 × 1G RJ45, 2 × 10G SFP+. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE bütçesi 150 W.",
+    "description": "Switch: 8 × 1G RJ45, 8 × 1G RJ45 PoE, 1 × 1G RJ45, 2 × 10G SFP+. Wi-Fi 6 (2.4 GHz, 5 GHz). PoE budget 150 W.",
     "ports": [
       {
         "prefix": "ether",
@@ -5571,7 +5571,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "SXTsq 5 ax (SXTsq-5axD)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 6 (5 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45. Wi-Fi 6 (5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5586,7 +5586,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "NetMetal ax (L23UGSR-5HaxD2HaxD-NM)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45, 1 × 2.5G SFP. Wi-Fi 6 (2.4 GHz, 5 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45, 1 × 2.5G SFP. Wi-Fi 6 (2.4 GHz, 5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5607,7 +5607,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "NetBox 5 ax (L11UG-5HaxD-NB)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 6 (5 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45. Wi-Fi 6 (5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5622,7 +5622,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "LHG XL 5 ax (LHG-5axD-XL)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 6 (5 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45. Wi-Fi 6 (5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5637,7 +5637,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "LHG 5 ax (LHG-5axD)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 6 (5 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45. Wi-Fi 6 (5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5652,7 +5652,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "SXTsq Lite2 (RBSXTsq2nD)",
-    "description": "Dış ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
+    "description": "Outdoor wireless: 1 × 100M RJ45. Wi-Fi 4 (2.4 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5667,7 +5667,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "SXTsq Lite5 (RBSXTsq5nD)",
-    "description": "Dış ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (5 GHz).",
+    "description": "Outdoor wireless: 1 × 100M RJ45. Wi-Fi 4 (5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5682,7 +5682,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "LDF 5 (RBLDF-5nD)",
-    "description": "Dış ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (5 GHz).",
+    "description": "Outdoor wireless: 1 × 100M RJ45. Wi-Fi 4 (5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5697,7 +5697,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "LHG 5 (RBLHG-5nD)",
-    "description": "Dış ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (5 GHz).",
+    "description": "Outdoor wireless: 1 × 100M RJ45. Wi-Fi 4 (5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5712,7 +5712,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "BaseBox 5 (RB912UAG-5HPnD-OUT)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 4 (5 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45. Wi-Fi 4 (5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5727,7 +5727,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "LHG XL HP5 (RBLHG-5HPnD-XL)",
-    "description": "Dış ortam kablosuz: 1 × 100M RJ45. Wi-Fi 4 (5 GHz).",
+    "description": "Outdoor wireless: 1 × 100M RJ45. Wi-Fi 4 (5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5742,7 +5742,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "GrooveA 52 ac (RBGrooveGA-52HPacn)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 5 (2.4 + 5 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45. Wi-Fi 5 (2.4 + 5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5757,7 +5757,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "mANTBox 2 12s (RB911G-2HPnD-12S)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 4 (2.4 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45. Wi-Fi 4 (2.4 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5772,7 +5772,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "SXT SA5 ac (RBSXTG-5HPacD-SA)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 5 (5 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45. Wi-Fi 5 (5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5787,7 +5787,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "Metal 52 ac (RBMetalG-52SHPacn)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 5 (2.4 + 5 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45. Wi-Fi 5 (2.4 + 5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5802,7 +5802,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "OmniTIK 5 PoE ac (RBOmniTikPG-5HacD)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45, 4 × 1G RJ45 PoE. Wi-Fi 5 (5 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45, 4 × 1G RJ45 PoE. Wi-Fi 5 (5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5825,7 +5825,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "NetMetal 5 (RB922UAGS-5HPacD-NM)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45, 1 × 1G SFP. Wi-Fi 5 (5 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45, 1 × 1G SFP. Wi-Fi 5 (5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5846,7 +5846,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "QRT 5 (RB911G-5HPnD-QRT)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45. Wi-Fi 4 (5 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45. Wi-Fi 4 (5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5861,7 +5861,7 @@
     "kind": "ap",
     "vendor": "MikroTik",
     "model": "mANTBox ax 15s (L22UGS-5HaxD2HaxD-15S)",
-    "description": "Dış ortam kablosuz: 1 × 1G RJ45, 1 × 2.5G SFP. Wi-Fi 6 (2.4 GHz, 5 GHz).",
+    "description": "Outdoor wireless: 1 × 1G RJ45, 1 × 2.5G SFP. Wi-Fi 6 (2.4 GHz, 5 GHz).",
     "ports": [
       {
         "prefix": "ether",
@@ -5947,7 +5947,7 @@
     "kind": "firewall",
     "vendor": "Generic",
     "model": "pfSense / OPNsense 4 × 2.5G",
-    "description": "Mini PC tabanlı güvenlik duvarı.",
+    "description": "Mini PC based firewall.",
     "ports": [
       {
         "prefix": "igc",
@@ -6089,7 +6089,7 @@
     "kind": "wan",
     "vendor": "Generic",
     "model": "Metro Ethernet / fiber hat",
-    "description": "Sağlayıcıdan gelen fiber ya da metro ethernet hattı.",
+    "description": "Fiber or metro Ethernet line from the provider.",
     "ports": [
       {
         "prefix": "WAN",
@@ -6117,7 +6117,7 @@
     "kind": "ap",
     "vendor": "Ubiquiti",
     "model": "U6-Lite",
-    "description": "WiFi 6, tavan tipi, PoE ile beslenir.",
+    "description": "Wi-Fi 6, ceiling mount, PoE powered.",
     "ports": [
       {
         "prefix": "ETH",
@@ -6132,7 +6132,7 @@
     "kind": "ap",
     "vendor": "Ubiquiti",
     "model": "U6-Pro",
-    "description": "WiFi 6, yoğun kullanım.",
+    "description": "Wi-Fi 6, high-density.",
     "ports": [
       {
         "prefix": "ETH",
@@ -6162,7 +6162,7 @@
     "kind": "ap",
     "vendor": "TP-Link",
     "model": "EAP245",
-    "description": "Omada, WiFi 5, 2 gigabit port.",
+    "description": "Omada, Wi-Fi 5, 2 gigabit ports.",
     "ports": [
       {
         "prefix": "ETH",
@@ -6192,7 +6192,7 @@
     "kind": "ap",
     "vendor": "HPE Aruba",
     "model": "AP-505",
-    "description": "WiFi 6, kurumsal.",
+    "description": "Wi-Fi 6, enterprise.",
     "ports": [
       {
         "prefix": "E",
@@ -6295,7 +6295,7 @@
     "kind": "nvr",
     "vendor": "Hikvision",
     "model": "DS-7608NI-K2/8P",
-    "description": "8 kanal, 8 PoE kamera portu, 1 gigabit LAN.",
+    "description": "8 channels, 8 PoE camera ports, 1 gigabit LAN.",
     "ports": [
       {
         "prefix": "LAN",
@@ -6316,7 +6316,7 @@
     "kind": "nvr",
     "vendor": "Hikvision",
     "model": "DS-7616NI-K2/16P",
-    "description": "16 kanal, 16 PoE kamera portu, 1 gigabit LAN.",
+    "description": "16 channels, 16 PoE camera ports, 1 gigabit LAN.",
     "ports": [
       {
         "prefix": "LAN",
@@ -6430,7 +6430,7 @@
     "kind": "pbx",
     "vendor": "Grandstream",
     "model": "UCM6302",
-    "description": "IP santral, WAN + LAN.",
+    "description": "IP PBX, WAN + LAN.",
     "ports": [
       {
         "prefix": "WAN",
@@ -6450,7 +6450,7 @@
     "kind": "server",
     "vendor": "Generic",
     "model": "Rack sunucu 2 × 1G + 2 × 10G + IPMI",
-    "description": "Tipik rack sunucu: 2 gigabit, 2 × 10G SFP+, yönetim portu.",
+    "description": "Typical rack server: 2 gigabit, 2 × 10G SFP+, management port.",
     "ports": [
       {
         "prefix": "NIC",
@@ -6489,7 +6489,7 @@
     "kind": "server",
     "vendor": "Synology",
     "model": "DS923+",
-    "description": "NAS, 2 gigabit port.",
+    "description": "NAS, 2 gigabit ports.",
     "ports": [
       {
         "prefix": "LAN",
@@ -6542,7 +6542,7 @@
     "kind": "other",
     "vendor": "Generic",
     "model": "Patch panel 24",
-    "description": "Dolap patch paneli; kablo numaralarını izlemek için.",
+    "description": "Rack patch panel, for tracking cable numbers.",
     "ports": [
       {
         "prefix": "",
@@ -6555,7 +6555,7 @@
     "kind": "other",
     "vendor": "Generic",
     "model": "Patch panel 48",
-    "description": "Dolap patch paneli.",
+    "description": "Rack patch panel.",
     "ports": [
       {
         "prefix": "",
